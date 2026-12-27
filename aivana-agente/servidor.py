@@ -10,7 +10,11 @@ from urllib.parse import urlparse
 
 HOST = "127.0.0.1"
 PUERTO = 8765
-ORIGENES_PERMITIDOS = {"http://127.0.0.1:5500", "http://localhost:5500"}
+ORIGENES_PERMITIDOS = {
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+    "https://aivana-pr.netlify.app",
+}
 
 DOMINIOS_PERMITIDOS = {
     # Buscadores y referencia
@@ -122,6 +126,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", origen)
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Access-Control-Max-Age", "600")
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.end_headers()
 
@@ -138,7 +144,10 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self._responder(404, {"ok": False, "error": "No encontrado"})
 
-    def do_POST(self):
+        def do_POST(self):
+                if self.headers.get("Origin", "") not in ORIGENES_PERMITIDOS:
+                 return self._responder(403, {"ok": False, "error": "Origen no permitido"})
+        
         if self.path != "/accion":
             return self._responder(404, {"ok": False, "error": "No encontrado"})
         try:
