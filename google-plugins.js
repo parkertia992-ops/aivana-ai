@@ -1,0 +1,566 @@
+(function () {
+  'use strict';
+
+  // ===== CONFIGURACIÓN =====
+  // Pega aquí tu Client ID de Google (termina en .apps.googleusercontent.com)
+  const GOOGLE_CLIENT_ID = '1057034085972-ohds4n9hc53mpkmdll6pv12cffvf5cuo.apps.googleusercontent.com';
+
+  const CLAVE_TOKEN = 'aivana_google_token';
+  const URL_DEEPSEEK = 'https://api.deepseek.com/chat/completions';
+  const CDN_ICONOS = 'https://cdn.jsdelivr.net/npm/simple-icons@11/icons/';
+  const fetchOriginal = window.fetch;
+
+  const SCOPES = [
+    'https://www.googleapis.com/auth/gmail.readonly',
+    'https://www.googleapis.com/auth/gmail.send',
+    'https://www.googleapis.com/auth/drive.readonly',
+    'https://www.googleapis.com/auth/drive.file',
+    'https://www.googleapis.com/auth/calendar.events',
+    'https://www.googleapis.com/auth/tasks',
+    'https://www.googleapis.com/auth/contacts.readonly',
+    'https://www.googleapis.com/auth/spreadsheets.readonly'
+  ];
+
+  // ===== CATÁLOGO DEL PANEL =====
+  const CATALOGO = [
+    { nombre: 'Gmail', grupo: 'google', color: '#EA4335', icono: 'gmail', desc: 'Lee, busca y envía correos', grande: true },
+    { nombre: 'Google Drive', grupo: 'google', color: '#1FA463', icono: 'googledrive', desc: 'Busca y crea documentos' },
+    { nombre: 'Google Calendar', grupo: 'google', color: '#4285F4', icono: 'googlecalendar', desc: 'Ve y crea eventos' },
+    { nombre: 'Google Sheets', grupo: 'google', color: '#0F9D58', icono: 'googlesheets', desc: 'Lee hojas de cálculo' },
+    { nombre: 'Google Tareas', grupo: 'google', color: '#1A73E8', letra: 'T', desc: 'Lista y agrega tareas' },
+    { nombre: 'Google Contactos', grupo: 'google', color: '#F9AB00', letra: 'C', desc: 'Busca tus contactos' },
+    { nombre: 'GitHub', grupo: 'otros', color: '#181717', icono: 'github', desc: 'Repos y edición', github: true },
+    { nombre: 'Slack', grupo: 'otros', color: '#4A154B', icono: 'slack', desc: 'Mensajes de tu equipo' },
+    { nombre: 'Dropbox', grupo: 'otros', color: '#0061FF', icono: 'dropbox', desc: 'Archivos en la nube' },
+    { nombre: 'HubSpot', grupo: 'otros', color: '#FF7A59', icono: 'hubspot', desc: 'CRM y ventas' },
+    { nombre: 'Figma', grupo: 'otros', color: '#F24E1E', icono: 'figma', desc: 'Diseños' },
+    { nombre: 'Outlook', grupo: 'otros', color: '#0078D4', icono: 'microsoftoutlook', desc: 'Correo de Microsoft' },
+    { nombre: 'Canva', grupo: 'otros', color: '#00C4CC', icono: 'canva', desc: 'Diseño gráfico' },
+    { nombre: 'Power BI', grupo: 'otros', color: '#E0A800', icono: 'powerbi', desc: 'Reportes y datos' },
+    { nombre: 'Firebase', grupo: 'otros', color: '#FFA000', icono: 'firebase', desc: 'Base de datos' },
+    { nombre: 'Zapier', grupo: 'otros', color: '#FF4A00', icono: 'zapier', desc: 'Automatizaciones' },
+    { nombre: 'Make', grupo: 'otros', color: '#6D00CC', icono: 'make', desc: 'Automatizaciones' },
+    { nombre: 'QuickBooks', grupo: 'otros', color: '#2CA01C', icono: 'quickbooks', desc: 'Contabilidad' },
+    { nombre: 'Mailchimp', grupo: 'otros', color: '#FFE01B', icono: 'mailchimp', desc: 'Correo masivo' },
+    { nombre: 'Grammarly', grupo: 'otros', color: '#15C39A', icono: 'grammarly', desc: 'Revisión de texto' },
+    { nombre: 'ChatGPT', grupo: 'otros', color: '#10A37F', icono: 'openai', desc: 'IA de OpenAI' }
+  ];
+
+  // ===== UTILIDADES =====
+  const pad = n => String(n).padStart(2, '0');
+  const aFechaTexto = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const aHoraLocal = d => `${aFechaTexto(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+  const esFecha = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
+  const base64Utf8 = s => {
+    const bytes = new TextEncoder().encode(s);
+    let bin = '';
+    bytes.forEach(b => { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  };
+  const base64Url = s => base64Utf8(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const limpiar = (v, max = 2000) => String(v ?? '').slice(0, max);
+
+  // ===== TOKEN =====
+  function leerToken() {
+    try { return JSON.parse(localStorage.getItem(CLAVE_TOKEN)); } catch (e) { return null; }
+  }
+  function tokenVigente() {
+    const t = leerToken();
+    return t && t.token && Date.now() < t.expira ? t.token : null;
+  }
+  const googleConectado = () => !!tokenVigente();
+
+  let avisoEl = null;
+  function avisar(texto) {
+    const el = document.getElementById('pl-aviso');
+    if (el) el.textContent = texto;
+  }
+
+  function conectarGoogle() {
+    if (!window.google || !google.accounts || !google.accounts.oauth2) {
+      avisar('Google todavía no cargó. Espera un segundo y vuelve a intentar.');
+      return;
+    }
+    if (GOOGLE_CLIENT_ID.startsWith('PEGA_AQUI')) {
+      avisar('Falta pegar el Client ID de Google en google-plugins.js.');
+      return;
+    }
+    const cliente = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID,
+      scope: SCOPES.join(' '),
+      callback: (r) => {
+        if (!r || r.error) { avisar('No se pudo conectar con Google.'); return; }
+        localStorage.setItem(CLAVE_TOKEN, JSON.stringify({
+          token: r.access_token,
+          expira: Date.now() + (Number(r.expires_in) || 3600) * 1000 - 60000
+        }));
+        avisar('Google conectado. Ya puedes pedirme cosas de tu cuenta.');
+        pintar();
+      },
+      error_callback: () => avisar('Se cerró la ventana de Google sin conectar.')
+    });
+    cliente.requestAccessToken();
+  }
+
+  function desconectarGoogle() {
+    const t = tokenVigente();
+    if (t && window.google && google.accounts && google.accounts.oauth2) {
+      google.accounts.oauth2.revoke(t, () => {});
+    }
+    localStorage.removeItem(CLAVE_TOKEN);
+    avisar('Google desconectado.');
+    pintar();
+  }
+
+  // ===== LLAMADAS A GOOGLE =====
+  async function gfetch(url, opciones = {}) {
+    const token = tokenVigente();
+    if (!token) throw new Error('Google no está conectado. Conéctalo en Plugins.');
+    const cabeceras = Object.assign({ Authorization: 'Bearer ' + token }, opciones.headers || {});
+    const resp = await fetchOriginal(url, Object.assign({}, opciones, { headers: cabeceras }));
+    if (resp.status === 401) {
+      localStorage.removeItem(CLAVE_TOKEN);
+      throw new Error('La conexión con Google venció. Vuelve a conectarla en Plugins.');
+    }
+    if (resp.status === 403) throw new Error('Google no permite esta acción. Revisa que la API esté activada y que diste permiso.');
+    if (resp.status === 404) throw new Error('No encontré ese elemento en Google.');
+    if (!resp.ok) throw new Error('Google respondió con error ' + resp.status + '. Intenta de nuevo.');
+    return resp.status === 204 ? null : resp.json();
+  }
+
+  // ===== FUNCIONES DE CADA SERVICIO =====
+  async function gmailBuscar(a) {
+    const n = Math.min(Math.max(Number(a.cantidad) || 5, 1), 10);
+    const lista = await gfetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=${n}&q=${encodeURIComponent(limpiar(a.consulta, 300))}`);
+    const correos = [];
+    for (const m of (lista.messages || [])) {
+      const d = await gfetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date`);
+      const h = Object.fromEntries((d.payload?.headers || []).map(x => [x.name.toLowerCase(), x.value]));
+      correos.push({ de: h.from || '', asunto: h.subject || '(sin asunto)', fecha: h.date || '', resumen: d.snippet || '' });
+    }
+    return { total: correos.length, correos };
+  }
+
+  async function gmailEnviar(a) {
+    const correo = [
+      `To: ${limpiar(a.para, 200)}`,
+      `Subject: =?UTF-8?B?${base64Utf8(limpiar(a.asunto, 200))}?=`,
+      'MIME-Version: 1.0',
+      'Content-Type: text/plain; charset="UTF-8"',
+      'Content-Transfer-Encoding: 8bit',
+      '',
+      limpiar(a.mensaje, 20000)
+    ].join('\r\n');
+    await gfetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ raw: base64Url(correo) })
+    });
+    return { enviado: true, para: a.para };
+  }
+
+  async function driveBuscar(a) {
+    const termino = limpiar(a.consulta, 200).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const q = `name contains '${termino}' and trashed = false`;
+    const d = await gfetch(`https://www.googleapis.com/drive/v3/files?pageSize=10&fields=files(id,name,mimeType,modifiedTime,webViewLink)&q=${encodeURIComponent(q)}`);
+    return { archivos: (d.files || []).map(f => ({ nombre: f.name, tipo: f.mimeType, modificado: f.modifiedTime, enlace: f.webViewLink })) };
+  }
+
+  async function driveCrearDocumento(a) {
+    const limite = 'aivana' + Date.now();
+    const meta = { name: limpiar(a.nombre, 200) || 'Documento de Aivana', mimeType: 'application/vnd.google-apps.document' };
+    const cuerpo =
+      `--${limite}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n` +
+      `--${limite}\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n${limpiar(a.contenido, 50000)}\r\n--${limite}--`;
+    const d = await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink', {
+      method: 'POST',
+      headers: { 'Content-Type': `multipart/related; boundary=${limite}` },
+      body: cuerpo
+    });
+    return { creado: true, nombre: d.name, enlace: d.webViewLink };
+  }
+
+  async function calendarioListar(a) {
+    const n = Math.min(Math.max(Number(a.dias) || 7, 1), 60);
+    const q = new URLSearchParams({
+      timeMin: new Date().toISOString(),
+      timeMax: new Date(Date.now() + n * 86400000).toISOString(),
+      singleEvents: 'true',
+      orderBy: 'startTime',
+      maxResults: '25'
+    });
+    const d = await gfetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?${q}`);
+    return {
+      eventos: (d.items || []).map(e => ({
+        titulo: e.summary || '(sin título)',
+        inicio: e.start?.dateTime || e.start?.date || '',
+        fin: e.end?.dateTime || e.end?.date || '',
+        lugar: e.location || ''
+      }))
+    };
+  }
+
+  async function calendarioCrear(a) {
+    if (!esFecha(a.fecha)) throw new Error('La fecha debe tener formato AAAA-MM-DD.');
+    const zona = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    let inicio, fin;
+    if (/^\d{2}:\d{2}$/.test(String(a.hora || ''))) {
+      const ini = new Date(`${a.fecha}T${a.hora}:00`);
+      const dur = Math.min(Math.max(Number(a.duracion_minutos) || 60, 5), 1440);
+      const fi = new Date(ini.getTime() + dur * 60000);
+      inicio = { dateTime: aHoraLocal(ini), timeZone: zona };
+      fin = { dateTime: aHoraLocal(fi), timeZone: zona };
+    } else {
+      const ini = new Date(`${a.fecha}T00:00:00`);
+      inicio = { date: a.fecha };
+      fin = { date: aFechaTexto(new Date(ini.getTime() + 86400000)) };
+    }
+    const d = await gfetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ summary: limpiar(a.titulo, 200), description: limpiar(a.descripcion, 2000), start: inicio, end: fin })
+    });
+    return { creado: true, titulo: d.summary, inicio: d.start?.dateTime || d.start?.date };
+  }
+
+  async function tareasListar() {
+    const d = await gfetch('https://tasks.googleapis.com/tasks/v1/lists/@default/tasks?showCompleted=false&maxResults=50');
+    return { pendientes: (d.items || []).map(t => ({ titulo: t.title, fecha: t.due || '' })) };
+  }
+
+  async function tareasAgregar(a) {
+    const d = await gfetch('https://tasks.googleapis.com/tasks/v1/lists/@default/tasks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: limpiar(a.titulo, 300) })
+    });
+    return { agregada: true, titulo: d.title };
+  }
+
+  async function contactosBuscar(a) {
+    const q = new URLSearchParams({ query: limpiar(a.nombre, 100), readMask: 'names,emailAddresses,phoneNumbers', pageSize: '10' });
+    const d = await gfetch(`https://people.googleapis.com/v1/people:searchContacts?${q}`);
+    return {
+      contactos: (d.results || []).map(r => ({
+        nombre: r.person?.names?.[0]?.displayName || '',
+        correos: (r.person?.emailAddresses || []).map(e => e.value),
+        telefonos: (r.person?.phoneNumbers || []).map(p => p.value)
+      }))
+    };
+  }
+
+  async function hojasLeer(a) {
+    const entrada = String(a.hoja || '').trim();
+    const m = entrada.match(/\/d\/([a-zA-Z0-9-_]+)/);
+    const id = m ? m[1] : entrada;
+    if (!id) throw new Error('Necesito el enlace o el ID de la hoja.');
+    const rango = a.rango ? String(a.rango) : 'A1:Z50';
+    const d = await gfetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(id)}/values/${encodeURIComponent(rango)}`);
+    return { filas: d.values || [] };
+  }
+
+  // ===== DEFINICIONES DE HERRAMIENTAS PARA LA IA =====
+  const HERRAMIENTAS = [];
+  function herramienta(nombre, descripcion, propiedades, requeridas, ejecutar) {
+    HERRAMIENTAS.push({
+      def: { type: 'function', function: { name: nombre, description: descripcion, parameters: { type: 'object', properties: propiedades, required: requeridas } } },
+      ejecutar
+    });
+  }
+  const T = d => ({ type: 'string', description: d });
+  const N = d => ({ type: 'number', description: d });
+
+  herramienta('gmail_buscar',
+    'Busca correos en el Gmail del usuario. Úsala cuando pida ver, buscar, revisar o contar correos. La consulta usa la sintaxis de Gmail: "from:juan", "is:unread", "subject:factura", "after:2026/01/01".',
+    { consulta: T('Texto de búsqueda. Puede ir vacío para ver los más recientes.'), cantidad: N('Cuántos correos mostrar, de 1 a 10. Por defecto 5.') },
+    [], gmailBuscar);
+
+  herramienta('gmail_enviar',
+    'Envía un correo desde la cuenta del usuario. Úsala SOLO después de que el usuario confirme explícitamente el destinatario y el texto. Nunca la uses por iniciativa propia.',
+    { para: T('Correo del destinatario'), asunto: T('Asunto del correo'), mensaje: T('Texto del correo') },
+    ['para', 'asunto', 'mensaje'], gmailEnviar);
+
+  herramienta('drive_buscar',
+    'Busca archivos en Google Drive del usuario por nombre.',
+    { consulta: T('Parte del nombre del archivo') },
+    ['consulta'], driveBuscar);
+
+  herramienta('drive_crear_documento',
+    'Crea un Documento de Google en Drive con el texto indicado.',
+    { nombre: T('Nombre del documento'), contenido: T('Texto que llevará el documento') },
+    ['nombre', 'contenido'], driveCrearDocumento);
+
+  herramienta('calendario_listar',
+    'Muestra los próximos eventos del calendario del usuario. Úsala cuando pregunte qué tiene, qué sigue o su agenda.',
+    { dias: N('Cuántos días hacia adelante, de 1 a 60. Por defecto 7.') },
+    [], calendarioListar);
+
+  herramienta('calendario_crear_evento',
+    'Crea un evento en Google Calendar. Si el usuario no dice la fecha, pregúntala antes. Sin hora, el evento es de día completo.',
+    {
+      titulo: T('Título del evento'),
+      fecha: T('Fecha en formato AAAA-MM-DD'),
+      hora: T('Hora en formato HH:MM (24 horas). Opcional.'),
+      duracion_minutos: N('Duración en minutos. Por defecto 60.'),
+      descripcion: T('Descripción opcional')
+    },
+    ['titulo', 'fecha'], calendarioCrear);
+
+  herramienta('tareas_listar',
+    'Muestra las tareas pendientes de Google Tareas del usuario.',
+    {}, [], tareasListar);
+
+  herramienta('tareas_agregar',
+    'Agrega una tarea a Google Tareas del usuario.',
+    { titulo: T('Texto de la tarea') },
+    ['titulo'], tareasAgregar);
+
+  herramienta('contactos_buscar',
+    'Busca un contacto del usuario por nombre y devuelve su correo y teléfono.',
+    { nombre: T('Nombre o parte del nombre') },
+    ['nombre'], contactosBuscar);
+
+  herramienta('hojas_leer',
+    'Lee filas de una hoja de Google Sheets. Acepta el enlace completo o solo el ID.',
+    { hoja: T('Enlace o ID de la hoja de cálculo'), rango: T('Rango, por ejemplo A1:D20. Opcional.') },
+    ['hoja'], hojasLeer);
+
+  const DEFINICIONES = HERRAMIENTAS.map(h => h.def);
+  const MAPA = {};
+  HERRAMIENTAS.forEach(h => { MAPA[h.def.function.name] = h.ejecutar; });
+
+  // ===== PUENTE CON DEEPSEEK =====
+  // Se instala después de intencion-plugins.js, así que es el wrapper más externo.
+  window.fetch = async function (input, init) {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url !== URL_DEEPSEEK || !init || typeof init.body !== 'string' || !googleConectado()) {
+      return fetchOriginal(input, init);
+    }
+
+    let cuerpo;
+    try { cuerpo = JSON.parse(init.body); } catch (e) { return fetchOriginal(input, init); }
+
+    const aplica =
+      cuerpo.model === 'deepseek-chat' &&
+      !cuerpo.stream &&
+      Array.isArray(cuerpo.messages) &&
+      Array.isArray(cuerpo.tools) &&
+      cuerpo.tools.some(t => t.function && t.function.name === 'buscar_web');
+    if (!aplica) return fetchOriginal(input, init);
+
+    const nombresActuales = cuerpo.tools.map(t => t.function && t.function.name);
+    cuerpo.tools = cuerpo.tools.concat(DEFINICIONES.filter(d => !nombresActuales.includes(d.function.name)));
+
+    for (let vuelta = 0; vuelta < 5; vuelta++) {
+      const resp = await fetchOriginal(input, Object.assign({}, init, { body: JSON.stringify(cuerpo) }));
+      if (!resp.ok) return resp;
+
+      let data = null;
+      try { data = await resp.clone().json(); } catch (e) { return resp; }
+
+      const msg = data?.choices?.[0]?.message;
+      const llamadas = msg?.tool_calls || [];
+      const sonNuestras = llamadas.some(c => MAPA[c.function?.name]);
+      if (!sonNuestras) return resp;
+
+      cuerpo.messages.push({ role: 'assistant', content: msg.content || '', tool_calls: llamadas });
+
+      for (const c of llamadas) {
+        const nombre = c.function?.name;
+        let resultado;
+        if (MAPA[nombre]) {
+          try {
+            const args = JSON.parse(c.function.arguments || '{}');
+            resultado = { ok: true, datos: await MAPA[nombre](args) };
+          } catch (e) {
+            resultado = { ok: false, error: e.message || 'Error desconocido' };
+          }
+        } else {
+          resultado = { ok: false, error: 'Esta acción se hace en otro paso. Vuelve a pedirla.' };
+        }
+        cuerpo.messages.push({ role: 'tool', tool_call_id: c.id, content: JSON.stringify(resultado) });
+      }
+    }
+
+    return new Response(JSON.stringify({
+      choices: [{ message: { role: 'assistant', content: 'Ya hice demasiados pasos con Google. Dime qué quieres que haga ahora.' } }]
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+
+  // ===== PANEL DE PLUGINS =====
+  const ICONO_PLUG = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>';
+
+  function logo(p) {
+    const caja = document.createElement('div');
+    caja.className = 'pl-logo';
+    const letra = document.createElement('span');
+    letra.className = 'pl-letra';
+    letra.textContent = p.letra || p.nombre.charAt(0);
+    caja.appendChild(letra);
+    if (p.icono) {
+      const url = CDN_ICONOS + p.icono + '.svg';
+      const prueba = new Image();
+      prueba.onload = () => {
+        const s = document.createElement('span');
+        s.className = 'pl-icono';
+        s.style.webkitMaskImage = `url("${url}")`;
+        s.style.maskImage = `url("${url}")`;
+        caja.replaceChildren(s);
+      };
+      prueba.src = url;
+    }
+    return caja;
+  }
+
+  function estado(p, conectado) {
+    if (p.grupo === 'google') return conectado ? ['Conectado', true] : ['Sin conectar', false];
+    if (p.github && localStorage.getItem('aivana_github_token')) return ['Conectado', true];
+    return ['Próximamente', false];
+  }
+
+  function tarjeta(p, conectado) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pl-card' + (p.grande ? ' pl-grande' : '');
+    b.style.setProperty('--c', p.color);
+
+    const info = document.createElement('div');
+    info.className = 'pl-info';
+    const nombre = document.createElement('div');
+    nombre.className = 'pl-nombre';
+    nombre.textContent = p.nombre;
+    const desc = document.createElement('div');
+    desc.className = 'pl-desc';
+    desc.textContent = p.desc;
+    const [texto, activo] = estado(p, conectado);
+    const pill = document.createElement('span');
+    pill.className = 'pl-estado' + (activo ? ' pl-activo' : '');
+    pill.textContent = texto;
+    info.append(nombre, desc, pill);
+
+    b.append(logo(p), info);
+
+    b.addEventListener('click', () => {
+      if (p.grupo === 'google') {
+        if (googleConectado()) avisar(`Listo. Pídeme algo de ${p.nombre} y lo hago.`);
+        else conectarGoogle();
+      } else if (p.github) {
+        avisar('GitHub ya funciona desde Proyectos.');
+      } else {
+        avisar(`${p.nombre} llega en una siguiente etapa.`);
+      }
+    });
+    return b;
+  }
+
+  function encabezado(grupo) {
+    const div = document.createElement('div');
+    div.className = 'pl-seccion';
+    const t = document.createElement('div');
+    t.className = 'pl-seccion-titulo';
+    t.textContent = grupo === 'google' ? 'Google' : 'Más herramientas';
+    div.appendChild(t);
+    if (grupo === 'google') {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pl-boton';
+      b.textContent = googleConectado() ? 'Desconectar Google' : 'Conectar con Google';
+      b.addEventListener('click', () => (googleConectado() ? desconectarGoogle() : conectarGoogle()));
+      div.appendChild(b);
+    }
+    return div;
+  }
+
+  function pintar() {
+    const conectado = googleConectado();
+    const grid = document.getElementById('pl-grid');
+    if (!grid) return;
+    grid.replaceChildren();
+    let grupo = '';
+    CATALOGO.forEach(p => {
+      if (p.grupo !== grupo) {
+        grupo = p.grupo;
+        grid.appendChild(encabezado(grupo));
+      }
+      grid.appendChild(tarjeta(p, conectado));
+    });
+  }
+
+  function crearPanel() {
+    const panel = document.createElement('div');
+    panel.id = 'pl-pantalla';
+    panel.innerHTML = `
+      <div class="pl-cabecera">
+        <button type="button" class="pl-volver" id="pl-cerrar" aria-label="Cerrar">✕</button>
+        <div class="pl-titulo">Plugins</div>
+      </div>
+      <div class="pl-contenido">
+        <p class="pl-sub">Conecta tus cuentas. Después puedes pedirme cosas con tus propias palabras.</p>
+        <div id="pl-aviso" class="pl-aviso"></div>
+        <div id="pl-grid" class="pl-grid"></div>
+      </div>`;
+    document.body.appendChild(panel);
+    document.getElementById('pl-cerrar').addEventListener('click', cerrar);
+  }
+
+  const panelAbierto = () => !!document.getElementById('pl-pantalla')?.classList.contains('pl-abierta');
+
+  function abrir() {
+    pintar();
+    document.getElementById('pl-pantalla').classList.add('pl-abierta');
+  }
+
+  function cerrar() {
+    document.getElementById('pl-pantalla')?.classList.remove('pl-abierta');
+    avisar('');
+  }
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && panelAbierto()) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      cerrar();
+    }
+  }, true);
+
+  // ===== BOTÓN EN LA BARRA LATERAL =====
+  function ponerBotonEnSidebar() {
+    if (document.getElementById('abrir-plugins')) return true;
+    const origen = document.getElementById('abrir-use-computer') || document.getElementById('boton-proyectos');
+    if (!origen) return false;
+
+    const b = origen.cloneNode(true);
+    b.removeAttribute('id');
+    b.id = 'abrir-plugins';
+
+    const plantilla = document.createElement('template');
+    plantilla.innerHTML = ICONO_PLUG;
+    const svgNuevo = plantilla.content.firstElementChild;
+    const svgViejo = b.querySelector('svg');
+    if (svgViejo) {
+      const color = svgViejo.getAttribute('stroke');
+      if (color) svgNuevo.setAttribute('stroke', color);
+      svgViejo.replaceWith(svgNuevo);
+    } else {
+      b.prepend(svgNuevo);
+    }
+
+    const recorrer = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+    let nodo;
+    while ((nodo = recorrer.nextNode())) {
+      if (nodo.nodeValue.trim()) { nodo.nodeValue = 'Plugins'; break; }
+    }
+
+    b.addEventListener('click', abrir);
+    origen.parentNode.insertBefore(b, origen.nextSibling);
+    return true;
+  }
+
+  function iniciar() {
+    crearPanel();
+    if (!ponerBotonEnSidebar()) setTimeout(ponerBotonEnSidebar, 800);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+  else iniciar();
+})();

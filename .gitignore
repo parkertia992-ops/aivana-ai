@@ -1,0 +1,4 @@
+aivana-agente/
+*.log
+.env
+iryd.txt

@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+   <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+   <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <title>Aivana AI</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+    </style>
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap');
+</style>
+</head>
+<body>
+ <aside class="barra">
+  <h2 id="titulo-del-asidebar">Aivana AI</h2>
+<div id="abrir-biblioteca" title="Biblioteca">
+  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>
+  </svg>
+  <h4>Biblioteca</h4>
+</div>
+  <div id="nuevo-chat" title="Nuevo chat">
+    <h4 id="conversacion">conversaciones</h4>
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+      <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/>
+    </svg>
+  </div>
+
+  <div id="lista-conversaciones"></div>
+</aside>
+<div id="fondo-menu"></div>
+
+  <div class="barrra">
+    <div class="barrra">
+  <div class="topbar">
+  <button id="menu" aria-label="Abrir menú">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M4 6h16M4 12h16M4 18h16"/>
+    </svg>
+  </button>
+  <span>Aivana AI</span>
+</div>
+  <div id="chat"></div>
+  <div id="vista-biblioteca">
+  <h3>Biblioteca</h3>
+  <div id="lista-biblioteca"></div>
+</div>
+
+    <div id="chat"></div>
+
+    <div id="adjuntos"></div>
+
+<div class="entrada">
+  <button id="adjuntar" title="Adjuntar archivos" aria-label="Adjuntar archivos">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+    </svg>
+  </button>
+
+  <button id="microfono" title="Dictar" aria-label="Dictar">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+      <line x1="12" x2="12" y1="19" y2="22"/>
+    </svg>
+  </button>
+
+  <div id="selector-modo">
+    <button id="boton-modo" type="button">
+      <b id="etiqueta-modo">Chat</b>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </button>
+        <div id="menu-modo">
+  <button class="opcion-modo" data-modo="chat">Chat</button>
+  <button class="opcion-modo" data-modo="code"><span>&lt;/&gt;</span> Code</button>
+</div>
+  </div>
+  <button id="boton-pensar" type="button" title="Pensar más" aria-label="Pensar más" aria-pressed="false">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 18V5"/>
+      <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/>
+      <path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/>
+      <path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/>
+      <path d="M18 18a4 4 0 0 0 2-7.464"/>
+      <path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/>
+      <path d="M6 18a4 4 0 0 1-2-7.464"/>
+      <path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/>
+    </svg>
+  </button>
+  <input type="file" id="selector-archivos" multiple hidden>
+  <textarea id="mensaje" rows="1" placeholder="Escribe tu pregunta..."></textarea>
+  <canvas id="ondas"></canvas>
+
+  <button id="enviar" title="Enviar" aria-label="Enviar">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>
+    </svg>
+  </button>
+</div>
+
+
+<script>
+  // ===== CONFIGURACIÓN =====
+  const URL_API = "https://api.deepseek.com/chat/completions";
+  const API_KEY = "sk-12e08c668c7349a299873714206eae91";
+  const MODELO  = "deepseek-chat";
+
+  // ===== GITHUB =====
+const MAX_CHARS_REPO    = 80000; // total de código que se envía a la IA
+const MAX_CHARS_ARCHIVO = 12000; // tope por archivo
+
+const EXTENSIONES = new Set([
+  "js","jsx","ts","tsx","mjs","cjs","py","java","kt","go","rs","c","h","cpp","hpp",
+  "cs","php","rb","swift","dart","lua","sh","bat","ps1","html","css","scss","vue",
+  "svelte","json","yml","yaml","toml","xml","sql","md","txt","ini",
+  "ipynb","csv","tsv","r","scala","gradle","properties","cfg","conf","rst","tex"
+]);
+const IGNORAR_RUTA    = /(^|\/)(node_modules|dist|build|out|\.git|\.next|vendor|__pycache__|venv|coverage|target)\//;
+const IGNORAR_ARCHIVO = /(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|composer\.lock|\.min\.(js|css)|\.map)$/;
+const PRIORITARIOS    = /^(readme|package\.json|requirements\.txt|pyproject\.toml|pom\.xml|build\.gradle|cargo\.toml|go\.mod|composer\.json|dockerfile)/i;
+
+const SISTEMA = `Eres Aivana AI, un asistente útil. Responde en el idioma del usuario.
+Cuando haya un repositorio de GitHub en el contexto, basa tus respuestas en su código real.
+Si algo no aparece en los archivos proporcionados, dilo en lugar de inventarlo.`;
+
+function detectarRepo(texto) {
+  const m = texto.match(/github\.com\/([\w.-]+)\/([\w.-]+)(?:\/tree\/([\w.-]+)(?:\/([^\s?#]*))?)?/i);
+  if (!m) return null;
+  return {
+    owner: m[1],
+    repo: m[2].replace(/\.git$/, "").replace(/\.+$/, ""),
+    rama: m[3] || null,
+    ruta: (m[4] || "").replace(/\/+$/, "")
+  };
+}
+
+async function ghJson(url) {
+  const res = await fetch(url);
+  if (res.status === 404) throw new Error("GitHub devolvió 404: el repo no existe, es privado o la rama no existe.");
+  if (res.status === 409) throw new Error("El repositorio está vacío.");
+  if (res.status === 403 || res.status === 429) throw new Error("GitHub limitó las peticiones (60 por hora sin cuenta). Intenta más tarde.");
+  if (!res.ok) throw new Error(`GitHub respondió HTTP ${res.status}`);
+  return res.json();
+}
+
+function prioridad(path) {
+  if (!path.includes("/") && PRIORITARIOS.test(path)) return 0; // README, package.json...
+  return path.split("/").length; // los archivos de la raíz antes que los profundos
+}
+
+async function leerRepo({ owner, repo, rama, ruta }, avisar) {
+  avisar(`Leyendo ${owner}/${repo}…`);
+  const info = await ghJson(`https://api.github.com/repos/${owner}/${repo}`);
+  rama = rama || info.default_branch;
+
+  const arbol = await ghJson(
+    `https://api.github.com/repos/${owner}/${repo}/git/trees/${encodeURIComponent(rama)}?recursive=1`
+  );
+
+  let archivos = arbol.tree.filter(f =>
+    f.type === "blob" && !IGNORAR_RUTA.test(f.path) && !IGNORAR_ARCHIVO.test(f.path)
+  );
+  if (ruta) archivos = archivos.filter(f => f.path === ruta || f.path.startsWith(ruta + "/"));
+
+  const legibles = archivos
+    .filter(f => {
+      const nombre = f.path.split("/").pop();
+      const ext = nombre.includes(".") ? nombre.split(".").pop().toLowerCase() : "";
+      return (EXTENSIONES.has(ext) || /^(dockerfile|makefile)$/i.test(nombre)) && f.size <= 200000;
+    })
+    .sort((a, b) => prioridad(a.path) - prioridad(b.path) || a.path.localeCompare(b.path));
+
+  // Elegir archivos hasta llenar el presupuesto de caracteres
+  let total = 0;
+  const elegidos = [];
+  for (const f of legibles) {
+    const peso = Math.min(f.size, MAX_CHARS_ARCHIVO);
+    if (total + peso > MAX_CHARS_REPO || elegidos.length >= 100) continue;
+    total += peso;
+    elegidos.push(f);
+  }
+
+  // Descargar de 10 en 10 (raw.githubusercontent.com no gasta el límite de la API)
+  const contenidos = [];
+  for (let i = 0; i < elegidos.length; i += 10) {
+    avisar(`Leyendo ${owner}/${repo}… (${Math.min(i + 10, elegidos.length)}/${elegidos.length} archivos)`);
+    const lote = await Promise.all(elegidos.slice(i, i + 10).map(async f => {
+      try {
+        const rutaUrl = f.path.split("/").map(encodeURIComponent).join("/");
+        const r = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(rama)}/${rutaUrl}`);
+        if (!r.ok) return null;
+        let t = await r.text();
+        if (t.length > MAX_CHARS_ARCHIVO) t = t.slice(0, MAX_CHARS_ARCHIVO) + "\n… [archivo recortado]";
+        return { path: f.path, texto: t };
+      } catch {
+        return null;
+      }
+    }));
+    contenidos.push(...lote.filter(Boolean));
+  }
+
+  if (archivos.length === 0) throw new Error("El repositorio o carpeta no tiene archivos.");
+
+  let texto = `REPOSITORIO DE GITHUB: ${owner}/${repo} (rama ${rama})${ruta ? `, carpeta ${ruta}` : ""}\n`;
+  if (info.description) texto += `Descripción: ${info.description}\n`;
+  if (info.language)    texto += `Lenguaje principal: ${info.language}\n`;
+  texto += `\nESTRUCTURA (${archivos.length} archivos${archivos.length > 300 ? ", se muestran 300" : ""}):\n`;
+  texto += archivos.slice(0, 300).map(f => f.path).join("\n") + "\n";
+  texto += `\nCONTENIDO (${contenidos.length} de ${legibles.length} archivos de texto):\n`;
+  for (const c of contenidos) texto += `\n===== ${c.path} =====\n${c.texto}\n`;
+  if (arbol.truncated) texto += "\n(Aviso: el repositorio es tan grande que GitHub devolvió la lista de archivos incompleta.)\n";
+
+  return { nombre: `${owner}/${repo}`, texto };
+}
+
+// Mensajes que se envían a la IA: instrucciones + repo (si hay) + conversación
+// Mensajes que se envían a la IA: instrucciones + repo (si hay) + conversación
+function mensajesParaAPI(conv) {
+  let sistema = SISTEMA;
+  sistema += `\n\nFecha de hoy: ${new Date().toLocaleDateString("es", { dateStyle: "full" })}.`;
+  sistema += `\nTienes la herramienta buscar_web. Úsala cuando necesites información actual o no estés seguro. Después de buscar, cita las fuentes con enlaces en formato Markdown.`;
+  sistema += `\nLas imágenes del historial las generó la aplicación con otro modelo, no tú. Tú no puedes ver imágenes, pero sí recibes su descripción escrita. Cuando el usuario pregunte por una imagen, responde con base en esa descripción. No digas que no puedes generar imágenes ni que solo tienes una descripción.`;
+  if (conv.repo) sistema += "\n\n" + conv.repo.texto;
+
+  const ultimo = conv.mensajes.length - 1;
+
+  // Solo la imagen más reciente lleva su descripción
+  let ultimaImagen = -1;
+  conv.mensajes.forEach((m, i) => { if (m.imagen) ultimaImagen = i; });
+
+  const mensajes = conv.mensajes.map((m, i) => {
+    if (m.imagen) {
+      if (i === ultimaImagen) {
+        const desc = m.descripcion || "(no hay descripción disponible)";
+        return {
+          role: "assistant",
+          content: `[La aplicación generó una imagen con el prompt: "${m.prompt}"]\nDescripción de esa imagen (la analizó otro modelo que sí la vio): ${desc}`
+        };
+      }
+      return {
+        role: "assistant",
+        content: m.prompt ? `[Imagen generada antes con el prompt: "${m.prompt}"]` : m.content
+      };
+    }
+
+    if (m.role !== "user" || !m.archivos || !m.archivos.length) {
+      return { role: m.role, content: m.content };
+    }
+
+    const base = m.content ? m.content + "\n\n" : "";
+
+    // Mensajes anteriores: solo se menciona el nombre, no se reenvía el contenido
+    if (i !== ultimo) {
+      const nombres = m.archivos.map(a => a.nombre).join(", ");
+      return { role: "user", content: base + `[Archivos adjuntados antes: ${nombres}. Ya los analizaste.]` };
+    }
+
+    // Mensaje actual: se envía el contenido completo
+    const bloques = m.archivos
+      .map(a => `===== ARCHIVO ADJUNTO: ${a.nombre} =====\n${a.texto}\n===== FIN DE ${a.nombre} =====`)
+      .join("\n\n");
+    return { role: "user", content: base + bloques };
+  });
+
+  return [{ role: "system", content: sistema }, ...mensajes];
+}
+  // =========================
+
+  const chat  = document.getElementById("chat");
+  const input = document.getElementById("mensaje");
+  const lista = document.getElementById("lista-conversaciones");
+
+  const CLAVE_CONV   = "aivana_conversaciones";
+  const CLAVE_ACTUAL = "aivana_actual";
+
+  let conversaciones = [];
+  try {
+    conversaciones = JSON.parse(localStorage.getItem(CLAVE_CONV)) || [];
+  } catch {
+    conversaciones = [];
+  }
+  let actualId = localStorage.getItem(CLAVE_ACTUAL) || null;
+
+  function conversacionActual() {
+    return conversaciones.find(c => c.id === actualId);
+  }
+
+  // ---------- Interfaz ----------
+function agregarBurbuja(texto, tipo, markdown = false, archivos = []) {
+  const burbuja = document.createElement("div");
+  burbuja.classList.add("burbuja", tipo);
+  if (markdown) {
+    renderizarMarkdown(burbuja, texto);
+  } else if (tipo === "usuario") {
+    renderizarUsuario(burbuja, texto);
+    if (archivos && archivos.length) {
+      const fila = document.createElement("div");
+      fila.className = "archivos-msg";
+      archivos.forEach(a => fila.append(crearChip(a)));
+      burbuja.prepend(fila);
+    }
+  } else {
+    burbuja.textContent = texto;
+  }
+  chat.appendChild(burbuja);
+  chat.scrollTop = chat.scrollHeight;
+  return burbuja;
+}
+   
+
+  function mostrarConversacion() {
+    document.body.classList.remove("biblioteca-abierta");
+    chat.innerHTML = "";
+    const conv = conversacionActual();
+    if (conv) {
+      conv.mensajes.forEach((m, i) => {
+        let burbuja;
+        if (m.role === "user") {
+          burbuja = agregarBurbuja(m.content, "usuario", false, m.archivos);
+        } else if (m.imagen) {
+          burbuja = agregarBurbuja("", "ia", false);
+          mostrarImagen(burbuja, m.imagen);
+        } else {
+          burbuja = agregarBurbuja(m.content, "ia", false);
+          mostrarRespuesta(burbuja, m.content, m.modo);
+        }
+        burbuja.dataset.idx = i; // para bajar hasta este mensaje desde Biblioteca
+      });
+    }
+    renderLista();
+  }
+
+  // Abre una conversación; si se indica un mensaje, baja hasta él
+  function abrirEnChat(convId, indice) {
+    actualId = convId;
+    guardar();
+    mostrarConversacion();
+    if (indice !== undefined) {
+      const destino = chat.querySelector(`[data-idx="${indice}"]`);
+      if (destino) destino.scrollIntoView({ block: "center" });
+    }
+  }
+  
+  // Ids de los chats que pertenecen a un proyecto (se guardan en aivana_proyectos)
+  function idsDeProyectos() {
+    const ids = new Set();
+    try {
+      const proyectos = JSON.parse(localStorage.getItem("aivana_proyectos")) || [];
+      proyectos.forEach(p => (p.convs || []).forEach(id => ids.add(String(id))));
+    } catch {}
+    return ids;
+  }
+
+  function renderLista() {
+    lista.innerHTML = "";
+    const enProyecto = idsDeProyectos();
+    conversaciones
+      .filter(c => !enProyecto.has(String(c.id)))
+      .forEach(c => {
+        const item = document.createElement("div");
+        item.className = "item-conv" + (c.id === actualId ? " activa" : "");
+
+        const titulo = document.createElement("span");
+        titulo.textContent = c.titulo;
+
+        const borrar = document.createElement("button");
+        borrar.textContent = "×";
+        borrar.title = "Eliminar";
+        borrar.addEventListener("click", (e) => {
+          e.stopPropagation();
+          eliminarConversacion(c.id);
+        });
+
+        item.addEventListener("click", () => {
+          actualId = c.id;
+          guardar();
+          mostrarConversacion();
+        });
+
+        item.append(titulo, borrar);
+        lista.appendChild(item);
+      });
+  }
+  // ---------- Acciones ----------
+  function nuevoChat() {
+    actualId = null;
+    guardar();
+    mostrarConversacion();
+    input.focus();
+  }
+
+  function eliminarConversacion(id) {
+    conversaciones = conversaciones.filter(c => c.id !== id);
+    if (actualId === id) actualId = null;
+    guardar();
+    mostrarConversacion();
+  }
+
+   // Pedidos de imagen en cualquier modo: "genera una imagen de...", "dibuja un...", etc.
+const PATRON_IMAGEN = /\b(genera|genérame|generame|crea|crear|haz|hazme|dibuja|dibujame|dibújame)\b.{0,25}\b(imagen|foto|fotografía|dibujo|ilustraci[oó]n)\b/i;
+
+   async function enviarMensaje(textoDictado) {
+    if (adjuntos.some(a => a.cargando)) { alert("Espera a que termine de analizar la imagen."); return; }
+    const texto = (typeof textoDictado === "string" ? textoDictado : input.value).trim();
+    if (!texto && adjuntos.length === 0) return;
+
+
+    // Si el texto pide una imagen y no hay adjuntos, se genera con OpenAI
+    const esImagen = adjuntos.length === 0 && PATRON_IMAGEN.test(texto);
+
+
+    const archivos = adjuntos;
+    adjuntos = [];
+    renderAdjuntos();
+
+
+    // Si hay una foto adjunta y el texto pide cambiarla, se edita con OpenAI
+    const fotoAEditar = archivos.find(a => a.fuente);
+    const esEdicion = !esImagen && !!fotoAEditar && PATRON_EDITAR.test(texto);
+
+
+    let conv = conversacionActual();
+    if (!conv) {
+      const base = (texto || archivos[0].nombre).replace(/\s+/g, " ");
+      conv = {
+        id: Date.now().toString(),
+        titulo: base.length > 30 ? base.slice(0, 30) + "…" : base,
+        mensajes: []
+      };
+      conversaciones.unshift(conv);
+      actualId = conv.id;
+    }
+
+
+    agregarBurbuja(texto, "usuario", false, archivos);
+    // "fuente" es la foto completa: solo vive en memoria, no se guarda en localStorage
+    conv.mensajes.push({
+      role: "user",
+      content: texto,
+      archivos: archivos.map(({ fuente, ...resto }) => resto)
+    });
+    guardar();
+    renderLista();
+    input.value = "";
+    ajustarAltura();
+
+
+    const burbujaIA = agregarBurbuja("Pensando...", "ia");
+
+
+    try {
+      if (esImagen) {
+        burbujaIA.textContent = "Generando imagen…";
+        burbujaIA.append(crearCajaCargando());
+
+
+        const src = await generarImagen(texto);
+        const reducida = await reducirDataUrl(src, 768);
+
+
+        // DeepSeek no ve imágenes: guardamos la descripción una sola vez
+        let descripcion = "";
+        try {
+          descripcion = (await describirImagen(reducida)).trim();
+        } catch (e) {
+          console.error(e);
+        }
+        if (!descripcion) descripcion = "(no se pudo describir la imagen; solo se conoce el prompt)";
+
+
+        burbujaIA.innerHTML = "";
+        mostrarImagen(burbujaIA, reducida);
+
+
+        conv.mensajes.push({
+          role: "assistant",
+          content: `[Imagen generada con el prompt: "${texto}"]`,
+          prompt: texto,
+          descripcion,
+          imagen: reducida
+        });
+        guardar();
+        renderLista();
+        return;
+      }
+
+
+      if (esEdicion) {
+        burbujaIA.textContent = "Editando imagen…";
+        burbujaIA.append(crearCajaCargando());
+
+
+        const src = await editarFoto(fotoAEditar.fuente, texto);
+        const reducida = await reducirDataUrl(src, 768);
+
+
+        let descripcion = "";
+        try {
+          descripcion = (await describirImagen(reducida)).trim();
+        } catch (e) {
+          console.error(e);
+        }
+        if (!descripcion) descripcion = "(no se pudo describir la imagen; solo se conoce la instrucción)";
+
+
+        burbujaIA.innerHTML = "";
+        mostrarImagen(burbujaIA, reducida);
+
+
+        conv.mensajes.push({
+          role: "assistant",
+          content: `[Imagen editada con la instrucción: "${texto}"]`,
+          prompt: texto,
+          descripcion,
+          imagen: reducida
+        });
+        guardar();
+        renderLista();
+        return;
+      }
+
+
+            const ref = detectarRepo(texto);
+      const esCambioRepo = !!ref && PATRON_CAMBIO_REPO.test(texto);
+      if (ref) {
+        conv.repo = await leerRepo(ref, msg => (burbujaIA.textContent = msg));
+        guardar();
+        burbujaIA.textContent = "Pensando...";
+      }
+
+      const modoRespuesta = esCambioRepo ? "code" : modo;
+      const respuesta = esCambioRepo
+        ? await pedirEdicionRepo(conv, msg => (burbujaIA.textContent = msg))
+        : modo === "code"
+          ? await pedirCodigo(conv, msg => (burbujaIA.textContent = msg))
+          : await pedirRespuesta(conv, msg => (burbujaIA.textContent = msg));
+
+      mostrarRespuesta(burbujaIA, respuesta, modoRespuesta);
+      if (esCambioRepo) agregarBotonGithub(burbujaIA, extraerArchivos(respuesta), conv, texto);
+      conv.mensajes.push({ role: "assistant", content: respuesta, modo: modoRespuesta });
+      guardar();
+    } catch (error) {
+      console.error(error);
+      burbujaIA.textContent = "Error: " + error.message;
+      conv.mensajes.pop();
+
+
+      if (conv.mensajes.length === 0) {
+        conversaciones = conversaciones.filter(c => c.id !== conv.id);
+        if (actualId === conv.id) actualId = null;
+      }
+      guardar();
+      renderLista();
+    }
+  }
+   
+// El cuadro crece según el contenido (hasta max-height)
+function ajustarAltura() {
+  input.style.height = "auto";
+  const borde = input.offsetHeight - input.clientHeight;
+  const alto = input.scrollHeight + borde;
+  input.style.height = Math.min(alto, 200) + "px";
+  input.style.overflowY = alto > 200 ? "auto" : "hidden";
+}
+input.addEventListener("input", ajustarAltura); 
+
+function renderizarMarkdown(elemento, texto) {
+  elemento.innerHTML = DOMPurify.sanitize(marked.parse(texto));
+
+  elemento.querySelectorAll("pre").forEach(pre => {
+    const code = pre.querySelector("code");
+    if (!code) return;
+
+    const lenguaje = (code.className.match(/language-([\w-]+)/) || [])[1] || "código";
+    hljs.highlightElement(code);
+
+    const bloque = document.createElement("div");
+    bloque.className = "bloque-codigo";
+
+    const cabecera = document.createElement("div");
+    cabecera.className = "cabecera-codigo";
+
+    const etiqueta = document.createElement("span");
+    etiqueta.textContent = lenguaje;
+
+    const boton = document.createElement("button");
+    boton.textContent = "Copiar";
+    boton.addEventListener("click", async () => {
+     await copiarTexto(code.textContent);
+      boton.textContent = "¡Copiado!";
+      setTimeout(() => (boton.textContent = "Copiar"), 2000);
+    });
+
+    cabecera.append(etiqueta, boton);
+    pre.replaceWith(bloque);
+    bloque.append(cabecera, pre);
+  });
+
+  // Los enlaces se abren en otra pestaña
+  elemento.querySelectorAll("a").forEach(a => {
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  });
+}
+function guardar() {
+  try {
+    localStorage.setItem(CLAVE_CONV, JSON.stringify(conversaciones));
+    localStorage.setItem(CLAVE_ACTUAL, actualId || "");
+  } catch {
+    alert("Se llenó el almacenamiento local. Elimina conversaciones antiguas.");
+  }
+}
+
+const ICONO_GITHUB = `<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+`;
+const URL_REGEX = /https?:\/\/[^\s<>"')\]]+/gi;
+const ICONO_ARCHIVO = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>`;
+const ICONO_LINK = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
+function renderizarUsuario(elemento, texto) {
+  elemento.textContent = "";
+  const regex = /https?:\/\/(?:www\.)?github\.com\/\S+/gi;
+  let ultimo = 0;
+  let m;
+
+  while ((m = regex.exec(texto)) !== null) {
+    // Separa la puntuación final que no es parte del enlace
+    const url = m[0].replace(/[.,;:!?)\]]+$/, "");
+
+    if (m.index > ultimo) {
+      elemento.append(document.createTextNode(texto.slice(ultimo, m.index)));
+    }
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.className = "enlace-github";
+    a.innerHTML = ICONO_GITHUB; // es una constante nuestra, no viene del usuario
+    a.append(document.createTextNode(url)); // la URL va como texto, no como HTML
+    elemento.append(a);
+
+    ultimo = m.index + url.length;
+    regex.lastIndex = ultimo;
+  }
+
+  if (ultimo < texto.length) {
+    elemento.append(document.createTextNode(texto.slice(ultimo)));
+  }
+}
+
+
+
+  // ===== SERPER (búsqueda web) =====
+const SERPER_KEY = "b9d2cb9dc2e84587df32a94f4f8d0942edb2c97c"; 
+
+const HERRAMIENTAS = [{
+  type: "function",
+  function: {
+    name: "buscar_web",
+    description: "Busca en Google información actual: noticias, precios, eventos recientes, documentación o cualquier dato que no conozcas con certeza.",
+    parameters: {
+      type: "object",
+      properties: {
+        consulta: { type: "string", description: "Texto a buscar en Google" }
+      },
+      required: ["consulta"]
+    }
+  }
+}];
+
+async function buscarWeb(consulta) {
+  const res = await fetch("https://google.serper.dev/search", {
+    method: "POST",
+    headers: {
+      "X-API-KEY": SERPER_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ q: consulta, gl: "es", hl: "es", num: 6 })
+  });
+  if (!res.ok) throw new Error(`Serper respondió HTTP ${res.status}`);
+
+  const d = await res.json();
+  let salida = "";
+
+  if (d.answerBox) {
+    salida += `Respuesta directa: ${d.answerBox.answer || d.answerBox.snippet || ""}\n\n`;
+  }
+  if (d.knowledgeGraph) {
+    salida += `${d.knowledgeGraph.title || ""}: ${d.knowledgeGraph.description || ""}\n\n`;
+  }
+  (d.organic || []).forEach((r, i) => {
+    salida += `${i + 1}. ${r.title}\n${r.link}\n${r.snippet || ""}\n\n`;
+  });
+
+  return salida || "Sin resultados.";
+}
+
+// Pide la respuesta a la IA; si pide buscar, busca y vuelve a preguntar
+async function pedirRespuesta(conv, avisar) {
+  const mensajes = mensajesParaAPI(conv);
+
+  for (let ronda = 0; ronda < 4; ronda++) {
+    const res = await fetch(URL_API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${API_KEY}`
+      },
+      body: JSON.stringify({
+                model: window.pensarActivo ? "deepseek-reasoner" : MODELO,
+        messages: mensajes,
+        // en la última ronda no se ofrece la herramienta, para forzar una respuesta
+        ...(ronda < 3 ? { tools: HERRAMIENTAS } : {})
+      })
+    });
+
+    if (!res.ok) {
+      const detalle = await res.text();
+      throw new Error(`HTTP ${res.status}: ${detalle}`);
+    }
+
+    const data = await res.json();
+    const msg = data.choices[0].message;
+
+    if (!msg.tool_calls || msg.tool_calls.length === 0) {
+      return msg.content;
+    }
+
+    mensajes.push(msg); // la petición de búsqueda del modelo
+
+    for (const llamada of msg.tool_calls) {
+      let resultado;
+      try {
+        const args = JSON.parse(llamada.function.arguments);
+        avisar(`🔎 Buscando: ${args.consulta}…`);
+        resultado = await buscarWeb(args.consulta);
+      } catch (e) {
+        console.error(e);
+        resultado = "Error en la búsqueda: " + e.message;
+      }
+      mensajes.push({ role: "tool", tool_call_id: llamada.id, content: resultado });
+    }
+    avisar("Pensando...");
+  }
+
+  throw new Error("La IA hizo demasiadas búsquedas seguidas.");
+}
+
+// ===== ARCHIVOS ADJUNTOS =====
+const MAX_CHARS_POR_ARCHIVO = 50000;
+const MAX_CHARS_TOTAL       = 100000;
+const EXT_TEXTO = new Set([...EXTENSIONES, "log", "jsonl", "env", "gitignore", "lock", "svg"]);
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+}
+
+let adjuntos = []; // archivos pendientes de enviar: { nombre, texto, recortado }
+
+const selectorArchivos = document.getElementById("selector-archivos");
+const contAdjuntos     = document.getElementById("adjuntos");
+
+
+
+function renderAdjuntos() {
+  contAdjuntos.innerHTML = "";
+  adjuntos.forEach((a, i) => {
+    contAdjuntos.append(crearChip(a, () => {
+      adjuntos.splice(i, 1);
+      renderAdjuntos();
+    }));
+  });
+}
+
+async function leerPDF(file) {
+  if (!window.pdfjsLib) throw new Error("No se cargó la librería de PDF.");
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  let texto = "";
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const pagina = await pdf.getPage(i);
+    const contenido = await pagina.getTextContent();
+    texto += `\n--- Página ${i} ---\n` + contenido.items.map(it => it.str).join(" ");
+    if (texto.length > MAX_CHARS_POR_ARCHIVO) break;
+  }
+  return texto.trim();
+}
+
+
+// ===== IMÁGENES (análisis con OpenAI) =====
+const VISION_URL    = "https://api.openai.com/v1/chat/completions";
+const VISION_KEY    = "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";
+const VISION_MODELO = "gpt-6-luna";
+
+// Instrucción para el análisis. Si quieres cambiar qué extrae, edita aquí.
+const PROMPT_VISION = `Analiza la imagen y devuelve una descripción completa en español, para un asistente que no puede verla.
+- Transcribe TODO el texto visible: títulos, etiquetas, números y palabras, en el orden en que aparecen.
+- Si hay tablas, reprodúcelas en formato Markdown.
+- Si hay código, copia el código exacto.
+- Si es un gráfico o diagrama, indica el tipo, los ejes, los valores y las relaciones.
+- Si es una foto, ilustración o captura, describe los elementos principales, colores y contexto.
+No respondas preguntas ni des opiniones. Solo describe y transcribe.`;
+const PROMPT_CODIGO = `Eres un asistente de programación. Entrega el código como archivos completos.
+Para cada archivo usa exactamente este formato:
+
+### ARCHIVO: ruta/nombre.ext
+seguido de un bloque de código con el contenido completo del archivo.
+
+Reglas:
+- Entrega archivos completos, nunca fragmentos.
+- Si el contenido del archivo tiene tres comillas invertidas (\`\`\`), usa cuatro (\`\`\`\`) para abrir y cerrar el bloque.
+- Antes o después de los archivos escribe solo una explicación breve.`;
+function reducirImagen(fuente, max) {
+  const escala = Math.min(1, max / Math.max(fuente.width, fuente.height));
+  const lienzo = document.createElement("canvas");
+  lienzo.width  = Math.round(fuente.width * escala);
+  lienzo.height = Math.round(fuente.height * escala);
+  const ctx = lienzo.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+  ctx.drawImage(fuente, 0, 0, lienzo.width, lienzo.height);
+  return lienzo.toDataURL("image/jpeg", 0.8);
+}
+
+async function leerImagen(file) {
+  const bitmap = await createImageBitmap(file);
+  return {
+    dataUrl: reducirImagen(bitmap, 1280), // para analizar
+    mini: reducirImagen(bitmap, 120),     // miniatura del chip
+    guardada: reducirImagen(bitmap, 768)  // versión que se guarda para Biblioteca
+  };
+}
+
+async function describirImagen(dataUrl) {
+  const res = await fetch(VISION_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${VISION_KEY}`
+    },
+    body: JSON.stringify({
+      model: VISION_MODELO,
+      max_completion_tokens: 2000,
+      messages: [{
+        role: "user",
+        content: [
+          { type: "text", text: PROMPT_VISION },
+          { type: "image_url", image_url: { url: dataUrl, detail: "high" } }
+        ]
+      }]
+    })
+  });
+  if (!res.ok) throw new Error(`OpenAI respondió HTTP ${res.status}: ${await res.text()}`);
+  const data = await res.json();
+  return data.choices[0].message.content || "";
+}
+
+function crearChip(a, alQuitar) {
+  const chip = document.createElement("div");
+  chip.className = "chip-archivo";
+  chip.title = a.cargando ? a.nombre : `${a.nombre} (${a.texto.length.toLocaleString()} caracteres)`;
+
+  if (a.mini) {
+    const img = document.createElement("img");
+    img.src = a.mini;
+    img.alt = a.nombre;
+    chip.append(img);
+  }
+
+  const nombre = document.createElement("span");
+  if (a.cargando) nombre.textContent = "Analizando " + a.nombre + "…";
+  else nombre.textContent = (a.mini ? "" : "📄 ") + a.nombre + (a.recortado ? " (recortado)" : "");
+  chip.append(nombre);
+
+  if (alQuitar) {
+    const x = document.createElement("button");
+    x.textContent = "×";
+    x.title = "Quitar";
+    x.addEventListener("click", alQuitar);
+    chip.append(x);
+  }
+  return chip;
+}
+
+async function agregarArchivos(nuevos) {
+  for (const file of Array.from(nuevos)) {
+    const nombre = file.name || "imagen";
+    const ext = nombre.includes(".") ? nombre.split(".").pop().toLowerCase() : "";
+    const esImagen = file.type.startsWith("image/") && ext !== "svg";
+    const esPDF = ext === "pdf" || file.type === "application/pdf";
+    const esTexto = file.type.startsWith("text/") || EXT_TEXTO.has(ext) || /^(dockerfile|makefile)$/i.test(nombre);
+
+    if (!esImagen && !esPDF && !esTexto) {
+      alert(`"${nombre}": tipo no soportado. Usa imagen, PDF, texto o código.`);
+      continue;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      alert(`"${nombre}" pesa más de 10 MB.`);
+      continue;
+    }
+
+    // Las imágenes tardan en analizarse: se muestra un chip de "Analizando…"
+    const pendiente = { nombre, texto: "", recortado: false, cargando: esImagen };
+    if (esImagen) {
+      adjuntos.push(pendiente);
+      renderAdjuntos();
+    }
+
+    try {
+      let a;
+      if (esImagen) {
+                  const { dataUrl, mini, guardada } = await leerImagen(file);
+        const descripcion = (await describirImagen(dataUrl)).trim();
+        if (!descripcion) throw new Error("la IA no devolvió descripción");
+        a = {
+          nombre,
+          texto: `[Contenido de la imagen "${nombre}", analizado con visión]\n${descripcion}`,
+          mini,
+          imagen: guardada, // se guarda en el mensaje y aparece en Biblioteca
+          fuente: dataUrl,  // foto completa para poder editarla en este mensaje
+          recortado: false
+        };
+      } else {
+        let texto = esPDF ? await leerPDF(file) : await file.text();
+        if (texto.includes("\u0000")) throw new Error("parece un archivo binario");
+        if (!texto.trim()) throw new Error(esPDF ? "el PDF no tiene texto (¿es un escaneo?)" : "está vacío");
+
+        let recortado = false;
+        if (texto.length > MAX_CHARS_POR_ARCHIVO) {
+          texto = texto.slice(0, MAX_CHARS_POR_ARCHIVO) + "\n… [archivo recortado]";
+          recortado = true;
+        }
+        a = { nombre, texto, recortado };
+      }
+
+      const otros = adjuntos.filter(x => x !== pendiente);
+      const usado = otros.reduce((s, x) => s + x.texto.length, 0);
+      if (usado + a.texto.length > MAX_CHARS_TOTAL) {
+        throw new Error(`no cabe: el límite por mensaje es de ${MAX_CHARS_TOTAL.toLocaleString()} caracteres`);
+      }
+
+      adjuntos = otros;
+      adjuntos.push(a);
+    } catch (e) {
+      console.error(e);
+      adjuntos = adjuntos.filter(x => x !== pendiente);
+      alert(`No pude leer "${nombre}": ${e.message}`);
+    }
+    renderAdjuntos();
+  }
+}
+
+function recopilarBiblioteca() {
+  const archivos = [];
+  const imagenes = [];
+  const links = [];
+  const vistos = new Set();
+
+  conversaciones.forEach(c => {
+    c.mensajes.forEach((m, i) => {
+      if (m.imagen) {
+        imagenes.push({ src: m.imagen, prompt: m.prompt || m.content, conv: c, idx: i });
+        return;
+      }
+      if (m.role !== "user") return;
+
+      (m.archivos || []).forEach(a => {
+        if (a.imagen) {
+          imagenes.push({ src: a.imagen, prompt: a.nombre, conv: c, idx: i });
+        } else {
+          archivos.push({ nombre: a.nombre, chars: a.texto.length, conv: c });
+        }
+      });
+
+      (m.content.match(URL_REGEX) || []).forEach(u => {
+        const url = u.replace(/[.,;:!?]+$/, "");
+        const clave = c.id + url;
+        if (vistos.has(clave)) return;
+        vistos.add(clave);
+        links.push({ url, conv: c });
+      });
+    });
+  });
+  return { archivos, imagenes, links };
+}
+ 
+function crearFila(tag, icono, titulo, subtitulo) {
+  const fila = document.createElement(tag);
+  fila.className = "bib-fila";
+  fila.insertAdjacentHTML("afterbegin", icono); // iconos nuestros, no del usuario
+
+  const texto = document.createElement("div");
+  texto.className = "bib-texto";
+  const t = document.createElement("div");
+  t.className = "bib-titulo";
+  t.textContent = titulo;
+  const s = document.createElement("div");
+  s.className = "bib-sub";
+  s.textContent = subtitulo;
+  texto.append(t, s);
+
+  fila.append(texto);
+  return fila;
+}
+
+function renderBiblioteca() {
+  const cont = document.getElementById("lista-biblioteca");
+  cont.innerHTML = "";
+  const { archivos, imagenes, links } = recopilarBiblioteca();
+
+  const seccion = (titulo) => {
+    const h = document.createElement("div");
+    h.className = "bib-seccion";
+    h.textContent = titulo;
+    cont.append(h);
+  };
+
+  if (!archivos.length && !imagenes.length && !links.length) {
+    const v = document.createElement("p");
+    v.className = "bib-vacio";
+    v.textContent = "Aún no hay archivos, imágenes ni links. Adjunta un archivo, genera una imagen o pega un enlace en el chat.";
+    cont.append(v);
+    return;
+  }
+
+  if (imagenes.length) {
+    seccion(`Imágenes (${imagenes.length})`);
+    imagenes.forEach(im => {
+      const titulo = im.prompt.length > 60 ? im.prompt.slice(0, 60) + "…" : im.prompt;
+      const fila = crearFila("div", "", titulo, im.conv.titulo);
+      const miniatura = document.createElement("img");
+      miniatura.className = "bib-miniatura";
+      miniatura.src = im.src;
+      miniatura.alt = "Imagen generada";
+      fila.prepend(miniatura);
+      fila.addEventListener("click", () => abrirEnChat(im.conv.id, im.idx));
+      cont.append(fila);
+    });
+  }
+
+  if (archivos.length) {
+    seccion(`Archivos (${archivos.length})`);
+    archivos.forEach(a => {
+      const fila = crearFila("div", ICONO_ARCHIVO, a.nombre,
+        `${a.chars.toLocaleString()} caracteres · ${a.conv.titulo}`);
+      fila.addEventListener("click", () => abrirEnChat(a.conv.id));
+      cont.append(fila);
+    });
+  }
+
+  if (links.length) {
+    seccion(`Links (${links.length})`);
+    links.forEach(l => {
+      const esGithub = /github\.com/i.test(l.url);
+      const fila = crearFila("a", esGithub ? ICONO_GITHUB : ICONO_LINK, l.url, l.conv.titulo);
+      fila.href = l.url;
+      fila.target = "_blank";
+      fila.rel = "noopener noreferrer";
+      cont.append(fila);
+    });
+  }
+}
+ 
+function abrirBiblioteca() {
+  renderBiblioteca();
+  document.body.classList.add("biblioteca-abierta");
+}
+
+document.getElementById("abrir-biblioteca").addEventListener("click", () => {
+  abrirBiblioteca();
+  cerrarMenu(); // en el celular cierra el menú lateral
+});
+// ---------- Inicio ----------
+if (!conversacionActual()) actualId = null;
+mostrarConversacion();
+ajustarAltura(); 
+async function copiarTexto(t) {
+  try {
+    await navigator.clipboard.writeText(t);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = t;
+    document.body.append(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+}
+function cerrarMenu() {
+  document.body.classList.remove("menu-abierto");
+}
+document.getElementById("enviar").addEventListener("click", enviarMensaje);
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviarMensaje(); }
+});
+document.getElementById("nuevo-chat").addEventListener("click", () => {
+  cerrarMenu();
+  nuevoChat();
+});
+document.getElementById("adjuntar").addEventListener("click", () => selectorArchivos.click());
+selectorArchivos.addEventListener("change", async e => {
+  await agregarArchivos(e.target.files);
+  e.target.value = "";
+});
+
+// ===== BOTONES =====
+document.getElementById("menu").addEventListener("click", () => {
+  document.body.classList.toggle("menu-abierto");
+});
+document.getElementById("fondo-menu").addEventListener("click", cerrarMenu);
+// ===== DICTADO (audio a texto con Groq) =====
+const GROQ_KEY    = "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";
+const GROQ_URL    = "https://api.groq.com/openai/v1/audio/transcriptions";
+const GROQ_MODELO = "whisper-large-v3-turbo";
+
+const botonMic     = document.getElementById("microfono");
+const lienzoOndas  = document.getElementById("ondas");
+const ctxOndas     = lienzoOndas.getContext("2d");
+const entradaBarra = document.querySelector(".entrada");
+const dpr          = window.devicePixelRatio || 1;
+
+let grabador = null;
+let fragmentos = [];
+let flujo = null;
+let contextoAudio = null;
+let analizador = null;
+let animacion = null;
+let inicioGrab = 0;
+
+function elegirFormato() {
+  const opciones = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+  return opciones.find(t => MediaRecorder.isTypeSupported(t)) || "";
+}
+
+function extensionDe(mime) {
+  if (mime.includes("mp4")) return "m4a";
+  if (mime.includes("ogg")) return "ogg";
+  return "webm";
+}
+
+function ajustarLienzo() {
+  lienzoOndas.width  = lienzoOndas.clientWidth * dpr;
+  lienzoOndas.height = lienzoOndas.clientHeight * dpr;
+}
+
+function dibujarOndas() {
+  const datos = new Uint8Array(analizador.frequencyBinCount);
+  const barras = 28;
+
+  function frame() {
+    animacion = requestAnimationFrame(frame);
+    analizador.getByteFrequencyData(datos);
+
+    const ancho = lienzoOndas.clientWidth;
+    const alto  = lienzoOndas.clientHeight;
+    const separacion = ancho / barras;
+
+    ctxOndas.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctxOndas.clearRect(0, 0, ancho, alto);
+    ctxOndas.fillStyle = "#333";
+
+    for (let i = 0; i < barras; i++) {
+      // frecuencias bajas: ahí está la voz
+      const indice = 1 + Math.floor(i * 40 / barras);
+      const v = Math.min(1, datos[indice] / 200);
+      const h = Math.max(3, v * alto);
+      const x = i * separacion + separacion * 0.2;
+      const y = (alto - h) / 2;
+      ctxOndas.fillRect(x, y, separacion * 0.6, h);
+    }
+  }
+  frame();
+}
+
+async function iniciarDictado() {
+  if (!navigator.mediaDevices || !window.MediaRecorder) {
+    alert("Este navegador no permite grabar audio en esta dirección. Usa 127.0.0.1 o HTTPS.");
+    return;
+  }
+
+  try {
+    flujo = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch {
+    alert("No se pudo usar el micrófono. Revisa el permiso del navegador.");
+    return;
+  }
+
+  const mime = elegirFormato();
+  grabador = mime ? new MediaRecorder(flujo, { mimeType: mime }) : new MediaRecorder(flujo);
+  fragmentos = [];
+  grabador.ondataavailable = e => { if (e.data.size > 0) fragmentos.push(e.data); };
+  grabador.onstop = finalizarDictado;
+  grabador.start();
+  inicioGrab = Date.now();
+
+  // Analizador de audio para las ondas
+  contextoAudio = new (window.AudioContext || window.webkitAudioContext)();
+  await contextoAudio.resume(); // necesario en iPhone
+  const fuente = contextoAudio.createMediaStreamSource(flujo);
+  analizador = contextoAudio.createAnalyser();
+  analizador.fftSize = 256;
+  fuente.connect(analizador);
+
+  entradaBarra.classList.add("grabando");
+  botonMic.classList.add("grabando");
+  botonMic.title = "Detener y enviar";
+  ajustarLienzo();
+  dibujarOndas();
+}
+
+function detenerDictado() {
+  if (grabador && grabador.state === "recording") grabador.stop();
+}
+
+async function finalizarDictado() {
+  cancelAnimationFrame(animacion);
+  flujo.getTracks().forEach(t => t.stop());
+  contextoAudio.close();
+  entradaBarra.classList.remove("grabando");
+  botonMic.classList.remove("grabando");
+  botonMic.title = "Dictar";
+
+  // Grabaciones muy cortas se descartan
+  if (Date.now() - inicioGrab < 700 || fragmentos.length === 0) return;
+
+  const tipo = grabador.mimeType || "audio/webm";
+  const archivo = new File(
+    [new Blob(fragmentos, { type: tipo })],
+    `audio.${extensionDe(tipo)}`,
+    { type: tipo }
+  );
+
+  botonMic.disabled = true;
+  input.placeholder = "Transcribiendo...";
+  try {
+    const texto = await transcribir(archivo);
+    if (!texto) {
+      alert("No se entendió el audio.");
+      return;
+    }
+    enviarMensaje(texto); // envío directo, sin pasar por el cuadro de texto
+  } catch (e) {
+    console.error(e);
+    alert("No pude transcribir el audio: " + e.message);
+  } finally {
+    botonMic.disabled = false;
+    input.placeholder = "Escribe tu pregunta...";
+  }
+}
+
+// ===== FILTRO DE SILENCIO / ALUCINACIONES DE WHISPER =====
+const UMBRAL_VOZ      = 0.02;  // RMS mínimo para enviar el audio a Groq
+const UMBRAL_LOGPROB  = -1.0;  // confianza mínima de Whisper (más alto = más seguro)
+const UMBRAL_NO_VOZ   = 0.4;   // probabilidad máxima de "no hay voz"
+
+function normalizarTexto(t) {
+  return t
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z\s]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const FRASES_FANTASMA = [
+  "gracias",
+  "muchas gracias",
+  "thank you",
+  "thanks",
+  "bye",
+  "suscribete",
+  "subtitulos por la comunidad de amara.org"
+].map(normalizarTexto);
+
+// Mide el volumen medio (RMS) del audio grabado. Devuelve null si no se puede medir.
+async function medirVoz(archivo) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const audio = await ctx.decodeAudioData(await archivo.arrayBuffer());
+    const datos = audio.getChannelData(0);
+    let suma = 0;
+    for (let i = 0; i < datos.length; i++) suma += datos[i] * datos[i];
+    ctx.close();
+    return Math.sqrt(suma / datos.length);
+  } catch (e) {
+    console.warn("No se pudo medir el audio:", e);
+    return null;
+  }
+}
+
+// Devuelve el texto transcrito, o "" si no hay voz real.
+async function transcribir(archivo) {
+  const rms = await medirVoz(archivo);
+  console.log("Nivel de voz (RMS):", rms);
+
+  // 1) Silencio o ruido bajo: ni se llama a Groq
+  if (rms !== null && rms < UMBRAL_VOZ) return "";
+
+  // 2) Pedir a Whisper los tramos con sus métricas de confianza
+  const form = new FormData();
+  form.append("file", archivo, "audio." + extensionDe(archivo.type));
+  form.append("model", GROQ_MODELO);
+  form.append("language", "es");
+  form.append("response_format", "verbose_json");
+  form.append("temperature", "0");
+
+  const res = await fetch(GROQ_URL, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + GROQ_KEY },
+    body: form
+  });
+  if (!res.ok) throw new Error("Groq respondió " + res.status);
+
+  const data = await res.json();
+  const texto = (data.text || "").trim();
+  const segs = data.segments || [];
+
+  // 3) Confianza de Whisper: si no hay voz clara, se descarta
+  if (segs.length) {
+    const noVoz = segs.reduce((s, x) => s + (x.no_speech_prob || 0), 0) / segs.length;
+    const logprob = segs.reduce((s, x) => s + (x.avg_logprob || 0), 0) / segs.length;
+    console.log("No-voz:", noVoz.toFixed(2), "| logprob:", logprob.toFixed(2), "| texto:", texto);
+    if (noVoz > UMBRAL_NO_VOZ) return "";
+    if (logprob < UMBRAL_LOGPROB) return "";
+  }
+
+  // 4) Frase típica de alucinación como único contenido: se descarta
+  if (FRASES_FANTASMA.includes(normalizarTexto(texto))) return "";
+
+  return texto;
+}
+// ===== BOTÓN DEL MICRÓFONO =====
+botonMic.addEventListener("click", () => {
+  if (grabador && grabador.state === "recording") {
+    detenerDictado();   // segundo toque: detiene y envía
+  } else {
+    iniciarDictado();   // primer toque: empieza a grabar
+  }
+});
+// ===== GENERACIÓN DE IMÁGENES =====
+const IMG_URL     = "https://api.openai.com/v1/images/generations";
+const IMG_MODELO  = "gpt-image-2.5-sunburst"; // si OpenAI rechaza el id, cámbialo aquí
+const IMG_CALIDAD = "medium";
+const IMG_TAMANO  = "1024x1024";
+
+async function generarImagen(prompt) {
+  const res = await fetch(IMG_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${VISION_KEY}`
+    },
+    body: JSON.stringify({
+      model: IMG_MODELO,
+      prompt,
+      quality: IMG_CALIDAD,
+      size: IMG_TAMANO,
+      n: 1
+    })
+  });
+  if (!res.ok) {
+    const detalle = await res.text();
+    if (detalle.includes("moderation_blocked")) {
+      throw new Error("OpenAI bloqueó la imagen por sus reglas de seguridad. Cambia la descripción (sin personas reales, marcas ni contenido sensible) e intenta de nuevo.");
+    }
+    throw new Error(`OpenAI respondió HTTP ${res.status}: ${detalle}`);
+  }
+
+  const data = await res.json();
+  const item = data.data && data.data[0];
+  if (!item) throw new Error("no llegó ninguna imagen");
+  if (item.b64_json) return "data:image/png;base64," + item.b64_json;
+  if (item.url) return item.url;
+  throw new Error("la respuesta no trae imagen");
+}
+
+// Reduce la imagen antes de guardarla para no llenar localStorage
+async function reducirDataUrl(src, max) {
+  const blob = await (await fetch(src)).blob();
+  const bitmap = await createImageBitmap(blob);
+  return reducirImagen(bitmap, max);
+}
+
+function crearCajaCargando() {
+  const caja = document.createElement("div");
+  caja.className = "caja-imagen";
+  const brillo = document.createElement("div");
+  brillo.className = "barra-brillo";
+  caja.append(brillo);
+  return caja;
+}
+
+function mostrarImagen(elemento, src) {
+  const caja = document.createElement("div");
+  caja.className = "caja-imagen";
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "Imagen generada";
+  caja.append(img);
+  elemento.append(caja);
+}
+// ===== DECLARACIONES DEL SELECTOR DE MODO =====
+const selectorModo = document.getElementById("selector-modo");
+const botonModo    = document.getElementById("boton-modo");
+let modo = localStorage.getItem("aivana_modo") || "chat";
+if (modo !== "chat" && modo !== "code") modo = "chat";
+function pintarModo() {
+  const nombres = { chat: "Chat", code: "Code", imagen: "Imagen" };
+  document.getElementById("etiqueta-modo").textContent = nombres[modo] || "Chat";
+  document.querySelectorAll(".opcion-modo").forEach(b => {
+    b.classList.toggle("activo", b.dataset.modo === modo);
+  });
+}
+
+botonModo.addEventListener("click", e => {
+  e.stopPropagation();
+  selectorModo.classList.toggle("abierto");
+});
+
+document.querySelectorAll(".opcion-modo").forEach(b => {
+  b.addEventListener("click", () => {
+    modo = b.dataset.modo;
+    localStorage.setItem("aivana_modo", modo);
+    pintarModo();
+    selectorModo.classList.remove("abierto");
+  });
+});
+
+document.addEventListener("click", e => {
+  if (!selectorModo.contains(e.target)) selectorModo.classList.remove("abierto");
+});
+
+pintarModo();
+
+// Pide archivos a gpt-6-luna con razonamiento alto
+async function pedirCodigo(conv, avisar) {
+  const mensajes = mensajesParaAPI(conv);
+  mensajes[0] = {
+    role: "system",
+    content: PROMPT_CODIGO + (conv.repo ? "\n\n" + conv.repo.texto : "")
+  };
+
+  avisar("Generando archivos…");
+  const res = await fetch(VISION_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${VISION_KEY}`
+    },
+    body: JSON.stringify({
+      model: VISION_MODELO,
+      reasoning_effort: "low",
+      max_completion_tokens: 16000,
+      messages: mensajes
+    })
+  });
+  if (!res.ok) throw new Error(`OpenAI respondió HTTP ${res.status}: ${await res.text()}`);
+
+  const data = await res.json();
+  if (data.choices[0].finish_reason === "length") {
+    throw new Error("la respuesta se cortó por el límite de tokens. Pide menos archivos a la vez.");
+  }
+  return data.choices[0].message.content || "";
+}
+
+// Separa la respuesta en archivos: "### ARCHIVO: nombre" seguido de un bloque de código
+function extraerArchivos(texto) {
+  const archivos = [];
+  let nombre = null;
+  let cierre = null;
+  let buffer = [];
+
+  for (const linea of texto.split("\n")) {
+    if (!cierre) {
+      const titulo = linea.match(/^#{1,6}\s*ARCHIVO:\s*(.+?)\s*$/i);
+      if (titulo) {
+        nombre = titulo[1].replace(/[`*]/g, "").trim();
+        continue;
+      }
+      const apertura = linea.match(/^(`{3,})/);
+      if (apertura && nombre) {
+        cierre = apertura[1];
+        buffer = [];
+      }
+    } else {
+      if (linea.trim() === cierre) {
+        archivos.push({ nombre, contenido: buffer.join("\n") });
+        nombre = null;
+        cierre = null;
+      } else {
+        buffer.push(linea);
+      }
+    }
+  }
+  return archivos;
+}
+
+function descargarArchivo(nombre, contenido) {
+  const url = URL.createObjectURL(new Blob([contenido], { type: "text/plain;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nombre;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function renderizarArchivos(elemento, archivos) {
+  archivos.forEach(a => {
+    const ext = a.nombre.includes(".") ? a.nombre.split(".").pop().toLowerCase() : "";
+
+    const tarjeta = document.createElement("div");
+    tarjeta.className = "tarjeta-archivo";
+
+    const titulo = document.createElement("div");
+    titulo.className = "titulo-archivo";
+
+    const nombre = document.createElement("span");
+    nombre.textContent = a.nombre;
+
+    const acciones = document.createElement("div");
+    acciones.className = "acciones-archivo";
+
+    const copiar = document.createElement("button");
+    copiar.textContent = "Copiar";
+    copiar.addEventListener("click", async () => {
+      await copiarTexto(a.contenido);
+      copiar.textContent = "¡Copiado!";
+      setTimeout(() => (copiar.textContent = "Copiar"), 2000);
+    });
+
+    const descargar = document.createElement("button");
+    descargar.textContent = "Descargar";
+    descargar.addEventListener("click", () => descargarArchivo(a.nombre, a.contenido));
+
+    acciones.append(copiar, descargar);
+    titulo.append(nombre, acciones);
+
+    const pre = document.createElement("pre");
+    const code = document.createElement("code");
+    code.className = "language-" + (ext || "plaintext");
+    code.textContent = a.contenido;
+    pre.append(code);
+    hljs.highlightElement(code);
+
+    tarjeta.append(titulo, pre);
+    elemento.append(tarjeta);
+  });
+}
+ 
+
+function mostrarRespuesta(elemento, texto, modoRespuesta) {
+  if (modoRespuesta === "code") {
+    const archivos = extraerArchivos(texto);
+    if (archivos.length) {
+      elemento.innerHTML = "";
+      renderizarArchivos(elemento, archivos);
+      return;
+    }
+  }
+  renderizarMarkdown(elemento, texto); // chat, o si no llegaron archivos
+}
+// ===== FIN MODO =====
+</script>
+<script>
+// ===== VISOR DE IMAGEN (expandir y descargar) =====
+(function () {
+  const ICONO_DESCARGA = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>';
+  const ICONO_CERRAR = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+
+  const visor = document.createElement("div");
+  visor.id = "visor-imagen";
+  visor.innerHTML =
+    '<div class="visor-barra">' +
+      '<button id="visor-descargar" title="Descargar" aria-label="Descargar">' + ICONO_DESCARGA + '</button>' +
+      '<button id="visor-cerrar" title="Cerrar" aria-label="Cerrar">' + ICONO_CERRAR + '</button>' +
+    '</div>' +
+    '<img id="visor-img" alt="">';
+  document.body.appendChild(visor);
+
+  const visorImg = document.getElementById("visor-img");
+  const botonDescargar = document.getElementById("visor-descargar");
+  const botonCerrar = document.getElementById("visor-cerrar");
+
+  function abrirVisor(src) {
+    visorImg.src = src;
+    visor.classList.add("abierto");
+  }
+
+  function cerrarVisor() {
+    visor.classList.remove("abierto");
+    visorImg.removeAttribute("src");
+  }
+
+  async function descargarImagen() {
+    const src = visorImg.src;
+    try {
+      const blob = await fetch(src).then(r => r.blob());
+      const ext = (blob.type.split("/")[1] || "png").replace("jpeg", "jpg");
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "aivana-imagen-" + Date.now() + "." + ext;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      window.open(src, "_blank");
+    }
+  }
+
+  // Tocar una imagen del chat la expande
+  document.addEventListener("click", (e) => {
+    const img = e.target.closest("#chat img");
+    if (!img) return;
+    e.preventDefault();
+    abrirVisor(img.src);
+  });
+
+  botonDescargar.addEventListener("click", descargarImagen);
+  botonCerrar.addEventListener("click", cerrarVisor);
+
+  // Tocar el fondo negro también cierra
+  visor.addEventListener("click", (e) => {
+    if (e.target === visor) cerrarVisor();
+  });
+
+  // Escape cierra en computadora
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && visor.classList.contains("abierto")) cerrarVisor();
+  });
+})();
+</script>
+<script>
+// ===== EDITOR DE FOTOS (gpt-image edits) =====
+const PATRON_EDITAR = /\b(edita|editar|edítame|editame|quita|quitar|quítale|quitale|cambia|cambiar|pon|ponle|ponme|agrega|agregale|agrégale|elimina|eliminar|borra|borrar|colorea|colorear|hazle|convierte|transforma|remueve|aplica)\b/i;
+
+async function editarFoto(dataUrl, instruccion) {
+  const blob = await fetch(dataUrl).then(r => r.blob());
+  const ext = blob.type.includes("png") ? "png" : "jpg";
+
+  const form = new FormData();
+  form.append("model", IMG_MODELO);
+  form.append("image", blob, "foto." + ext);
+  form.append("prompt", instruccion);
+  form.append("quality", IMG_CALIDAD);
+  form.append("size", IMG_TAMANO);
+  form.append("n", "1");
+
+  const respuesta = await fetch("https://api.openai.com/v1/images/edits", {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + VISION_KEY },
+    body: form
+  });
+
+  if (!respuesta.ok) {
+    const texto = await respuesta.text();
+    console.error("OpenAI edits respondió HTTP " + respuesta.status + ": " + texto);
+    if (texto.includes("moderation_blocked")) {
+      throw new Error("OpenAI bloqueó la edición por sus reglas de seguridad. Cambia la instrucción e intenta de nuevo.");
+    }
+    throw new Error("No se pudo editar la imagen (HTTP " + respuesta.status + "). Revisa la consola (F12).");
+  }
+
+  const datos = await respuesta.json();
+  const item = datos.data && datos.data[0];
+  if (!item) throw new Error("no llegó ninguna imagen editada");
+  if (item.b64_json) return "data:image/png;base64," + item.b64_json;
+
+  // Si la API devuelve URL en vez de base64
+  const imgBlob = await fetch(item.url).then(r => r.blob());
+  return await new Promise(resolve => {
+    const lector = new FileReader();
+    lector.onload = () => resolve(lector.result);
+    lector.readAsDataURL(imgBlob);
+  });
+}
+</script>
+<script>
+// ===== BOTÓN PENSAR (DeepSeek razonador) =====
+(function () {
+  const boton = document.getElementById("boton-pensar");
+  window.pensarActivo = localStorage.getItem("aivana_pensar") === "1";
+
+  function pintar() {
+    boton.classList.toggle("activo", window.pensarActivo);
+    boton.setAttribute("aria-pressed", String(window.pensarActivo));
+    boton.title = window.pensarActivo ? "Pensar más: activado" : "Pensar más: desactivado";
+  }
+
+  boton.addEventListener("click", () => {
+    window.pensarActivo = !window.pensarActivo;
+    localStorage.setItem("aivana_pensar", window.pensarActivo ? "1" : "0");
+    pintar();
+  });
+
+  pintar();
+})();
+</script>
+<script src="proyectos.js"></script>
+<script src="proyectos-barra.js"></script>
+<script src="salir-proyectos.js"></script>
+<script src="auto-scroll.js"></script>
+<script src="agente-pc.js"></script>
+<script src="token-github.js"></script>
+<script src="editar-repo.js"></script>
+<script src="agentes-code.js"></script>
+<script src="use-computer.js"></script>
+<script src="computer-use-puente.js"></script>
+<script src="plugins.js"></script>
+<script src="intencion-plugins.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="google-plugins.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="zip-publicar.js"></script>
+<script src="conectores.js"></script>
+<script src="agente-celular.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="login-supabase.js"></script>
+</body>
+</html>
