@@ -1,0 +1,3 @@
+aivana-agente/
+*.log
+.env
