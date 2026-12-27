@@ -219,13 +219,14 @@ def ejecutar_orden(orden):
     raise RuntimeError("Se llegó al límite de " + str(MAX_PASOS) + " acciones.")
 
 
-class Manejador(BaseHTTPRequestHandler):
     def _cors(self):
         o = self.headers.get("Origin", "")
         if o in ORIGENES_PERMITIDOS:
             self.send_header("Access-Control-Allow-Origin", o)
-        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Access-Control-Max-Age", "600")
 
     def _responder(self, codigo, datos):
         try:
@@ -267,7 +268,11 @@ class Manejador(BaseHTTPRequestHandler):
             self._responder(200, {"ok": False, "error": str(e)})
         finally:
             candado.release()
-
+    def do_GET(self):
+        if self.path == "/estado":
+            self._responder(200, {"ok": True, "agente": "computer_use"})
+        else:
+            self._responder(404, {"ok": False, "error": "No encontrado"})
     def log_message(self, *args):
         pass
 
