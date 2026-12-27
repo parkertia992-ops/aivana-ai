@@ -1,8 +1,8 @@
 // login-supabase.js
 (function () {
-  const SUPABASE_URL = 'PEGA_AQUI_TU_PROJECT_URL';
-  const SUPABASE_ANON_KEY = 'PEGA_AQUI_TU_ANON_PUBLIC_KEY';
-  const CORREO_PERMITIDO = 'TU_CORREO@gmail.com';
+  const SUPABASE_URL = 'https://vhplflzkstyemnfozssn.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_ugCHRODfdtVzh3PXmFIZVw_af4DS-ah';
+  const CORREO_PERMITIDO = 'parkertia992@gmail.com';
 
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
