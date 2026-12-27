@@ -1,4 +1,6 @@
-aivana-agente/
+aivana-agente/*
+!aivana-agente/computer_use.py
+!aivana-agente/servidor.py
 *.log
 .env
 iryd.txt
