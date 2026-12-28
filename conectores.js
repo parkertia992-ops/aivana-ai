@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const URL_DEEPSEEK = 'https://api.deepseek.com/chat/completions';
+  const URL_CHAT = '/.netlify/functions/chat';
   const URL_CONECTORES = '/.netlify/functions/conectores';
   const fetchAnterior = window.fetch;
   const NOMBRE_A_SERVICIO = { 'GitHub': 'github', 'Slack': 'slack', 'HubSpot': 'hubspot', 'Figma': 'figma', 'Zapier': 'zapier', 'Make': 'make' };
@@ -21,7 +21,7 @@
     t._timer = setTimeout(() => t.remove(), 6000);
   }
 
-  // ===== LLAMADA A LA FUNCIÓN DE NETLIFY (con la sesión de Supabase) =====
+  // ===== LLAMADA AL WORKER (con la sesión de Supabase) =====
   async function llamarConector(servicio, accion, datos) {
     const sb = window.aivanaSupabase;
     const sesion = sb ? (await sb.auth.getSession()).data.session : null;
@@ -132,11 +132,10 @@
     }
   ];
 
-  // ===== PUENTE CON DEEPSEEK =====
-  // Este wrapper debe ir al final de la lista de scripts.
+  // ===== PUENTE CON EL CHAT =====
   window.fetch = async function (input, init) {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
-    if (url !== URL_DEEPSEEK || !init || typeof init.body !== 'string') return fetchAnterior(input, init);
+    if (!url.endsWith(URL_CHAT) || !init || typeof init.body !== 'string') return fetchAnterior(input, init);
     let cuerpo;
     try { cuerpo = JSON.parse(init.body); } catch (e) { return fetchAnterior(input, init); }
     const aplica =
@@ -197,7 +196,6 @@
     });
   }
 
-  // Captura antes que el listener de la tarjeta: muestra estado en lugar de "Próximamente".
   document.addEventListener('click', e => {
     const card = e.target.closest && e.target.closest('#pl-grid .pl-card');
     if (!card) return;
@@ -216,6 +214,7 @@
     document.addEventListener('click', e => {
       if (e.target.closest && e.target.closest('#abrir-plugins')) setTimeout(refrescarEstado, 60);
     });
+    setTimeout(refrescarEstado, 1500);
     refrescarEstado();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
