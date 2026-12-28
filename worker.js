@@ -38,13 +38,57 @@ async function esUsuarioPermitido(req, env) {
 }
 
 // 1. CHAT CON DEEPSEEK
+// 1. CHAT INTELIGENTE (DeepSeek para texto + OpenAI GPT-4o-mini automático para imágenes)
 async function manejarChat(req, env) {
   if (req.method !== 'POST') return json(405, { error: 'Método no permitido' });
   try {
+    const body = await req.json();
+
+    // Detectar si algún mensaje contiene imágenes (base64 o URL)
+    const tieneImagenes = Array.isArray(body.messages) && body.messages.some(m =>
+      Array.isArray(m.content) && m.content.some(c => c.type === 'image_url')
+    );
+
+    if (tieneImagenes) {
+      if (!env.OPENAI_API_KEY) {
+        return json(500, { error: { message: 'Falta OPENAI_API_KEY en Cloudflare para ver imágenes' } });
+      }
+      // Si el usuario mandó solo la imagen sin texto, añadimos instrucción por defecto
+      body.messages.forEach(m => {
+        if (Array.isArray(m.content)) {
+          const hayTexto = m.content.some(c => c.type === 'text' && c.text && c.text.trim() !== '');
+          if (!hayTexto) {
+            m.content.unshift({ type: 'text', text: 'Analiza y describe detalladamente esta imagen.' });
+          }
+        }
+      });
+
+      const bodyVision = {
+        model: 'gpt-4o-mini',
+        messages: body.messages,
+        max_tokens: body.max_tokens || 2000,
+      };
+
+      const endpointOpenAI = construirUrl('api', 'openai.com', '/v1/chat/completions');
+      const r = await fetch(endpointOpenAI, {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + env.OPENAI_API_KEY.trim(),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(bodyVision),
+      });
+      const texto = await r.text();
+      return new Response(texto, {
+        status: r.status,
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      });
+    }
+
+    // Flujo normal de solo texto con DeepSeek
     if (!env.DEEPSEEK_API_KEY) {
       return json(500, { error: { message: 'Falta DEEPSEEK_API_KEY en Cloudflare' } });
     }
-    const body = await req.json();
     const endpoint = construirUrl('api', 'deepseek.com', '/chat/completions');
     const r = await fetch(endpoint, {
       method: 'POST',
