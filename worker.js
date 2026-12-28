@@ -88,7 +88,7 @@ async function manejarGenerarImagen(req, env) {
         Authorization: 'Bearer ' + env.OPENAI_API_KEY.trim(),
       },
       body: JSON.stringify({
-        model: 'gpt-image-1',
+        model: 'gpt-image-2.5-sunburst',
         prompt,
         quality: 'medium',
         size: '1024x1024',
@@ -285,3 +285,4 @@ return manejarGenerarImagen(request, env);
 return env.ASSETS.fetch(request);
 },
 };  
+
