@@ -38,7 +38,7 @@ async function manejarChat(req, env) {
       return json(500, { error: { message: 'Falta DEEPSEEK_API_KEY en Cloudflare' } });
     }
     const body = await req.json();
-    const endpoint = 'https://api.deepseek.com' + '/chat/completions';
+    const endpoint = 'https://deepseek.com' + '/chat/completions';
     const r = await fetch(endpoint, {
       method: 'POST',
       headers: {
@@ -54,6 +54,53 @@ async function manejarChat(req, env) {
     });
   } catch (e) {
     return json(500, { error: { message: e.message } });
+  }
+}
+
+async function manejarGenerarImagen(req, env) {
+  if (req.method !== 'POST') return json(405, { error: 'Método no permitido' });
+  try {
+    if (!env.OPENAI_API_KEY) {
+      return json(500, { error: 'Falta OPENAI_API_KEY en Cloudflare' });
+    }
+    const { prompt } = await req.json();
+
+    if (!prompt || typeof prompt !== 'string') {
+      return json(400, { error: 'Falta la descripción de la imagen' });
+    }
+    if (prompt.length > 2000) {
+      return json(400, { error: 'La descripción es demasiado larga' });
+    }
+
+    const endpoint = 'https://openai.com' + '/v1/images/generations';
+    const respuesta = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + env.OPENAI_API_KEY,
+      },
+      body: JSON.stringify({
+        model: 'gpt-image-1',
+        prompt,
+        quality: 'medium',
+        size: '1024x1024',
+        n: 1,
+      }),
+    });
+
+    const datos = await respuesta.json();
+    if (!respuesta.ok) {
+      return json(respuesta.status, {
+        error: datos.error?.message || 'Error generando imagen',
+      });
+    }
+
+    const imagen = datos.data?.[0]?.b64_json;
+    if (!imagen) throw new Error('OpenAI no devolvió una imagen');
+
+    return json(200, { image: imagen });
+  } catch (error) {
+    return json(500, { error: error.message || 'No se pudo generar la imagen' });
   }
 }
 
@@ -209,6 +256,9 @@ export default {
     }
     if (url.pathname === '/.netlify/functions/chat') {
       return manejarChat(request, env);
+    }
+    if (url.pathname === '/.netlify/functions/generar-imagen') {
+      return manejarGenerarImagen(request, env);
     }
     return env.ASSETS.fetch(request);
   },
