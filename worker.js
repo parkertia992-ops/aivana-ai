@@ -1,9 +1,15 @@
-// worker.js
+// worker.js - Backend definitivo de Aivana AI para Cloudflare Workers
+
 const json = (codigo, datos) =>
   new Response(JSON.stringify(datos), {
     status: codigo,
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
   });
+
+const construirUrl = (subdominio, dominio, ruta) => {
+  const host = subdominio ? [subdominio, dominio].join('.') : dominio;
+  return 'https://' + host + ruta;
+};
 
 function aBase64(texto) {
   const bytes = new TextEncoder().encode(String(texto || ''));
@@ -22,15 +28,16 @@ async function esUsuarioPermitido(req, env) {
   const auth = req.headers.get('authorization') || '';
   if (!auth.startsWith('Bearer ')) return false;
 
-  const baseUrl = env.SUPABASE_URL.replace(/\/+$/, '');
+  const baseUrl = env.SUPABASE_URL.trim().replace(/\/+$/, '');
   const r = await fetch(baseUrl + '/auth/v1/user', {
-    headers: { Authorization: auth, apikey: env.SUPABASE_ANON_KEY },
+    headers: { Authorization: auth, apikey: env.SUPABASE_ANON_KEY.trim() },
   });
   if (!r.ok) return false;
   const u = await r.json();
   return (u.email || '').trim().toLowerCase() === correo;
 }
 
+// 1. CHAT CON DEEPSEEK
 async function manejarChat(req, env) {
   if (req.method !== 'POST') return json(405, { error: 'Método no permitido' });
   try {
@@ -38,11 +45,11 @@ async function manejarChat(req, env) {
       return json(500, { error: { message: 'Falta DEEPSEEK_API_KEY en Cloudflare' } });
     }
     const body = await req.json();
-    const endpoint = 'https://' + 'api.' + 'https://deepseek.com';
+    const endpoint = construirUrl('api', 'deepseek.com', '/chat/completions');
     const r = await fetch(endpoint, {
       method: 'POST',
       headers: {
-        Authorization: 'Bearer ' + env.DEEPSEEK_API_KEY,
+        Authorization: 'Bearer ' + env.DEEPSEEK_API_KEY.trim(),
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
@@ -57,6 +64,7 @@ async function manejarChat(req, env) {
   }
 }
 
+// 2. GENERACIÓN DE IMÁGENES CON OPENAI
 async function manejarGenerarImagen(req, env) {
   if (req.method !== 'POST') return json(405, { error: 'Método no permitido' });
   try {
@@ -72,12 +80,12 @@ async function manejarGenerarImagen(req, env) {
       return json(400, { error: 'La descripción es demasiado larga' });
     }
 
-    const endpoint = 'https://' + 'api.' + 'https://openai.com';
+    const endpoint = construirUrl('api', 'openai.com', '/v1/images/generations');
     const respuesta = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + env.OPENAI_API_KEY,
+        Authorization: 'Bearer ' + env.OPENAI_API_KEY.trim(),
       },
       body: JSON.stringify({
         model: 'gpt-image-1',
@@ -93,17 +101,17 @@ async function manejarGenerarImagen(req, env) {
     try {
       datos = JSON.parse(texto);
     } catch {
-      throw new Error('OpenAI devolvió respuesta no JSON: ' + respuesta.status);
+      throw new Error('OpenAI devolvió respuesta no JSON (' + respuesta.status + ')');
     }
 
     if (!respuesta.ok) {
       return json(respuesta.status, {
-        error: datos.error?.message || 'Error generando imagen',
+        error: datos.error?.message || 'Error generando imagen en OpenAI',
       });
     }
 
     const imagen = datos.data?.[0]?.b64_json;
-    if (!imagen) throw new Error('OpenAI no devolvió una imagen');
+    if (!imagen) throw new Error('OpenAI no devolvió datos de imagen');
 
     return json(200, { image: imagen });
   } catch (error) {
@@ -111,22 +119,24 @@ async function manejarGenerarImagen(req, env) {
   }
 }
 
+// 3. CONECTORES (GitHub, Slack, HubSpot, Figma, Zapier, Make)
 async function github(accion, datos, env) {
-  const base = 'https://' + 'api.' + 'github.com';
+  if (!env.GITHUB_TOKEN) throw new Error('Falta GITHUB_TOKEN en Cloudflare');
   const h = {
-    Authorization: 'Bearer ' + env.GITHUB_TOKEN,
+    Authorization: 'Bearer ' + env.GITHUB_TOKEN.trim(),
     Accept: 'application/vnd.github+json',
     'User-Agent': 'Aivana-Worker',
   };
   if (accion === 'listar_repos') {
-    const r = await fetch(base + '/user/repos?per_page=30&sort=updated', { headers: h });
+    const url = construirUrl('api', 'github.com', '/user/repos?per_page=30&sort=updated');
+    const r = await fetch(url, { headers: h });
     if (!r.ok) throw new Error('GitHub respondió ' + r.status);
     const lista = await r.json();
     return lista.map(x => ({ nombre: x.full_name, privado: x.private, rama: x.default_branch }));
   }
   if (accion === 'subir_archivo') {
     const rama = datos.rama || 'main';
-    const url = base + '/repos/' + datos.repo + '/contents/' + datos.ruta;
+    const url = construirUrl('api', 'github.com', '/repos/' + datos.repo + '/contents/' + datos.ruta);
     const existente = await fetch(url + '?ref=' + rama, { headers: h });
     let sha;
     if (existente.ok) sha = (await existente.json()).sha;
@@ -147,8 +157,9 @@ async function github(accion, datos, env) {
 }
 
 async function slack(accion, datos, env) {
+  if (!env.SLACK_WEBHOOK_URL) throw new Error('Falta SLACK_WEBHOOK_URL en Cloudflare');
   if (accion !== 'enviar_mensaje') throw new Error('Acción de Slack no válida');
-  const r = await fetch(env.SLACK_WEBHOOK_URL, {
+  const r = await fetch(env.SLACK_WEBHOOK_URL.trim(), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ text: String(datos.texto || '').slice(0, 3000) }),
@@ -158,14 +169,15 @@ async function slack(accion, datos, env) {
 }
 
 async function hubspot(accion, datos, env) {
+  if (!env.HUBSPOT_TOKEN) throw new Error('Falta HUBSPOT_TOKEN en Cloudflare');
   if (accion !== 'buscar_contacto') throw new Error('Acción de HubSpot no válida');
   const consulta = String(datos.consulta || datos.texto || '').trim().slice(0, 100);
   if (!consulta) throw new Error('Falta el texto a buscar');
-  const endpoint = 'https://' + 'api.' + 'https://hubapi.com';
-  const r = await fetch(endpoint, {
+  const url = construirUrl('api', 'hubapi.com', '/crm/v3/objects/contacts/search');
+  const r = await fetch(url, {
     method: 'POST',
     headers: {
-      Authorization: 'Bearer ' + env.HUBSPOT_TOKEN,
+      Authorization: 'Bearer ' + env.HUBSPOT_TOKEN.trim(),
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
@@ -184,14 +196,15 @@ async function hubspot(accion, datos, env) {
 }
 
 async function figma(accion, datos, env) {
+  if (!env.FIGMA_TOKEN) throw new Error('Falta FIGMA_TOKEN en Cloudflare');
   if (accion !== 'obtener_archivo') throw new Error('Acción de Figma no válida');
   const entrada = String(datos.archivo || '').trim();
   const coincidencia = entrada.match(/figma\.com\/(?:file|design|proto)\/([A-Za-z0-9]+)/);
   const clave = coincidencia ? coincidencia[1] : entrada;
   if (!clave) throw new Error('Falta el enlace o la clave del archivo de Figma');
-  const endpoint = 'https://' + 'api.' + 'https://figma.com' + encodeURIComponent(clave) + '?depth=1';
-  const r = await fetch(endpoint, {
-    headers: { 'X-Figma-Token': env.FIGMA_TOKEN },
+  const url = construirUrl('api', 'figma.com', '/v1/files/' + encodeURIComponent(clave) + '?depth=1');
+  const r = await fetch(url, {
+    headers: { 'X-Figma-Token': env.FIGMA_TOKEN.trim() },
   });
   if (!r.ok) throw new Error('Figma respondió ' + r.status);
   const j = await r.json();
@@ -199,8 +212,9 @@ async function figma(accion, datos, env) {
 }
 
 async function zapier(accion, datos, env) {
+  if (!env.ZAPIER_WEBHOOK_URL) throw new Error('Falta ZAPIER_WEBHOOK_URL en Cloudflare');
   if (accion !== 'disparar') throw new Error('Acción de Zapier no válida');
-  const r = await fetch(env.ZAPIER_WEBHOOK_URL, {
+  const r = await fetch(env.ZAPIER_WEBHOOK_URL.trim(), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ origen: 'Aivana', texto: String(datos.texto || '').slice(0, 3000) }),
@@ -210,8 +224,9 @@ async function zapier(accion, datos, env) {
 }
 
 async function make(accion, datos, env) {
+  if (!env.MAKE_WEBHOOK_URL) throw new Error('Falta MAKE_WEBHOOK_URL en Cloudflare');
   if (accion !== 'disparar') throw new Error('Acción de Make no válida');
-  const r = await fetch(env.MAKE_WEBHOOK_URL, {
+  const r = await fetch(env.MAKE_WEBHOOK_URL.trim(), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ origen: 'Aivana', texto: String(datos.texto || '').slice(0, 3000) }),
@@ -247,26 +262,26 @@ async function manejarConectores(req, env) {
     else if (servicio === 'hubspot') resultado = await hubspot(accion, d, env);
     else if (servicio === 'figma') resultado = await figma(accion, d, env);
     else if (servicio === 'zapier') resultado = await zapier(accion, d, env);
-    else if (servicio === 'make') resultado = await make(accion, d, env);
-    else return json(400, { ok: false, error: 'Servicio no válido' });
-    return json(200, { ok: true, resultado });
-  } catch (e) {
-    return json(500, { ok: false, error: e.message });
-  }
+else if (servicio === 'make') resultado = await make(accion, d, env);
+else return json(400, { ok: false, error: 'Servicio no válido' });
+return json(200, { ok: true, resultado });
+} catch (e) {
+return json(500, { ok: false, error: e.message });
 }
-
+}
+// 4. ENRUTADOR PRINCIPAL
 export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    if (url.pathname === '/.netlify/functions/conectores') {
-      return manejarConectores(request, env);
-    }
-    if (url.pathname === '/.netlify/functions/chat') {
-      return manejarChat(request, env);
-    }
-    if (url.pathname === '/.netlify/functions/generar-imagen') {
-      return manejarGenerarImagen(request, env);
-    }
-    return env.ASSETS.fetch(request);
-  },
-};
+async fetch(request, env) {
+const url = new URL(request.url);
+if (url.pathname === '/.netlify/functions/conectores') {
+return manejarConectores(request, env);
+}
+if (url.pathname === '/.netlify/functions/chat') {  
+return manejarChat(request, env);
+}
+if (url.pathname === '/.netlify/functions/generar-imagen') {
+return manejarGenerarImagen(request, env);
+}
+return env.ASSETS.fetch(request);
+},
+};  
