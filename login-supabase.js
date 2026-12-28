@@ -3,9 +3,8 @@
   const SUPABASE_URL = 'https://vhplflzkstyemnfozssn.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_ugCHRODfdtVzh3PXmFIZVw_af4DS-ah';
   const CORREO_PERMITIDO = 'parkertia992@gmail.com';
-
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
+  window.aivanaSupabase = sb;
   const pantalla = document.createElement('div');
   pantalla.id = 'login-pantalla';
   pantalla.innerHTML = `
@@ -16,18 +15,14 @@
       <p id="login-msg" class="login-msg"></p>
     </div>`;
   document.body.appendChild(pantalla);
-
   const msg = document.getElementById('login-msg');
-
   function mostrarLogin(texto) {
     pantalla.style.display = 'flex';
     msg.textContent = texto || '';
   }
-
   function ocultarLogin() {
     pantalla.style.display = 'none';
   }
-
   function revisar(session) {
     if (!session) {
       mostrarLogin('');
@@ -41,7 +36,6 @@
     }
     ocultarLogin();
   }
-
   document.getElementById('login-google').addEventListener('click', async () => {
     msg.textContent = 'Abriendo Google…';
     const { error } = await sb.auth.signInWithOAuth({
@@ -53,6 +47,5 @@
     });
     if (error) msg.textContent = 'No se pudo iniciar sesión: ' + error.message;
   });
-
   sb.auth.onAuthStateChange((_evento, session) => revisar(session));
 })();
