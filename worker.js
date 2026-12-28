@@ -15,22 +15,31 @@ function aBase64(texto) {
 }
 
 async function esUsuarioPermitido(req, env) {
-  const correo = (env.MI_CORREO || '').toLowerCase();
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+    throw new Error('Faltan SUPABASE_URL o SUPABASE_ANON_KEY en Cloudflare');
+  }
+  const correo = (env.MI_CORREO || '').trim().toLowerCase();
   const auth = req.headers.get('authorization') || '';
   if (!auth.startsWith('Bearer ')) return false;
-  const r = await fetch(env.SUPABASE_URL + '/auth/v1/user', {
+
+  const baseUrl = env.SUPABASE_URL.replace(/\/+$/, '');
+  const r = await fetch(baseUrl + '/auth/v1/user', {
     headers: { Authorization: auth, apikey: env.SUPABASE_ANON_KEY },
   });
   if (!r.ok) return false;
   const u = await r.json();
-  return (u.email || '').toLowerCase() === correo;
+  return (u.email || '').trim().toLowerCase() === correo;
 }
 
 async function manejarChat(req, env) {
   if (req.method !== 'POST') return json(405, { error: 'Método no permitido' });
   try {
+    if (!env.DEEPSEEK_API_KEY) {
+      return json(500, { error: { message: 'Falta DEEPSEEK_API_KEY en Cloudflare' } });
+    }
     const body = await req.json();
-    const r = await fetch('https://deepseek.com', {
+    const endpoint = 'https://api.deepseek.com' + '/chat/completions';
+    const r = await fetch(endpoint, {
       method: 'POST',
       headers: {
         Authorization: 'Bearer ' + env.DEEPSEEK_API_KEY,
@@ -49,20 +58,21 @@ async function manejarChat(req, env) {
 }
 
 async function github(accion, datos, env) {
+  const base = 'https://github.com';
   const h = {
     Authorization: 'Bearer ' + env.GITHUB_TOKEN,
     Accept: 'application/vnd.github+json',
     'User-Agent': 'Aivana-Worker',
   };
   if (accion === 'listar_repos') {
-    const r = await fetch('https://github.com', { headers: h });
+    const r = await fetch(base + '/user/repos?per_page=30&sort=updated', { headers: h });
     if (!r.ok) throw new Error('GitHub respondió ' + r.status);
     const lista = await r.json();
     return lista.map(x => ({ nombre: x.full_name, privado: x.private, rama: x.default_branch }));
   }
   if (accion === 'subir_archivo') {
     const rama = datos.rama || 'main';
-    const url = 'https://github.com' + datos.repo + '/contents/' + datos.ruta;
+    const url = base + '/repos/' + datos.repo + '/contents/' + datos.ruta;
     const existente = await fetch(url + '?ref=' + rama, { headers: h });
     let sha;
     if (existente.ok) sha = (await existente.json()).sha;
@@ -97,7 +107,8 @@ async function hubspot(accion, datos, env) {
   if (accion !== 'buscar_contacto') throw new Error('Acción de HubSpot no válida');
   const consulta = String(datos.consulta || datos.texto || '').trim().slice(0, 100);
   if (!consulta) throw new Error('Falta el texto a buscar');
-  const r = await fetch('https://hubapi.com', {
+  const endpoint = 'https://hubapi.com' + '/crm/v3/objects/contacts/search';
+  const r = await fetch(endpoint, {
     method: 'POST',
     headers: {
       Authorization: 'Bearer ' + env.HUBSPOT_TOKEN,
@@ -124,7 +135,8 @@ async function figma(accion, datos, env) {
   const coincidencia = entrada.match(/figma\.com\/(?:file|design|proto)\/([A-Za-z0-9]+)/);
   const clave = coincidencia ? coincidencia[1] : entrada;
   if (!clave) throw new Error('Falta el enlace o la clave del archivo de Figma');
-  const r = await fetch('https://figma.com' + encodeURIComponent(clave) + '?depth=1', {
+  const endpoint = 'https://figma.com' + '/v1/files/' + encodeURIComponent(clave) + '?depth=1';
+  const r = await fetch(endpoint, {
     headers: { 'X-Figma-Token': env.FIGMA_TOKEN },
   });
   if (!r.ok) throw new Error('Figma respondió ' + r.status);
@@ -156,8 +168,10 @@ async function make(accion, datos, env) {
 
 async function manejarConectores(req, env) {
   if (req.method !== 'POST') return json(405, { ok: false, error: 'Método no permitido' });
-  if (!(await esUsuarioPermitido(req, env))) return json(401, { ok: false, error: 'Esta cuenta no tiene conectores' });
   try {
+    if (!(await esUsuarioPermitido(req, env))) {
+      return json(401, { ok: false, error: 'Esta cuenta no tiene conectores' });
+    }
     const { servicio, accion, datos } = await req.json();
     if (servicio === 'estado') {
       return json(200, {
