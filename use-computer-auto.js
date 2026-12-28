@@ -2,6 +2,8 @@
 (function () {
   'use strict';
 
+  const PUERTOS =;
+
   function activarAgentes(callbackListo) {
     // Dispara el aviso limpio ("¿Quieres abrir Activar agentes?") sin mostrar rutas
     window.location.href = 'aivana://start';
@@ -14,7 +16,7 @@
         clearInterval(timer);
         return;
       }
-      for (const puerto of) {
+      for (const puerto of PUERTOS) {
         try {
           const r = await fetch(`http://127.0.0.1:${puerto}/estado`);
           if (r.ok) {
@@ -23,7 +25,7 @@
             return;
           }
         } catch (e) {
-          // Aún esperando a que aceptes el aviso del navegador...
+          // Esperando a que aceptes el aviso del navegador...
         }
       }
     }, 1000);
