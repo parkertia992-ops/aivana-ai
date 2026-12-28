@@ -3,8 +3,8 @@
   const URL_DEEPSEEK = 'https://api.deepseek.com/chat/completions';
   const URL_CONECTORES = '/.netlify/functions/conectores';
   const fetchAnterior = window.fetch;
-  const NOMBRE_A_SERVICIO = { 'GitHub': 'github', 'Slack': 'slack', 'HubSpot': 'hubspot' };
-  let estado = { github: false, slack: false, hubspot: false };
+  const NOMBRE_A_SERVICIO = { 'GitHub': 'github', 'Slack': 'slack', 'HubSpot': 'hubspot', 'Figma': 'figma', 'Zapier': 'zapier', 'Make': 'make' };
+  let estado = { github: false, slack: false, hubspot: false, figma: false, zapier: false, make: false };
 
   // ===== AVISO FLOTANTE =====
   function avisoConector(texto) {
@@ -40,9 +40,9 @@
 
   async function refrescarEstado() {
     try {
-      estado = Object.assign({ github: false, slack: false, hubspot: false }, await llamarConector('estado'));
+      estado = Object.assign({ github: false, slack: false, hubspot: false, figma: false, zapier: false, make: false }, await llamarConector('estado'));
     } catch (e) {
-      estado = { github: false, slack: false, hubspot: false };
+      estado = { github: false, slack: false, hubspot: false, figma: false, zapier: false, make: false };
     }
     refrescarPills();
   }
@@ -61,7 +61,25 @@
   async function hubspotBuscar(a) {
     const consulta = String(a.consulta || '').trim().slice(0, 100);
     if (!consulta) throw new Error('Necesito un nombre, correo o empresa para buscar.');
-    return llamarConector('hubspot', 'buscar_contacto', { consulta, query: consulta });
+    return llamarConector('hubspot', 'buscar_contacto', { consulta });
+  }
+
+  async function figmaObtener(a) {
+    const archivo = String(a.archivo || '').trim().slice(0, 300);
+    if (!archivo) throw new Error('Necesito el enlace del archivo de Figma.');
+    return llamarConector('figma', 'obtener_archivo', { archivo });
+  }
+
+  async function zapierDisparar(a) {
+    const texto = String(a.texto || '').slice(0, 3000);
+    if (!texto) throw new Error('Falta el texto para Zapier.');
+    return llamarConector('zapier', 'disparar', { texto });
+  }
+
+  async function makeDisparar(a) {
+    const texto = String(a.texto || '').slice(0, 3000);
+    if (!texto) throw new Error('Falta el texto para Make.');
+    return llamarConector('make', 'disparar', { texto });
   }
 
   // ===== HERRAMIENTAS PARA LA IA =====
@@ -90,6 +108,27 @@
         'Busca contactos del CRM de HubSpot por nombre, correo o empresa.',
         { consulta: T('Nombre, correo o empresa a buscar') }, ['consulta']),
       ejecutar: hubspotBuscar
+    },
+    {
+      servicio: 'figma',
+      def: fn('figma_obtener_archivo',
+        'Obtiene el nombre y la última edición de un archivo de Figma. Úsala cuando el usuario pegue un enlace de Figma o pida info de un diseño.',
+        { archivo: T('Enlace completo del archivo de Figma o su clave') }, ['archivo']),
+      ejecutar: figmaObtener
+    },
+    {
+      servicio: 'zapier',
+      def: fn('zapier_disparar',
+        'Dispara el Zap de Zapier configurado con un texto. Úsala SOLO cuando el usuario confirme que quiere enviarlo.',
+        { texto: T('Texto a enviar al Zap') }, ['texto']),
+      ejecutar: zapierDisparar
+    },
+    {
+      servicio: 'make',
+      def: fn('make_disparar',
+        'Dispara el escenario de Make configurado con un texto. Úsala SOLO cuando el usuario confirme que quiere enviarlo.',
+        { texto: T('Texto a enviar al escenario') }, ['texto']),
+      ejecutar: makeDisparar
     }
   ];
 
