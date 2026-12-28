@@ -1354,36 +1354,31 @@ const IMG_CALIDAD = "medium";
 const IMG_TAMANO  = "1024x1024";
 
 async function generarImagen(prompt) {
-  const res = await fetch(IMG_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${VISION_KEY}`
-    },
-    body: JSON.stringify({
-      model: IMG_MODELO,
-      prompt,
-      quality: IMG_CALIDAD,
-      size: IMG_TAMANO,
-      n: 1
-    })
-  });
-  if (!res.ok) {
-    const detalle = await res.text();
-    if (detalle.includes("moderation_blocked")) {
-      throw new Error("OpenAI bloqueó la imagen por sus reglas de seguridad. Cambia la descripción (sin personas reales, marcas ni contenido sensible) e intenta de nuevo.");
+  const res = await fetch(
+    "/.netlify/functions/generar-imagen",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ prompt })
     }
-    throw new Error(`OpenAI respondió HTTP ${res.status}: ${detalle}`);
-  }
+  );
 
   const data = await res.json();
-  const item = data.data && data.data[0];
-  if (!item) throw new Error("no llegó ninguna imagen");
-  if (item.b64_json) return "data:image/png;base64," + item.b64_json;
-  if (item.url) return item.url;
-  throw new Error("la respuesta no trae imagen");
-}
 
+  if (!res.ok) {
+    throw new Error(
+      data.error || `Error HTTP ${res.status}`
+    );
+  }
+
+  if (!data.image) {
+    throw new Error("No se recibió ninguna imagen");
+  }
+
+  return "data:image/png;base64," + data.image;
+}
 // Reduce la imagen antes de guardarla para no llenar localStorage
 async function reducirDataUrl(src, max) {
   const blob = await (await fetch(src)).blob();
