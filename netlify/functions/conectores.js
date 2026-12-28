@@ -88,9 +88,19 @@ async function hubspot(accion, datos) {
 
 export default async (req) => {
   if (req.method !== 'POST') return json(405, { ok: false, error: 'Método no permitido' });
-  if (!(await esUsuarioPermitido(req))) return json(401, { ok: false, error: 'Inicia sesión en Aivana' });
+  if (!(await esUsuarioPermitido(req))) return json(401, { ok: false, error: 'Esta cuenta no tiene conectores' });
   try {
     const { servicio, accion, datos } = await req.json();
+    if (servicio === 'estado') {
+      return json(200, {
+        ok: true,
+        resultado: {
+          github: !!process.env.GITHUB_TOKEN,
+          slack: !!process.env.SLACK_WEBHOOK_URL,
+          hubspot: !!process.env.HUBSPOT_TOKEN,
+        },
+      });
+    }
     let resultado;
     if (servicio === 'github') resultado = await github(accion, datos || {});
     else if (servicio === 'slack') resultado = await slack(accion, datos || {});
