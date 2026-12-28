@@ -38,7 +38,7 @@ async function manejarChat(req, env) {
       return json(500, { error: { message: 'Falta DEEPSEEK_API_KEY en Cloudflare' } });
     }
     const body = await req.json();
-    const endpoint = 'https://deepseek.com' + '/chat/completions';
+    const endpoint = 'https://' + 'api.' + 'https://deepseek.com';
     const r = await fetch(endpoint, {
       method: 'POST',
       headers: {
@@ -72,7 +72,7 @@ async function manejarGenerarImagen(req, env) {
       return json(400, { error: 'La descripción es demasiado larga' });
     }
 
-    const endpoint = 'https://openai.com' + '/v1/images/generations';
+    const endpoint = 'https://' + 'api.' + 'https://openai.com';
     const respuesta = await fetch(endpoint, {
       method: 'POST',
       headers: {
@@ -88,7 +88,14 @@ async function manejarGenerarImagen(req, env) {
       }),
     });
 
-    const datos = await respuesta.json();
+    const texto = await respuesta.text();
+    let datos;
+    try {
+      datos = JSON.parse(texto);
+    } catch {
+      throw new Error('OpenAI devolvió respuesta no JSON: ' + respuesta.status);
+    }
+
     if (!respuesta.ok) {
       return json(respuesta.status, {
         error: datos.error?.message || 'Error generando imagen',
@@ -105,7 +112,7 @@ async function manejarGenerarImagen(req, env) {
 }
 
 async function github(accion, datos, env) {
-  const base = 'https://github.com';
+  const base = 'https://' + 'api.' + 'github.com';
   const h = {
     Authorization: 'Bearer ' + env.GITHUB_TOKEN,
     Accept: 'application/vnd.github+json',
@@ -154,7 +161,7 @@ async function hubspot(accion, datos, env) {
   if (accion !== 'buscar_contacto') throw new Error('Acción de HubSpot no válida');
   const consulta = String(datos.consulta || datos.texto || '').trim().slice(0, 100);
   if (!consulta) throw new Error('Falta el texto a buscar');
-  const endpoint = 'https://hubapi.com' + '/crm/v3/objects/contacts/search';
+  const endpoint = 'https://' + 'api.' + 'https://hubapi.com';
   const r = await fetch(endpoint, {
     method: 'POST',
     headers: {
@@ -182,7 +189,7 @@ async function figma(accion, datos, env) {
   const coincidencia = entrada.match(/figma\.com\/(?:file|design|proto)\/([A-Za-z0-9]+)/);
   const clave = coincidencia ? coincidencia[1] : entrada;
   if (!clave) throw new Error('Falta el enlace o la clave del archivo de Figma');
-  const endpoint = 'https://figma.com' + '/v1/files/' + encodeURIComponent(clave) + '?depth=1';
+  const endpoint = 'https://' + 'api.' + 'https://figma.com' + encodeURIComponent(clave) + '?depth=1';
   const r = await fetch(endpoint, {
     headers: { 'X-Figma-Token': env.FIGMA_TOKEN },
   });
