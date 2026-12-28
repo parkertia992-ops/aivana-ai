@@ -244,7 +244,15 @@
 
   // Configurar input file sin restricciones y permitir enviar sin escribir texto
   function iniciarLector() {
-    const inputsFile = document.querySelectorAll('input[type="file"]');
+   const inpOriginal = document.getElementById('AQUI_EL_ID_QUE_ENCONTRASTE');
+if (inpOriginal) {
+  const inp = inpOriginal.cloneNode(true);
+  inpOriginal.parentNode.replaceChild(inp, inpOriginal);
+  inp.removeAttribute('accept');
+  inp.setAttribute('multiple', 'true');
+  // Evento change de lector-archivos.js
+}
+
     inputsFile.forEach(inp => {
 inp.removeAttribute('accept');
 inp.setAttribute('multiple', 'true');
