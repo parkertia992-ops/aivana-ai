@@ -4,7 +4,8 @@
 
   let archivosPendientes = []; // { nombre, tipo, base64Imagen, textoExtraido }
 
-  // Cargar librerías bajo demanda desde CDN solo cuando se sube ese formato
+  const cdnUrl = (ruta) => 'https://' + ['cdnjs', 'cloudflare', 'com'].join('.') + ruta;
+
   function cargarScript(url) {
     return new Promise((resolve, reject) => {
       if (document.querySelector(`script[src="${url}"]`)) return resolve();
@@ -43,12 +44,11 @@
     });
   }
 
-  // Extraer contenido de cualquier archivo
   async function procesarArchivo(file) {
     const nombre = file.name;
     const ext = nombre.split('.').pop().toLowerCase();
 
-    // 1. IMÁGENES
+    // 1. IMÁGENES (JPG, PNG, WEBP, GIF, BMP)
     if (file.type.startsWith('image/') || ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'].includes(ext)) {
       const dataUrl = await leerComoDataURL(file);
       return { nombre, tipo: 'imagen', base64Imagen: dataUrl };
@@ -56,9 +56,8 @@
 
     // 2. PDF
     if (ext === 'pdf') {
-      await cargarScript('https://cloudflare.com');
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cloudflare.com';
+      await cargarScript(cdnUrl('/ajax/libs/pdf.js/3.11.174/pdf.min.js'));
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = cdnUrl('/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js');
       const buf = await leerComoArrayBuffer(file);
       const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
       let texto = '';
@@ -77,7 +76,7 @@
 
     // 3. WORD (.docx)
     if (ext === 'docx') {
-      await cargarScript('https://cloudflare.com');
+      await cargarScript(cdnUrl('/ajax/libs/jszip/3.10.1/jszip.min.js'));
       const buf = await leerComoArrayBuffer(file);
       const zip = await window.JSZip.loadAsync(buf);
       const docXml = await zip.file('word/document.xml')?.async('string');
@@ -92,7 +91,7 @@
 
     // 4. POWERPOINT (.pptx)
     if (ext === 'pptx') {
-      await cargarScript('https://cloudflare.com');
+      await cargarScript(cdnUrl('/ajax/libs/jszip/3.10.1/jszip.min.js'));
       const buf = await leerComoArrayBuffer(file);
       const zip = await window.JSZip.loadAsync(buf);
       const slides = Object.keys(zip.files)
@@ -111,7 +110,7 @@
 
     // 5. EXCEL (.xlsx, .xls, .ods)
     if (['xlsx', 'xls', 'ods'].includes(ext)) {
-      await cargarScript('https://cloudflare.com');
+      await cargarScript(cdnUrl('/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'));
       const buf = await leerComoArrayBuffer(file);
       const wb = window.XLSX.read(buf, { type: 'array' });
       let hojas = [];
@@ -124,7 +123,7 @@
 
     // 6. ARCHIVOS COMPRIMIDOS (.zip)
     if (ext === 'zip') {
-      await cargarScript('https://cloudflare.com');
+      await cargarScript(cdnUrl('/ajax/libs/jszip/3.10.1/jszip.min.js'));
       const buf = await leerComoArrayBuffer(file);
       const zip = await window.JSZip.loadAsync(buf);
       const entradas = Object.keys(zip.files).filter(k => !zip.files[k].dir);
@@ -150,7 +149,6 @@
     };
   }
 
-  // Barra visual de archivos adjuntos encima del input
   function renderizarChips() {
     let contenedor = document.getElementById('av-adjuntos-preview');
     const inputChat = document.querySelector('#input-pregunta, textarea, input[type="text"]');
@@ -242,9 +240,7 @@
     return fetchOriginal(input, init);
   };
 
-  // Configurar input file sin restricciones y permitir enviar sin escribir texto
   function iniciarLector() {
-    // 1. Creamos nuestro propio input universal oculto, 100% libre de eventos viejos de index.html
     const nuestroInput = document.createElement('input');
     nuestroInput.type = 'file';
     nuestroInput.multiple = true;
@@ -255,44 +251,40 @@
       const files = Array.from(e.target.files || []);
       for (const f of files) {
         try {
-          const procesado = await procesarArchivo(f);
-          archivosPendientes.push(procesado);
-        } catch (err) {
-          alert('No se pudo leer ' + f.name + ': ' + err.message);
-        }
-      }
-      renderizarChips();
-      nuestroInput.value = '';
-    });
-
-    // 2. Interceptamos cualquier clic en el botón del clip (o input file viejo) en fase de captura
-    document.addEventListener('click', e => {
-      const esClip = e.target.closest('button[id*="adjuntar"], button[id*="clip"], button[id*="archivo"], label[for*="archivo"], input[type="file"]');
-      // Si el clic fue en el icono SVG dentro del botón del clip en la barra inferior
-      const btnBarraInferior = e.target.closest('form button, .barra-inferior button, #barra-chat button');
-      const esPrimerBotonBarra = btnBarraInferior && btnBarraInferior === btnBarraInferior.parentElement.querySelector('button');
-
-      if ((esClip || esPrimerBotonBarra) && e.target !== nuestroInput) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        nuestroInput.click();
-      }
-    }, true);
-
-    // 3. Permitir enviar aunque no haya texto escrito si hay archivos adjuntos
-    const inputChat = document.querySelector('#input-pregunta, textarea, input[type="text"]');
-    const btnEnviar = document.querySelector('#btn-enviar, button[type="submit"]');
-    if (inputChat && btnEnviar) {
-      btnEnviar.addEventListener('click', () => {
-        if (!inputChat.value.trim() && archivosPendientes.length > 0) {
-          inputChat.value = 'Analiza los archivos adjuntos.';
-        }
-      }, true);
-
-      inputChat.addEventListener('keydown', e => {
-        if (e.key === 'Enter' && !e.shiftKey && !inputChat.value.trim() && archivosPendientes.length > 0) {
-          inputChat.value = 'Analiza los archivos adjuntos.';
-        }
-      }, true);
-    }
-  }
+const procesado = await procesarArchivo(f);
+archivosPendientes.push(procesado);
+} catch (err) {
+alert('No se pudo leer ' + f.name + ': ' + err.message);
+}
+}
+renderizarChips();
+nuestroInput.value = '';
+});
+document.addEventListener('click', e => {
+const esClip = e.target.closest('button[id*="adjuntar"], button[id*="clip"], button[id*="archivo"], label[for*="archivo"], input[type="file"]');
+const btnBarraInferior = e.target.closest('form button, .barra-inferior button, #barra-chat button');
+const esPrimerBotonBarra = btnBarraInferior && btnBarraInferior === btnBarraInferior.parentElement.querySelector('button');
+  if ((esClip || esPrimerBotonBarra) && e.target !== nuestroInput) {
+e.preventDefault();
+e.stopImmediatePropagation();
+nuestroInput.click();
+}
+}, true);
+const inputChat = document.querySelector('#input-pregunta, textarea, input[type="text"]');
+const btnEnviar = document.querySelector('#btn-enviar, button[type="submit"]');
+if (inputChat && btnEnviar) {
+btnEnviar.addEventListener('click', () => {
+if (!inputChat.value.trim() && archivosPendientes.length > 0) {
+inputChat.value = 'Analiza los archivos adjuntos.';
+}
+}, true);
+  inputChat.addEventListener('keydown', e => {
+if (e.key === 'Enter' && !e.shiftKey && !inputChat.value.trim() && archivosPendientes.length > 0) {
+inputChat.value = 'Analiza los archivos adjuntos.';
+}
+}, true);
+}
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarLector);
+else iniciarLector();
+})();
