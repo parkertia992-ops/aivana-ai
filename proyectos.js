@@ -157,7 +157,8 @@
     try {
       reclamarChatNuevo();
       const u = String(url);
-      const esChat = u.includes('api.deepseek.com') || u.includes('api.openai.com/v1/chat/completions');
+    const esChat = u.includes('/.netlify/functions/chat') || u.includes('api.deepseek.com') || u.includes('https://openai.com');
+
       if (esChat && opciones && typeof opciones.body === 'string') {
         const cuerpo = JSON.parse(opciones.body);
         const tieneImagen = JSON.stringify(cuerpo.messages || []).includes('image_url');
