@@ -5,7 +5,6 @@ const json = (codigo, datos) =>
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
   });
 
-// Reemplazo nativo de Buffer.from(..., 'utf-8').toString('base64') para Cloudflare Workers
 function aBase64(texto) {
   const bytes = new TextEncoder().encode(String(texto || ''));
   let binario = '';
@@ -25,6 +24,28 @@ async function esUsuarioPermitido(req, env) {
   if (!r.ok) return false;
   const u = await r.json();
   return (u.email || '').toLowerCase() === correo;
+}
+
+async function manejarChat(req, env) {
+  if (req.method !== 'POST') return json(405, { error: 'Método no permitido' });
+  try {
+    const body = await req.json();
+    const r = await fetch('https://deepseek.com', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + env.DEEPSEEK_API_KEY,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+    const texto = await r.text();
+    return new Response(texto, {
+      status: r.status,
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    });
+  } catch (e) {
+    return json(500, { error: { message: e.message } });
+  }
 }
 
 async function github(accion, datos, env) {
@@ -169,11 +190,12 @@ async function manejarConectores(req, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    // Intercepta la ruta exacta de Netlify sin que tengas que cambiar el frontend
     if (url.pathname === '/.netlify/functions/conectores') {
       return manejarConectores(request, env);
     }
-    // Sirve el resto de tu web (HTML, JS, CSS)
+    if (url.pathname === '/.netlify/functions/chat') {
+      return manejarChat(request, env);
+    }
     return env.ASSETS.fetch(request);
   },
 };
