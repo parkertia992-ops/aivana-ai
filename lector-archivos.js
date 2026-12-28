@@ -244,48 +244,55 @@
 
   // Configurar input file sin restricciones y permitir enviar sin escribir texto
   function iniciarLector() {
-   const inpOriginal = document.getElementById('AQUI_EL_ID_QUE_ENCONTRASTE');
-if (inpOriginal) {
-  const inp = inpOriginal.cloneNode(true);
-  inpOriginal.parentNode.replaceChild(inp, inpOriginal);
-  inp.removeAttribute('accept');
-  inp.setAttribute('multiple', 'true');
-  // Evento change de lector-archivos.js
-}
+    // 1. Creamos nuestro propio input universal oculto, 100% libre de eventos viejos de index.html
+    const nuestroInput = document.createElement('input');
+    nuestroInput.type = 'file';
+    nuestroInput.multiple = true;
+    nuestroInput.style.display = 'none';
+    document.body.appendChild(nuestroInput);
 
-    inputsFile.forEach(inp => {
-inp.removeAttribute('accept');
-inp.setAttribute('multiple', 'true');
-inp.addEventListener('change', async e => {
-const files = Array.from(e.target.files || []);
-for (const f of files) {
-try {
-const procesado = await procesarArchivo(f);
-archivosPendientes.push(procesado);
-} catch (err) {
-alert('No se pudo leer ' + f.name + ': ' + err.message);
-}
-}
-renderizarChips();
-inp.value = '';
-}, true);
-});
-    // Permitir enviar con Enter o botón enviar si hay archivos adjuntos aunque el texto esté vacío
-const inputChat = document.querySelector('#input-pregunta, textarea, input[type="text"]');
-const btnEnviar = document.querySelector('#btn-enviar, button[type="submit"]');
-if (inputChat && btnEnviar) {
-btnEnviar.addEventListener('click', () => {
-if (!inputChat.value.trim() && archivosPendientes.length > 0) {
-inputChat.value = 'Analiza los archivos adjuntos.';
-}
-}, true);
-inputChat.addEventListener('keydown', e => {
-if (e.key === 'Enter' && !e.shiftKey && !inputChat.value.trim() && archivosPendientes.length > 0) {
-inputChat.value = 'Analiza los archivos adjuntos.';
-}
-}, true);
-}
-}
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarLector);
-else iniciarLector();
-})();
+    nuestroInput.addEventListener('change', async e => {
+      const files = Array.from(e.target.files || []);
+      for (const f of files) {
+        try {
+          const procesado = await procesarArchivo(f);
+          archivosPendientes.push(procesado);
+        } catch (err) {
+          alert('No se pudo leer ' + f.name + ': ' + err.message);
+        }
+      }
+      renderizarChips();
+      nuestroInput.value = '';
+    });
+
+    // 2. Interceptamos cualquier clic en el botón del clip (o input file viejo) en fase de captura
+    document.addEventListener('click', e => {
+      const esClip = e.target.closest('button[id*="adjuntar"], button[id*="clip"], button[id*="archivo"], label[for*="archivo"], input[type="file"]');
+      // Si el clic fue en el icono SVG dentro del botón del clip en la barra inferior
+      const btnBarraInferior = e.target.closest('form button, .barra-inferior button, #barra-chat button');
+      const esPrimerBotonBarra = btnBarraInferior && btnBarraInferior === btnBarraInferior.parentElement.querySelector('button');
+
+      if ((esClip || esPrimerBotonBarra) && e.target !== nuestroInput) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        nuestroInput.click();
+      }
+    }, true);
+
+    // 3. Permitir enviar aunque no haya texto escrito si hay archivos adjuntos
+    const inputChat = document.querySelector('#input-pregunta, textarea, input[type="text"]');
+    const btnEnviar = document.querySelector('#btn-enviar, button[type="submit"]');
+    if (inputChat && btnEnviar) {
+      btnEnviar.addEventListener('click', () => {
+        if (!inputChat.value.trim() && archivosPendientes.length > 0) {
+          inputChat.value = 'Analiza los archivos adjuntos.';
+        }
+      }, true);
+
+      inputChat.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey && !inputChat.value.trim() && archivosPendientes.length > 0) {
+          inputChat.value = 'Analiza los archivos adjuntos.';
+        }
+      }, true);
+    }
+  }
