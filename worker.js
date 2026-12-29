@@ -313,7 +313,10 @@ const urlSesion = construirUrl('api', 'browserbase.com', '/v1/sessions');
 const rSesion = await fetch(urlSesion, {
 method: 'POST',
 headers,
-body: JSON.stringify({ projectId: env.BROWSERBASE_PROJECT_ID.trim() }),
+body: JSON.stringify({
+  projectId: env.BROWSERBASE_PROJECT_ID.trim(),
+  keepAlive: true
+}),
 });
   const sesion = await rSesion.json();
 if (!rSesion.ok) throw new Error(sesion.message || 'No se pudo iniciar la sesión virtual');
@@ -498,7 +501,49 @@ async function manejarInteraccionNube(req, env) {
     return json(500, { ok: false, error: e.message });
   }
 }
+async function manejarCerrarNavegadorNube(req, env) {
+  if (req.method !== 'POST') {
+    return json(405, { ok: false, error: 'Método no permitido' });
+  }
 
+  try {
+    if (!env.BROWSERBASE_API_KEY) {
+      throw new Error('Falta BROWSERBASE_API_KEY');
+    }
+
+    const { sessionId } = await req.json();
+
+    if (!sessionId) {
+      return json(400, { ok: false, error: 'Falta sessionId' });
+    }
+
+    const url = construirUrl(
+      'api',
+      'browserbase.com',
+      '/v1/sessions/' + encodeURIComponent(sessionId)
+    );
+
+    const respuesta = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'x-bb-api-key': env.BROWSERBASE_API_KEY.trim(),
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        status: 'REQUEST_RELEASE'
+      })
+    });
+
+    if (!respuesta.ok) {
+      throw new Error('Browserbase respondió ' + respuesta.status);
+    }
+
+    return json(200, { ok: true });
+
+  } catch (e) {
+    return json(500, { ok: false, error: e.message });
+  }
+}
 // 6. ENRUTADOR PRINCIPAL
 export default {
 async fetch(request, env) {
