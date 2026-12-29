@@ -317,3 +317,6 @@ return env.ASSETS.fetch(request);
 },
 };  
 
+    if (url.pathname === '/.netlify/functions/navegador-nube') {
+      return manejarNavegadorNube(request, env);
+    }
