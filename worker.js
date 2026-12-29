@@ -44,10 +44,28 @@ async function esUsuarioPermitido(req, env) {
 
   if (!token) return null;
 
-  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
-    throw new Error('Faltan las variables de Supabase en Cloudflare');
-  }
+  const variablesSupabaseFaltantes = [];
 
+if (
+  typeof env.SUPABASE_URL !== 'string' ||
+  !env.SUPABASE_URL.trim()
+) {
+  variablesSupabaseFaltantes.push('SUPABASE_URL');
+}
+
+if (
+  typeof env.SUPABASE_ANON_KEY !== 'string' ||
+  !env.SUPABASE_ANON_KEY.trim()
+) {
+  variablesSupabaseFaltantes.push('SUPABASE_ANON_KEY');
+}
+
+if (variablesSupabaseFaltantes.length > 0) {
+  throw new Error(
+    'Cloudflare no está entregando estas variables al Worker: ' +
+    variablesSupabaseFaltantes.join(', ')
+  );
+}
   const respuesta = await fetch(
     env.SUPABASE_URL.replace(/\/$/, '') + '/auth/v1/user',
     {
