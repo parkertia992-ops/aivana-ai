@@ -160,7 +160,7 @@ async function guardarConexion(usuario, provider, credenciales, env) {
 
   const respuesta = await fetch(
     env.SUPABASE_URL.replace(/\/$/, '') +
-    '/rest/v1/aivana_user_connections',
+    '/rest/v1/aivana_user_connections?on_conflict=user_id,provider',
     {
       method: 'POST',
       headers: {
