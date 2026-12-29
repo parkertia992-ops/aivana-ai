@@ -1164,13 +1164,7 @@ document.getElementById("nuevo-chat").addEventListener("click", () => {
   cerrarMenu();
   nuevoChat();
 });
-document.getElementById("adjuntar").addEventListener("click", () => {
-  const menu = document.getElementById("menu-herramientas");
-  const boton = document.getElementById("adjuntar");
 
-  const abierto = menu.classList.toggle("abierto");
-  boton.setAttribute("aria-expanded", String(abierto));
-});
 selectorArchivos.addEventListener("change", async e => {
   await agregarArchivos(e.target.files);
   e.target.value = "";
