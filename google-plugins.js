@@ -180,7 +180,30 @@
     });
     return { creado: true, nombre: d.name, enlace: d.webViewLink };
   }
+async function driveCrearDocumentoDesdeArchivo(a) {
+  const archivo = limpiar(a.archivo, 500);
 
+  if (!archivo) {
+    throw new Error("No se indicó el nombre del archivo.");
+  }
+
+  if (typeof window.aivanaObtenerContenidoArchivo !== "function") {
+    throw new Error("No está disponible el acceso al historial de archivos.");
+  }
+
+  const contenido = window.aivanaObtenerContenidoArchivo(archivo);
+
+  if (typeof contenido !== "string" || !contenido.length) {
+    throw new Error(
+      `No encontré "${archivo}" en los archivos adjuntos ni en el repositorio del chat.`
+    );
+  }
+
+  return driveCrearDocumento({
+    nombre: a.nombre || archivo,
+    contenido
+  });
+}
   async function calendarioListar(a) {
     const n = Math.min(Math.max(Number(a.dias) || 7, 1), 60);
     const q = new URLSearchParams({
@@ -286,13 +309,27 @@
     { consulta: T('Parte del nombre del archivo') },
     ['consulta'], driveBuscar);
 
-herramienta('drive_crear_documento',
-    'Crea un Documento de Google en Drive. El parámetro contenido debe ser una cadena de texto con el contenido final del documento. Si contiene código fuente, conserva su contenido y formato, incluidos saltos de línea, comillas y barras invertidas. No construyas manualmente JSON dentro de contenido ni agregues envolturas JSON. No incluyas código ajeno al documento solicitado.',
-    {
-      nombre: T('Nombre del documento'),
-      contenido: T('Contenido textual completo del documento. Puede incluir código fuente.')
-    },
-    ['nombre', 'contenido'], driveCrearDocumento);
+herramienta(
+  'drive_crear_documento',
+  'Crea un Documento de Google en Drive con texto nuevo generado por la IA. Úsala para documentos redactados desde cero. NO la uses para copiar archivos adjuntos ni archivos de un repositorio.',
+  {
+    nombre: T('Nombre del documento'),
+    contenido: T('Texto del documento generado por la IA')
+  },
+  ['nombre', 'contenido'],
+  driveCrearDocumento
+);
+
+herramienta(
+  'drive_crear_documento_desde_archivo',
+  'Crea un Documento de Google copiando un archivo que ya existe en el historial del chat o en el repositorio de GitHub cargado. IMPORTANTE: nunca copies el contenido del archivo en los argumentos. Envía únicamente su nombre y deja que el sistema recupere el contenido original.',
+  {
+    nombre: T('Nombre del documento que se creará en Drive'),
+    archivo: T('Nombre exacto del archivo que se debe recuperar del historial o repositorio')
+  },
+  ['archivo'],
+  driveCrearDocumentoDesdeArchivo
+);
 
   herramienta('calendario_listar',
     'Muestra los próximos eventos del calendario del usuario. Úsala cuando pregunte qué tiene, qué sigue o su agenda.',
