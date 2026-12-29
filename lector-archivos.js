@@ -261,7 +261,7 @@ renderizarChips();
 nuestroInput.value = '';
 });
 document.addEventListener('click', e => {
-const esClip = e.target.closest('button[id*="adjuntar"], button[id*="clip"], button[id*="archivo"], label[for*="archivo"], input[type="file"]');
+const esClip = e.target.closest('button[id*="clip"], button[id*="archivo"], label[for*="archivo"], input[type="file"]');
 const btnBarraInferior = e.target.closest('form button, .barra-inferior button, #barra-chat button');
 const esPrimerBotonBarra = btnBarraInferior && btnBarraInferior === btnBarraInferior.parentElement.querySelector('button');
   if ((esClip || esPrimerBotonBarra) && e.target !== nuestroInput) {
