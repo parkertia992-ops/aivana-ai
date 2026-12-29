@@ -381,3 +381,6 @@ body:not(:has(#chat > *))::after {
   background: #1B3045 !important;
   color: #FFFFFF !important;
 }
+.av-sidebar-top .av-btn-icon {
+  display: none !important;
+}
