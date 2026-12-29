@@ -45,8 +45,11 @@
               <button id="av-cerrar-nube" style="background:#ef4444;color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:500;">Cerrar sesión</button>
             </div>
           </div>
-          <iframe id="av-iframe-nube" src="about:blank" style="flex:1;width:100%;border:none;background:#fff;" allow="clipboard-read; clipboard-write"></iframe>
-        </div>`;
+       <div style="flex:1;width:100%;overflow:auto;background:#09090b;display:flex;align-items:center;justify-content:center;">
+  <img id="av-pantalla-nube" src="" alt="Vista del navegador en la nube" style="max-width:100%;max-height:100%;object-fit:contain;display:none;" />
+  <span id="av-cargando-nube" style="color:#a1a1aa;font-size:14px;">Ejecutando acción en el navegador virtual...</span>
+</div>
+
       document.body.appendChild(modal);
 
       document.getElementById('av-minimizar-nube').onclick = () => {
@@ -122,8 +125,16 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ sessionId: sesionActualId, instruccion: paso.orden }),
         });
-        const resOrden = await rOrden.json();
-        if (!rOrden.ok || !resOrden.ok) throw new Error(resOrden.error || 'No se pudo ejecutar el paso');
+              if (resOrden.captura) {
+        const img = document.getElementById('av-pantalla-nube');
+        const txtCargando = document.getElementById('av-cargando-nube');
+        if (img) {
+          img.src = 'data:image/jpeg;base64,' + resOrden.captura;
+          img.style.display = 'block';
+        }
+        if (txtCargando) txtCargando.style.display = 'none';
+      }
+
 
         // 3. Forzar reconexión limpia del visor para quitar "WebSocket disconnected"
         if (resOrden.liveUrl) {
