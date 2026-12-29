@@ -328,6 +328,7 @@ return json(500, { ok: false, error: e.message });
 }
 }
 // 6. CONTROL AUTOMÁTICO DE IA SOBRE EL NAVEGADOR EN LA NUBE
+// 6. EJECUCIÓN AUTOMÁTICA DE ÓRDENES EN EL NAVEGADOR EN LA NUBE (CDP + IA)
 async function manejarOrdenNube(req, env) {
   if (req.method !== 'POST') return json(405, { ok: false, error: 'Método no permitido' });
   try {
@@ -339,48 +340,88 @@ async function manejarOrdenNube(req, env) {
       return json(400, { ok: false, error: 'Falta sessionId o instrucción' });
     }
 
-    const headers = {
-      'x-bb-api-key': env.BROWSERBASE_API_KEY.trim(),
-      'Content-Type': 'application/json',
-    };
-
-    // Si el usuario pide abrir una URL directamente, navegamos al instante
-    const matchUrl = instruccion.match(/(https?:\/\/[^\s]+|[a-zA-Z0-9-]+\.(com|net|org|io|es|ec|ai)[^\s]*)/i);
-    if (matchUrl && (instruccion.toLowerCase().startsWith('abre') || instruccion.toLowerCase().startsWith('ve a') || instruccion.toLowerCase().startsWith('entra'))) {
-      let destino = matchUrl[0];
-      if (!destino.startsWith('http')) destino = 'https://' + destino;
-      const urlNav = construirUrl('api', 'https://browserbase.com', `/v1/sessions/${sessionId}/navigate`);
-      const rNav = await fetch(urlNav, {
+    // 1. Pedir a GPT-4o-mini que traduzca la orden en URL directa y/o script de acción
+    let plan = { url: 'https://google.com', script: '' };
+    if (env.OPENAI_API_KEY) {
+      const endpointIA = construirUrl('api', 'openai.com', '/v1/chat/completions');
+      const rIA = await fetch(endpointIA, {
         method: 'POST',
-        headers,
-        body: JSON.stringify({ url: destino }),
+        headers: {
+          Authorization: 'Bearer ' + env.OPENAI_API_KEY.trim(),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          response_format: { type: 'json_object' },
+          messages: [
+            {
+              role: 'system',
+              content:
+                'Convierte la orden del usuario para navegar en web en un JSON con {"url": "...", "script": "..."}. ' +
+                'Si pide buscar algo en YouTube, Google, Wikipedia, Mercado Libre, Amazon o GitHub, pon directamente la URL de resultados de búsqueda (ej: https://youtube.com). ' +
+                'En "script" pon código JS opcional para hacer clic en el primer resultado o interactuar tras cargar la página (o déjalo vacío "").',
+            },
+            { role: 'user', content: instruccion },
+          ],
+        }),
       });
-      if (rNav.ok) return json(200, { ok: true, mensaje: 'Navegando a ' + destino });
+      if (rIA.ok) {
+        const dIA = await rIA.json();
+        try {
+          plan = JSON.parse(dIA.choices[0].message.content);
+        } catch (e) {}
+      }
     }
 
-    // Ejecutar acción autónoma con IA (clic, escribir, buscar, desplazarse)
-    const urlAct = construirUrl('api', 'https://browserbase.com', `/v1/sessions/${sessionId}/act`);
-    const rAct = await fetch(urlAct, {
-      method: 'POST',
-      headers: {
-        ...headers,
-        ...(env.OPENAI_API_KEY ? { 'x-model-api-key': env.OPENAI_API_KEY.trim() } : {}),
-      },
-      body: JSON.stringify({
-        input: instruccion,
-        options: { modelName: 'gpt-4o-mini' },
-      }),
-    });
+    // 2. Conectar por WebSocket CDP a la sesión activa de Browserbase
+    const wsUrl =
+      'https://browserbase.com' +
+      encodeURIComponent(env.BROWSERBASE_API_KEY.trim()) +
+      '&sessionId=' +
+      encodeURIComponent(sessionId);
 
-    const data = await rAct.json();
-    if (!rAct.ok) {
-      throw new Error(data.message || data.error || 'No se pudo ejecutar la acción en el navegador');
+    const wsResp = await fetch(wsUrl, { headers: { Upgrade: 'websocket' } });
+    const ws = wsResp.webSocket;
+    if (!ws) throw new Error('No se pudo conectar al control remoto del navegador');
+    ws.accept();
+
+    const enviarCDP = (id, method, params = {}, cdpSessionId = null) =>
+      new Promise(resolve => {
+        const payload = { id, method, params };
+        if (cdpSessionId) payload.sessionId = cdpSessionId;
+        const handler = ev => {
+          try {
+            const msg = JSON.parse(ev.data);
+            if (msg.id === id) {
+              ws.removeEventListener('message', handler);
+              resolve(msg.result || {});
+            }
+          } catch (e) {}
+        };
+        ws.addEventListener('message', handler);
+        ws.send(JSON.stringify(payload));
+        setTimeout(() => resolve({}), 4000);
+      });
+
+    // Obtener la pestaña abierta y navegar a la URL generada
+    const targets = await enviarCDP(1, 'Target.getTargets');
+    const pagina = (targets.targetInfos || []).find(t => t.type === 'page');
+    if (pagina) {
+      const adjunto = await enviarCDP(2, 'Target.attachToTarget', {
+        targetId: pagina.targetId,
+        flatten: true,
+      });
+      if (adjunto.sessionId && plan.url) {
+        await enviarCDP(3, 'Page.navigate', { url: plan.url }, adjunto.sessionId);
+        if (plan.script) {
+          await new Promise(r => setTimeout(r, 2500));
+          await enviarCDP(4, 'Runtime.evaluate', { expression: plan.script }, adjunto.sessionId);
+        }
+      }
     }
 
-    return json(200, {
-      ok: true,
-      mensaje: data.message || 'Acción ejecutada correctamente',
-    });
+    try { ws.close(); } catch (e) {}
+    return json(200, { ok: true, mensaje: 'Ejecutado: ' + (plan.url || instruccion) });
   } catch (e) {
     return json(500, { ok: false, error: e.message });
   }
