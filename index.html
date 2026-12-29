@@ -1655,7 +1655,82 @@ function renderizarArchivos(elemento, archivos) {
     elemento.append(tarjeta);
   });
 }
- 
+ function renderizarLogosFuentes(elemento) {
+  elemento.querySelector(".fuentes-logos")?.remove();
+
+  const enlaces = [...elemento.querySelectorAll("a[href]")];
+  const dominios = new Set();
+  const fuentes = [];
+
+  enlaces.forEach(enlace => {
+    if (enlace.closest("pre, code")) return;
+
+    try {
+      const url = new URL(enlace.href);
+
+      if (!["http:", "https:"].includes(url.protocol)) return;
+
+      const dominio = url.hostname.replace(/^www\./, "");
+
+      if (dominios.has(dominio)) return;
+
+      dominios.add(dominio);
+      fuentes.push({
+        url: url.href,
+        dominio
+      });
+    } catch {
+      // Ignorar enlaces inválidos
+    }
+  });
+
+  if (!fuentes.length) return;
+
+  const contenedor = document.createElement("div");
+  contenedor.className = "fuentes-logos";
+
+  const etiqueta = document.createElement("span");
+  etiqueta.className = "fuentes-logos-titulo";
+  etiqueta.textContent = "Fuentes";
+
+  const fila = document.createElement("div");
+  fila.className = "fuentes-logos-fila";
+
+  fuentes.forEach(fuente => {
+    const enlace = document.createElement("a");
+    enlace.className = "fuente-logo";
+    enlace.href = fuente.url;
+    enlace.target = "_blank";
+    enlace.rel = "noopener noreferrer";
+    enlace.title = fuente.dominio;
+    enlace.setAttribute("aria-label", "Abrir " + fuente.dominio);
+
+    const imagen = document.createElement("img");
+    imagen.src =
+      "https://www.google.com/s2/favicons?domain=" +
+      encodeURIComponent(fuente.dominio) +
+      "&sz=128";
+
+    imagen.alt = "";
+    imagen.loading = "lazy";
+
+    imagen.onerror = () => {
+      imagen.remove();
+
+      const inicial = document.createElement("span");
+      inicial.className = "fuente-logo-inicial";
+      inicial.textContent = fuente.dominio.charAt(0).toUpperCase();
+
+      enlace.appendChild(inicial);
+    };
+
+    enlace.appendChild(imagen);
+    fila.appendChild(enlace);
+  });
+
+  contenedor.append(etiqueta, fila);
+  elemento.appendChild(contenedor);
+}
 
 function mostrarRespuesta(elemento, texto, modoRespuesta) {
   if (modoRespuesta === "code") {
@@ -1666,7 +1741,8 @@ function mostrarRespuesta(elemento, texto, modoRespuesta) {
       return;
     }
   }
-  renderizarMarkdown(elemento, texto); // chat, o si no llegaron archivos
+  renderizarMarkdown(elemento, texto);
+  renderizarLogosFuentes(elemento);
 }
 // ===== FIN MODO =====
 </script>
