@@ -224,7 +224,7 @@ async function driveCrearDocumentoDesdeArchivo(a) {
     throw new Error("Conecta Google Drive desde Plugins antes de publicar el ZIP.");
   }
 
-  const nombre = String(a.nombre || archivo.name).trim().slice(0, 200);
+  const nombre = String(a.nombre ?? '').trim().slice(0, 200) || archivo.name;
   const nombreFinal = /\.zip$/i.test(nombre) ? nombre : nombre + ".zip";
 
   const limite = "aivana_zip_" + Date.now();
@@ -368,8 +368,11 @@ async function driveCrearDocumentoDesdeArchivo(a) {
 herramienta(
   'drive_subir_zip_adjunto',
   'Publica en Google Drive el archivo ZIP original que el usuario adjuntó. No lo descomprimas, no lo leas y no extraigas su contenido. Si no hay ZIP adjunto, informa del error.',
-  {
-    nombre: T('Nombre opcional del archivo ZIP en Drive')
+    {
+    nombre: {
+      type: ['string', 'null'],
+      description: 'Nombre opcional del archivo ZIP en Drive. Si es null o está vacío, conserva el nombre original.'
+    }
   },
   [],
   driveSubirZipAdjunto
