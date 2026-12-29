@@ -400,37 +400,79 @@ herramienta(
     }
 
     
-// Detectar solicitudes para copiar archivos existentes a Drive
-const mensajesRecientes = (cuerpo.messages || [])
-  .filter(m => m.role === 'user')
-  .slice(-4)
-  .map(m => typeof m.content === 'string' ? m.content : '')
-  .join('\n');
+// Detectar solicitudes de copia de archivos a Google Drive
+const mensajes = Array.isArray(cuerpo.messages) ? cuerpo.messages : [];
 
-const contextoArchivos = (cuerpo.messages || []).some(m =>
-  typeof m.content === 'string' &&
-  (
-    m.content.includes('REPOSITORIO DE GITHUB:') ||
-    m.content.includes('ARCHIVO ADJUNTO:')
-  )
-);
+const textoMensajes = mensajes.map(m => {
+  if (typeof m.content === 'string') return m.content;
+
+  if (Array.isArray(m.content)) {
+    return m.content
+      .filter(p => p.type === 'text')
+      .map(p => p.text || '')
+      .join('\n');
+  }
+
+  return '';
+}).join('\n');
+
+const ultimoMensaje = mensajes
+  .filter(m => m.role === 'user')
+  .slice(-1)[0];
+
+const textoSolicitud = typeof ultimoMensaje?.content === 'string'
+  ? ultimoMensaje.content
+  : Array.isArray(ultimoMensaje?.content)
+    ? ultimoMensaje.content
+        .filter(p => p.type === 'text')
+        .map(p => p.text || '')
+        .join('\n')
+    : '';
+
+const mencionaDrive = /\b(?:drive|google\s*drive|google\s*docs|documento\s+de\s+google)\b/i
+  .test(textoSolicitud);
+
+const mencionaArchivo = /\b(?:archivo|archivos|adjunto|adjuntos|repositorio|c[oó]digo|documento|\.js\b|\.html\b|\.css\b|\.json\b|\.py\b)\b/i
+  .test(textoSolicitud);
+
+const hayArchivoEnContexto =
+  /(?:REPOSITORIO DE GITHUB:|ARCHIVO ADJUNTO:|[\w.-]+\.(?:js|html|css|json|py|txt|md))/i
+    .test(textoMensajes);
 
 const solicitaCopiaDrive =
-  /\b(?:drive|google\s*drive|google\s*docs)\b/i.test(mensajesRecientes) &&
-  /\b(?:archivo|archivos|adjunto|repositorio|c[oó]digo|\.js\b|\.html\b|\.css\b)\b/i.test(mensajesRecientes) &&
-  /\b(?:sube|subir|guarda|guardar|pasa|pasar|copia|copiar|exporta|exportar|crea|crear|env[ií]a|enviar)\b/i.test(mensajesRecientes) &&
-  contextoArchivos;
+  mencionaDrive &&
+  mencionaArchivo &&
+  hayArchivoEnContexto;
 
-// Nunca enviar herramientas de contenido para copiar archivos completos.
+// Si se está copiando un archivo, jamás permitir que Groq
+// reciba la herramienta que exige enviar todo el contenido.
 if (Array.isArray(cuerpo.tools) && solicitaCopiaDrive) {
   cuerpo.tools = cuerpo.tools.filter(t =>
     ![
       'drive_crear_documento',
-      'drive_crear_documento_texto'
+      'drive_crear_documento_texto',
+      'drive_crear_documento_desde_archivo'
     ].includes(t.function?.name)
   );
-}
 
+  const herramientaArchivo = DEFINICIONES.find(d =>
+    d.function.name === 'drive_crear_documento_desde_archivo'
+  );
+
+  if (herramientaArchivo) {
+    cuerpo.tools.push(herramientaArchivo);
+  }
+
+  cuerpo.messages.unshift({
+    role: 'system',
+    content:
+      'El usuario solicita copiar un archivo existente a Google Drive. ' +
+      'Utiliza exclusivamente drive_crear_documento_desde_archivo. ' +
+      'Envía únicamente el nombre del archivo en el campo archivo. ' +
+      'Está prohibido enviar código fuente o contenido del archivo en argumentos. ' +
+      'No utilices drive_crear_documento_texto.'
+  });
+}
 // Bloqueo global de la herramienta antigua.
 if (Array.isArray(cuerpo.tools)) {
   cuerpo.tools = cuerpo.tools.filter(
