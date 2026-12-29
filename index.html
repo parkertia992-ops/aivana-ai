@@ -733,7 +733,26 @@ async function buscarWeb(consulta) {
 
   return salida || "Sin resultados.";
 }
-
+const HERRAMIENTAS = [
+  {
+    type: "function",
+    function: {
+      name: "buscar_web",
+      description: "Busca información actualizada en Internet mediante Serper.",
+      parameters: {
+        type: "object",
+        properties: {
+          consulta: {
+            type: "string",
+            description: "Consulta que se buscará en Internet."
+          }
+        },
+        required: ["consulta"],
+        additionalProperties: false
+      }
+    }
+  }
+];
 // Pide la respuesta a la IA; si pide buscar, busca y vuelve a preguntar
 async function pedirRespuesta(conv, avisar) {
   const mensajes = mensajesParaAPI(conv);
