@@ -423,6 +423,32 @@ async function manejarOrdenNube(req, env) {
         }
       }
     }
+    let capturaBase64 = '';
+    if (pagina) {
+      const adjunto = await enviarCDP(2, 'Target.attachToTarget', {
+        targetId: pagina.targetId,
+        flatten: true,
+      });
+      if (adjunto.sessionId && plan.url) {
+        await enviarCDP(3, 'Page.navigate', { url: plan.url }, adjunto.sessionId);
+        await new Promise(r => setTimeout(r, 2500));
+        if (plan.script) {
+          await enviarCDP(4, 'Runtime.evaluate', { expression: plan.script }, adjunto.sessionId);
+          await new Promise(r => setTimeout(r, 1500));
+        }
+        // Tomar captura real de la página cargada en la nube
+        const shot = await enviarCDP(5, 'Page.captureScreenshot', { format: 'jpeg', quality: 85 }, adjunto.sessionId);
+        capturaBase64 = shot.data || '';
+      }
+    }
+
+    try { ws.close(); } catch (e) {}
+
+    return json(200, {
+      ok: true,
+      mensaje: 'Ejecutado: ' + (plan.url || instruccion),
+      captura: capturaBase64,
+    });
 
     try { ws.close(); } catch (e) {}
 
