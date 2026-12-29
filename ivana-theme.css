@@ -333,3 +333,51 @@ body:not(:has(#chat > *))::after {
 .av-btn-nuevo-destacado:hover {
   background: #29445E !important;
 }
+
+.av-btn-icon,
+#av-reabrir-sidebar,
+#av-abrir-flotante {
+  background: #1B3045 !important;
+  border: 1px solid #30465D !important;
+  color: #B8CADD !important;
+  box-shadow: none !important;
+}
+
+.av-btn-icon:hover,
+#av-reabrir-sidebar:hover,
+#av-abrir-flotante:hover {
+  background: #29445E !important;
+  color: #FFFFFF !important;
+}
+
+.av-btn-icon svg,
+#av-reabrir-sidebar svg,
+#av-abrir-flotante svg {
+  color: inherit !important;
+  stroke: currentColor !important;
+}
+
+.av-btn-recientes {
+  color: #91A5BA !important;
+}
+
+.av-btn-recientes:hover {
+  color: #E5ECF4 !important;
+}
+
+#lista-conversaciones > div,
+#lista-conversaciones > button,
+#historial-chats > div,
+#historial-chats > button,
+.conv-item {
+  color: #B9C8D8 !important;
+}
+
+#lista-conversaciones > div:hover,
+#lista-conversaciones > button:hover,
+#historial-chats > div:hover,
+#historial-chats > button:hover,
+.conv-item:hover {
+  background: #1B3045 !important;
+  color: #FFFFFF !important;
+}
