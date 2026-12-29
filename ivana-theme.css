@@ -358,7 +358,9 @@ body:not(:has(#chat > *))::after {
 }
 
 .av-btn-recientes {
-  color: #91A5BA !important;
+  color: #E5ECF4 !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
 }
 
 .av-btn-recientes:hover {
