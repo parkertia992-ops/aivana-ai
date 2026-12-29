@@ -2893,7 +2893,7 @@ aside.sidebar button:not(.av-btn-icon):not(.av-btn-nuevo-destacado):not(.av-btn-
   border-radius: 10px !important;
   font-size: 14px !important;
   line-height: 1.35 !important;
-  color: #27272a !important;
+  color: white !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
