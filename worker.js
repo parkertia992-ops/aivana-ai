@@ -1018,14 +1018,16 @@ const credenciales = servicio === 'google'
   ? await obtenerCredencialesGoogle(usuario, env)
   : await consultarConexion(usuario, servicio, env);
 
-    if (!credenciales) {
+     if (!credenciales) {
       return json(409, {
         ok: false,
         error: 'Primero conecta tu propia cuenta de ' + servicio
       });
     }
 
-       if (servicio === 'google') {
+    let resultado;
+
+    if (servicio === 'google') {
       if (accion === 'buscar_mensajes') {
         resultado = await googleGmail(
           accion,
@@ -1053,8 +1055,6 @@ const credenciales = servicio === 'google'
       ZAPIER_WEBHOOK_URL: servicio === 'zapier' ? credenciales.webhook_url : undefined,
       MAKE_WEBHOOK_URL: servicio === 'make' ? credenciales.webhook_url : undefined
     };
-
-    let resultado;
 
     if (servicio === 'github') {
       resultado = await github(accion, d, entornoUsuario);
