@@ -468,3 +468,168 @@ body:not(:has(#chat > *))::after {
 .pb-nuevo:hover {
   background: #365875 !important;
 }
+
+#vista-proyectos {
+  background: #0C1725 !important;
+  color: #E5ECF4 !important;
+}
+
+#vista-proyectos .pro-cabecera {
+  background: #101C2B !important;
+  border-bottom-color: #293B50 !important;
+}
+
+#vista-proyectos .pro-cabecera h2,
+#vista-proyectos .pro-form h3,
+#vista-proyectos .pro-etiqueta {
+  color: #E5ECF4 !important;
+}
+
+#vista-proyectos .pro-icono {
+  color: #B8CADD !important;
+}
+
+#vista-proyectos .pro-icono:hover {
+  background: #1B3045 !important;
+}
+
+#vista-proyectos .pro-fila {
+  background: #142437 !important;
+  border-color: #30465D !important;
+  color: #E5ECF4 !important;
+}
+
+#vista-proyectos .pro-fila:hover {
+  background: #1B3045 !important;
+}
+
+#vista-proyectos .pro-fila-texto strong {
+  color: #E5ECF4 !important;
+}
+
+#vista-proyectos .pro-fila-texto span,
+#vista-proyectos .pro-vacio {
+  color: #A8B7C9 !important;
+}
+
+#vista-proyectos .pro-form {
+  border-top-color: #293B50 !important;
+}
+
+#vista-proyectos .pro-campo {
+  background: #15283B !important;
+  border-color: #30465D !important;
+  color: #E5ECF4 !important;
+}
+
+#vista-proyectos .pro-campo::placeholder {
+  color: #8297AD !important;
+}
+
+#vista-proyectos .pro-campo:focus {
+  border-color: #527493 !important;
+}
+
+#vista-proyectos .pro-nota {
+  color: #A8B7C9 !important;
+}
+
+#vista-proyectos .pro-fuente {
+  background: #142437 !important;
+  border-color: #30465D !important;
+  color: #C4D3E2 !important;
+}
+
+#vista-proyectos .pro-fuente button {
+  color: #C4D3E2 !important;
+}
+
+#vista-proyectos .pro-seg {
+  border-color: #30465D !important;
+}
+
+#vista-proyectos .pro-seg button {
+  background: #142437 !important;
+  color: #B8CADD !important;
+}
+
+#vista-proyectos .pro-seg button.activo {
+  background: #29445E !important;
+  color: #FFFFFF !important;
+}
+
+#vista-proyectos .pro-btn {
+  background: #29445E !important;
+  border-color: #3B5873 !important;
+  color: #E5ECF4 !important;
+}
+
+#vista-proyectos .pro-btn.secundario {
+  background: #17283B !important;
+  color: #E5ECF4 !important;
+}
+
+#vista-proyectos .pro-btn:hover {
+  background: #365875 !important;
+}
+
+#pb-bento .pb-pie,
+#pb-pantalla .pb-pie {
+  background: #101C2B !important;
+  border-top-color: #293B50 !important;
+}
+
+#pb-bento .pb-nuevo,
+#pb-pantalla .pb-nuevo {
+  background: linear-gradient(135deg, #29445E, #20364B) !important;
+  border: 1px solid #3B5873 !important;
+  color: #E5ECF4 !important;
+}
+
+#pb-bento .pb-nuevo:hover,
+#pb-pantalla .pb-nuevo:hover {
+  background: #365875 !important;
+}
+
+#vista-proyecto,
+#pj-pantalla {
+  background: #0C1725 !important;
+  color: #E5ECF4 !important;
+}
+
+#vista-proyecto .pv-cabecera,
+#pj-pantalla .pj-cabecera {
+  background: #101C2B !important;
+  border-color: #293B50 !important;
+}
+
+#vista-proyecto .pv-titulo h2,
+#vista-proyecto .pv-icono,
+#vista-proyecto .pv-chat,
+#vista-proyecto .pv-proy,
+#vista-proyecto .pv-nuevo {
+  color: #E5ECF4 !important;
+}
+
+#vista-proyecto .pv-titulo-bloque p,
+#vista-proyecto .pv-volver,
+#vista-proyecto .pv-etiqueta,
+#vista-proyecto .pv-vacio {
+  color: #A8B7C9 !important;
+}
+
+#vista-proyecto .pv-chat:hover,
+#vista-proyecto .pv-proy:hover,
+#vista-proyecto .pv-nuevo:hover {
+  background: #1B3045 !important;
+}
+
+#vista-proyecto .pv-pie {
+  background: #101C2B !important;
+  border-top-color: #293B50 !important;
+}
+
+#vista-proyecto .pv-nuevo {
+  background: #29445E !important;
+  color: #E5ECF4 !important;
+}
