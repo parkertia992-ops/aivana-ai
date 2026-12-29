@@ -421,10 +421,17 @@ const esImagen = adjuntos.length === 0 &&
   (window.aivanaImagenActiva === true || PATRON_IMAGEN.test(texto));
 
 window.aivanaImagenActiva = false;
-       const esInvestigacion =
+     const esInvestigacion =
   window.aivanaInvestigacionActiva === true;
 
-window.aivanaInvestigacionActiva = false;
+if (
+  esInvestigacion &&
+  typeof window.aivanaDesactivarFuncion === "function"
+) {
+  window.aivanaDesactivarFuncion("research");
+} else {
+  window.aivanaInvestigacionActiva = false;
+}
 
 
     const archivos = adjuntos;
@@ -549,11 +556,17 @@ window.aivanaInvestigacionActiva = false;
       const modoRespuesta = esCambioRepo ? "code" : modo;
      const respuesta = esCambioRepo
   ? await pedirEdicionRepo(conv, msg => (burbujaIA.textContent = msg))
-  : esInvestigacion
-    ? await window.pedirInvestigacionAvanzada(
-        texto,
-        msg => (burbujaIA.textContent = msg)
-      )
+: esInvestigacion
+  ? await (
+      typeof window.pedirInvestigacionAvanzada === "function"
+        ? window.pedirInvestigacionAvanzada(
+            texto,
+            msg => (burbujaIA.textContent = msg)
+          )
+        : Promise.reject(
+            new Error("El motor de Investigación avanzada no se ha cargado. Revisa investigacion-avanzada.js.")
+          )
+    )
     : modo === "code"
       ? await pedirCodigo(conv, msg => (burbujaIA.textContent = msg))
       : await pedirRespuesta(conv, msg => (burbujaIA.textContent = msg));
