@@ -388,3 +388,83 @@ body:not(:has(#chat > *))::after {
 #lista-conversaciones.av-conversaciones-cerradas {
   display: none !important;
 }
+
+/* Tema oscuro para Proyectos */
+#pb-bento,
+#pb-pantalla {
+  background: #0C1725 !important;
+  color: #E5ECF4 !important;
+}
+
+.pb-cab {
+  background: #101C2B !important;
+  border-bottom-color: #293B50 !important;
+}
+
+.pb-cab h2 {
+  color: #E5ECF4 !important;
+}
+
+.pb-volver {
+  color: #B8CADD !important;
+}
+
+.pb-volver:hover {
+  background: #1B3045 !important;
+}
+
+.pb-cuerpo {
+  background: #0C1725 !important;
+}
+
+.pb-vacio {
+  color: #A8B7C9 !important;
+}
+
+/* Pantalla individual del proyecto */
+#pb-pantalla .pb-pie {
+  background: #101C2B !important;
+  border-top-color: #293B50 !important;
+}
+
+#pb-p-desc {
+  color: #B8CADD !important;
+}
+
+.pb-etiqueta {
+  color: #91A5BA !important;
+}
+
+.pb-fuente {
+  background: #17283B !important;
+  color: #C4D3E2 !important;
+  border-color: #30465D !important;
+}
+
+.pb-chat {
+  color: #D5E0EC !important;
+  border-bottom-color: #293B50 !important;
+}
+
+.pb-chat:hover {
+  background: #1B3045 !important;
+}
+
+.pb-chat-activo {
+  background: #243B52 !important;
+}
+
+.pb-vacio-chats {
+  color: #A8B7C9 !important;
+}
+
+/* Botones de Proyectos */
+.pb-nuevo {
+  background: #29445E !important;
+  color: #E5ECF4 !important;
+  border: 1px solid #3B5873 !important;
+}
+
+.pb-nuevo:hover {
+  background: #365875 !important;
+}
