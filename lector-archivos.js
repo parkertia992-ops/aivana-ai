@@ -48,6 +48,26 @@
     const nombre = file.name;
     const ext = nombre.split('.').pop().toLowerCase();
 
+        // Los ZIP se gestionan exclusivamente desde zip-publicar.js.
+    if (ext === 'zip') {
+      return null;
+    }
+
+    // No admitir archivos de código como documentos adjuntos.
+    const extensionesCodigo = new Set([
+      'js', 'jsx', 'ts', 'tsx', 'mjs', 'cjs',
+      'py', 'java', 'kt', 'go', 'rs', 'c', 'h',
+      'cpp', 'hpp', 'cs', 'php', 'rb', 'swift',
+      'dart', 'lua', 'sh', 'bat', 'ps1',
+      'html', 'css', 'scss', 'vue', 'svelte',
+      'json', 'yml', 'yaml', 'toml', 'xml',
+      'sql', 'ipynb'
+    ]);
+
+    if (extensionesCodigo.has(ext)) {
+      throw new Error('Este tipo de archivo de código no se admite como adjunto.');
+    }
+
     // 1. IMÁGENES (JPG, PNG, WEBP, GIF, BMP)
     if (file.type.startsWith('image/') || ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'].includes(ext)) {
       const dataUrl = await leerComoDataURL(file);
@@ -252,7 +272,7 @@
       for (const f of files) {
         try {
 const procesado = await procesarArchivo(f);
-archivosPendientes.push(procesado);
+if (procesado) archivosPendientes.push(procesado);
 } catch (err) {
 alert('No se pudo leer ' + f.name + ': ' + err.message);
 }
