@@ -5,13 +5,17 @@
   const sb = window.aivanaSupabase;
   const TABLA = 'aivana_workspaces';
 
-  const CLAVES = [
-    'aivana_conversaciones',
-    'aivana_actual',
-    'aivana_proyectos',
-    'aivana_modo',
-    'aivana_pensar'
-  ];
+ const CLAVES = [
+  'aivana_conversaciones',
+  'aivana_actual',
+  'aivana_proyectos',
+  'aivana_modo',
+  'aivana_pensar',
+  'aivana_notas',
+  'aivana_tareas',
+  'aivana_eventos',
+  'aivana_memoria'
+];
 
   const MARCA_USUARIO = 'aivana_workspace_local_uid';
 
