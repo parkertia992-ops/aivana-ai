@@ -383,8 +383,13 @@ if (accion === "plugins") {
 }
 
 if (accion === "new-chat") {
-  const nuevoChat = document.getElementById("nuevo-chat");
-  if (nuevoChat) nuevoChat.click();
+  if (typeof window.aivanaNuevoChat === "function") {
+    window.aivanaNuevoChat();
+  } else {
+    const nuevoChat = document.getElementById("nuevo-chat");
+    if (nuevoChat) nuevoChat.click();
+  }
+
   return;
 }
 
