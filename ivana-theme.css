@@ -311,3 +311,7 @@ body {
 .av-btn-nuevo-destacado svg {
   color: #C0D0E0 !important;
 }
+
+body:not(:has(#chat > *))::after {
+  color: #E5ECF4 !important;
+}
