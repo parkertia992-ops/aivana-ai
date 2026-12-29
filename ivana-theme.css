@@ -1485,3 +1485,101 @@ body:not(:has(#chat > *))::after {
   color: inherit !important;
   stroke: currentColor !important;
 }
+/* Vista previa compacta y uniforme de imágenes y archivos adjuntos */
+#adjuntos {
+  display: flex;
+  flex-wrap: nowrap !important;
+  align-items: stretch;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px 60px 10px;
+  scrollbar-width: thin;
+}
+
+.chip-archivo.archivo-preview {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 168px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 168px;
+  height: 112px;
+  min-height: 112px;
+  padding: 7px;
+  background: #292f38;
+  border: 1px solid #424b57;
+  border-radius: 12px;
+  color: #f1f3f5;
+}
+
+.archivo-preview-visual {
+  box-sizing: border-box;
+  width: 100%;
+  height: 66px;
+  min-height: 66px;
+  flex: 0 0 66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #414a56;
+  border-radius: 8px;
+}
+
+.archivo-preview-visual .archivo-miniatura {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.archivo-preview-info {
+  min-width: 0;
+  padding: 0 18px 0 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.archivo-preview-nombre {
+  color: #f1f3f5;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.archivo-preview-detalle {
+  color: #aeb7c2;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.archivo-icono {
+  color: #e0e5eb;
+}
+
+.archivo-quitar {
+  top: 5px;
+  right: 5px;
+  z-index: 1;
+}
+
+.archivos-msg .chip-archivo.archivo-preview {
+  flex: 0 0 168px;
+  width: 168px;
+  height: 112px;
+  min-height: 112px;
+}
+
+.burbuja.usuario .archivos-msg .chip-archivo.archivo-preview {
+  background: #292f38;
+  border-color: #424b57;
+  color: #f1f3f5;
+}
+
+@media (max-width: 768px) {
+  #adjuntos {
+    padding: 8px 12px 10px !important;
+  }
+}
