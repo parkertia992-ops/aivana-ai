@@ -384,3 +384,7 @@ body:not(:has(#chat > *))::after {
 .av-sidebar-top .av-btn-icon {
   display: none !important;
 }
+
+#lista-conversaciones.av-conversaciones-cerradas {
+  display: none !important;
+}
