@@ -83,7 +83,13 @@
         valor !== '{}';
     });
   }
+function limpiarDatosLocales() {
+  clearTimeout(temporizador);
 
+  for (const clave of CLAVES) {
+    localStorage.removeItem(clave);
+  }
+}
   function aplicarDatos(datos) {
     for (const clave of CLAVES) {
       if (!Object.prototype.hasOwnProperty.call(datos || {}, clave)) {
@@ -198,24 +204,35 @@
   async function iniciar(session) {
     const user = session?.user;
 
-    if (!user) {
-      usuarioId = null;
-      listo = false;
-      ocultarBloqueo();
-      return;
-    }
+if (!user) {
+  usuarioId = null;
+  listo = false;
+  clearTimeout(temporizador);
 
+  if (localStorage.getItem(MARCA_USUARIO)) {
+    limpiarDatosLocales();
+    localStorage.removeItem(MARCA_USUARIO);
+  }
+
+  mostrarBloqueo('Inicia sesión para cargar tu espacio de trabajo.');
+  return;
+}
     if (listo && usuarioId === user.id) return;
     if (inicializando) return inicializando;
 
     inicializando = (async () => {
-      usuarioId = user.id;
-      listo = false;
+     const usuarioAnterior = localStorage.getItem(MARCA_USUARIO);
 
-      mostrarBloqueo(
-        'Cargando tus conversaciones y proyectos…'
-      );
+if (usuarioAnterior && usuarioAnterior !== user.id) {
+  limpiarDatosLocales();
+}
 
+usuarioId = user.id;
+listo = false;
+
+mostrarBloqueo(
+  'Cargando tus conversaciones y proyectos…'
+);
       const { data: fila, error } = await sb
         .from(TABLA)
         .select('data')
@@ -224,7 +241,6 @@
 
       if (error) throw error;
 
-      const usuarioAnterior = localStorage.getItem(MARCA_USUARIO);
 
       if (fila) {
         const datosRemotos =
