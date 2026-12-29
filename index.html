@@ -310,7 +310,50 @@ function mensajesParaAPI(conv) {
   function conversacionActual() {
     return conversaciones.find(c => c.id === actualId);
   }
+window.aivanaObtenerContenidoArchivo = function(nombreArchivo) {
+  const conv = conversacionActual();
+  if (!conv || !nombreArchivo) return null;
 
+  const normalizar = valor =>
+    String(valor || "").replace(/\\/g, "/").split("/").pop().toLowerCase();
+
+  const buscado = normalizar(nombreArchivo);
+
+  // Primero busca archivos adjuntados directamente al chat.
+  for (let i = conv.mensajes.length - 1; i >= 0; i--) {
+    const mensaje = conv.mensajes[i];
+
+    for (const archivo of (mensaje.archivos || [])) {
+      if (normalizar(archivo.nombre) === buscado && archivo.texto) {
+        return archivo.texto;
+      }
+    }
+  }
+
+  // Si el archivo procede de un repositorio de GitHub, búscalo allí.
+  const textoRepo = conv.repo?.texto || "";
+  if (textoRepo) {
+    const lineas = textoRepo.split("\n");
+
+    for (let i = 0; i < lineas.length; i++) {
+      const encabezado = lineas[i].match(/^===== (.+) =====$/);
+      if (!encabezado) continue;
+
+      if (normalizar(encabezado[1]) !== buscado) continue;
+
+      const contenido = [];
+
+      for (let j = i + 1; j < lineas.length; j++) {
+        if (/^===== .+ =====$/.test(lineas[j])) break;
+        contenido.push(lineas[j]);
+      }
+
+      return contenido.join("\n").trimEnd();
+    }
+  }
+
+  return null;
+};
   // ---------- Interfaz ----------
 function agregarBurbuja(texto, tipo, markdown = false, archivos = []) {
   const burbuja = document.createElement("div");
