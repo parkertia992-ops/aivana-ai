@@ -5,6 +5,7 @@
   let avisoActual = null;
   let temporizador = null;
 
+
 function mostrarAdjunto(nombre, tamano) {
   let contenedor = document.getElementById('av-adjuntos-preview');
 
@@ -64,3 +65,29 @@ function mostrarAdjunto(nombre, tamano) {
   chip.append(icono, texto, quitar);
   contenedor.appendChild(chip);
 }
+  document.addEventListener('change', function (e) {
+    const input = e.target;
+
+    if (!(input instanceof HTMLInputElement)) return;
+    if (input.type !== 'file') return;
+
+    const archivo = input.files?.[0];
+
+    if (!archivo || !/\.zip$/i.test(archivo.name)) return;
+
+  e.stopImmediatePropagation();
+
+window.aivanaZipActual = archivo;
+
+window.aivanaZipInfo = {
+  nombre: archivo.name,
+  tamano: archivo.size,
+  tipo: 'application/zip'
+};
+
+mostrarAdjunto(archivo.name, archivo.size);
+
+input.value = '';
+  }, true);
+
+})();
