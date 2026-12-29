@@ -20,9 +20,174 @@ function aBase64(texto) {
   return btoa(binario);
 }
 
-async function esUsuarioPermitido(req, env) {
-  return true;
+
+function desdeBase64(valor) {
+  const binario = atob(valor);
+  const bytes = new Uint8Array(binario.length);
+  for (let i = 0; i < binario.length; i++) {
+    bytes[i] = binario.charCodeAt(i);
+  }
+  return bytes;
 }
+
+function aBase64Bytes(bytes) {
+  let binario = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binario += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binario);
+}
+
+async function esUsuarioPermitido(req, env) {
+  const auth = req.headers.get('Authorization') || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+
+  if (!token) return null;
+
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+    throw new Error('Faltan las variables de Supabase en Cloudflare');
+  }
+
+  const respuesta = await fetch(
+    env.SUPABASE_URL.replace(/\/$/, '') + '/auth/v1/user',
+    {
+      headers: {
+        apikey: env.SUPABASE_ANON_KEY,
+        Authorization: 'Bearer ' + token
+      }
+    }
+  );
+
+  if (!respuesta.ok) return null;
+
+  const usuario = await respuesta.json();
+
+  return usuario?.id ? { id: usuario.id, token } : null;
+}
+
+async function cifrarCredenciales(credenciales, env) {
+  const clave = desdeBase64(env.AIVANA_CREDENTIALS_KEY || '');
+
+  if (clave.length !== 32) {
+    throw new Error('La clave de cifrado debe contener 32 bytes');
+  }
+
+  const cryptoKey = await crypto.subtle.importKey(
+    'raw', clave, 'AES-GCM', false, ['encrypt']
+  );
+
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const plano = new TextEncoder().encode(JSON.stringify(credenciales));
+
+  const cifrado = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv },
+    cryptoKey,
+    plano
+  );
+
+  return JSON.stringify({
+    iv: aBase64Bytes(iv),
+    data: aBase64Bytes(new Uint8Array(cifrado))
+  });
+}
+
+async function descifrarCredenciales(texto, env) {
+  const clave = desdeBase64(env.AIVANA_CREDENTIALS_KEY || '');
+
+  if (clave.length !== 32) {
+    throw new Error('La clave de cifrado debe contener 32 bytes');
+  }
+
+  const paquete = JSON.parse(texto);
+
+  const cryptoKey = await crypto.subtle.importKey(
+    'raw', clave, 'AES-GCM', false, ['decrypt']
+  );
+
+  const plano = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: desdeBase64(paquete.iv) },
+    cryptoKey,
+    desdeBase64(paquete.data)
+  );
+
+  return JSON.parse(new TextDecoder().decode(plano));
+}
+
+async function consultarConexion(usuario, provider, env) {
+  const base = env.SUPABASE_URL.replace(/\/$/, '');
+
+  const url = base +
+    '/rest/v1/aivana_user_connections?select=credentials_ciphertext' +
+    '&user_id=eq.' + encodeURIComponent(usuario.id) +
+    '&provider=eq.' + encodeURIComponent(provider) +
+    '&limit=1';
+
+  const respuesta = await fetch(url, {
+    headers: {
+      apikey: env.SUPABASE_ANON_KEY,
+      Authorization: 'Bearer ' + usuario.token
+    }
+  });
+
+  if (!respuesta.ok) {
+    throw new Error('No se pudo consultar la conexión de ' + provider);
+  }
+
+  const filas = await respuesta.json();
+
+  if (!filas.length) return null;
+
+  return descifrarCredenciales(
+    filas[0].credentials_ciphertext,
+    env
+  );
+}
+
+async function guardarConexion(usuario, provider, credenciales, env) {
+  if (!credenciales || typeof credenciales !== 'object' ||
+      Array.isArray(credenciales)) {
+    throw new Error('Credenciales inválidas');
+  }
+
+  const valores = Object.values(credenciales);
+
+  if (!valores.length ||
+      valores.some(v => typeof v !== 'string' || !v.trim())) {
+    throw new Error('Hay credenciales vacías o inválidas');
+  }
+
+  const cifrado = await cifrarCredenciales(credenciales, env);
+
+  const respuesta = await fetch(
+    env.SUPABASE_URL.replace(/\/$/, '') +
+    '/rest/v1/aivana_user_connections',
+    {
+      method: 'POST',
+      headers: {
+        apikey: env.SUPABASE_ANON_KEY,
+        Authorization: 'Bearer ' + usuario.token,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify({
+        user_id: usuario.id,
+        provider,
+        credentials_ciphertext: cifrado,
+        metadata: {},
+        updated_at: new Date().toISOString()
+      })
+    }
+  );
+
+  if (!respuesta.ok) {
+    throw new Error(
+      'No se pudo guardar la conexión: ' + respuesta.status
+    );
+  }
+
+  return 'Conexión guardada de forma segura';
+}
+
 
 // 1. CHAT INTELIGENTE (DeepSeek para texto + OpenAI GPT-4o-mini automático para imágenes)
 async function manejarChat(req, env) {
@@ -274,41 +439,123 @@ async function make(accion, datos, env) {
   return 'Escenario de Make disparado';
 }
 
-async function manejarConectores(req, env) {
-  if (req.method !== 'POST') return json(405, { ok: false, error: 'Método no permitido' });
-  try {
-    if (!(await esUsuarioPermitido(req, env))) {
 
-      return json(401, { ok: false, error: 'Esta cuenta no tiene conectores' });
-}
-const { servicio, accion, datos } = await req.json();
-if (servicio === 'estado') {
-return json(200, {
-ok: true,
-resultado: {
-github: !!env.GITHUB_TOKEN,
-slack: !!env.SLACK_WEBHOOK_URL,
-hubspot: !!env.HUBSPOT_TOKEN,
-figma: !!env.FIGMA_TOKEN,
-zapier: !!env.ZAPIER_WEBHOOK_URL,
-make: !!env.MAKE_WEBHOOK_URL,
-},
-});
-}
+async function manejarConectores(req, env) {
+  if (req.method !== 'POST') {
+    return json(405, {
+      ok: false,
+      error: 'Método no permitido'
+    });
+  }
+
+  try {
+    const usuario = await esUsuarioPermitido(req, env);
+
+    if (!usuario) {
+      return json(401, {
+        ok: false,
+        error: 'Inicia sesión para utilizar los conectores'
+      });
+    }
+
+    const { servicio, accion, datos } = await req.json();
     const d = datos || {};
-let resultado;
-if (servicio === 'github') resultado = await github(accion, d, env);
-else if (servicio === 'slack') resultado = await slack(accion, d, env);
-else if (servicio === 'hubspot') resultado = await hubspot(accion, d, env);
-else if (servicio === 'figma') resultado = await figma(accion, d, env);
-else if (servicio === 'zapier') resultado = await zapier(accion, d, env);
-else if (servicio === 'make') resultado = await make(accion, d, env);
-else return json(400, { ok: false, error: 'Servicio no válido' });
-return json(200, { ok: true, resultado });
-} catch (e) {
-return json(500, { ok: false, error: e.message });
+
+    const proveedores = [
+      'google',
+      'github',
+      'slack',
+      'hubspot',
+      'figma',
+      'zapier',
+      'make'
+    ];
+
+    if (servicio === 'estado') {
+      const resultado = {};
+
+      for (const provider of proveedores) {
+        resultado[provider] =
+          !!(await consultarConexion(usuario, provider, env));
+      }
+
+      return json(200, { ok: true, resultado });
+    }
+
+    if (!proveedores.includes(servicio)) {
+      return json(400, {
+        ok: false,
+        error: 'Servicio no válido'
+      });
+    }
+
+    if (accion === 'guardar') {
+      const resultado = await guardarConexion(
+        usuario,
+        servicio,
+        d.credenciales,
+        env
+      );
+
+      return json(200, { ok: true, resultado });
+    }
+
+    const credenciales = await consultarConexion(
+      usuario,
+      servicio,
+      env
+    );
+
+    if (!credenciales) {
+      return json(409, {
+        ok: false,
+        error: 'Primero conecta tu propia cuenta de ' + servicio
+      });
+    }
+
+    if (servicio === 'google') {
+      return json(400, {
+        ok: false,
+        error: 'La integración de Google requiere completar su flujo OAuth'
+      });
+    }
+
+    const entornoUsuario = {
+      ...env,
+      GITHUB_TOKEN: servicio === 'github' ? credenciales.token : undefined,
+      SLACK_WEBHOOK_URL: servicio === 'slack' ? credenciales.webhook_url : undefined,
+      HUBSPOT_TOKEN: servicio === 'hubspot' ? credenciales.token : undefined,
+      FIGMA_TOKEN: servicio === 'figma' ? credenciales.token : undefined,
+      ZAPIER_WEBHOOK_URL: servicio === 'zapier' ? credenciales.webhook_url : undefined,
+      MAKE_WEBHOOK_URL: servicio === 'make' ? credenciales.webhook_url : undefined
+    };
+
+    let resultado;
+
+    if (servicio === 'github') {
+      resultado = await github(accion, d, entornoUsuario);
+    } else if (servicio === 'slack') {
+      resultado = await slack(accion, d, entornoUsuario);
+    } else if (servicio === 'hubspot') {
+      resultado = await hubspot(accion, d, entornoUsuario);
+    } else if (servicio === 'figma') {
+      resultado = await figma(accion, d, entornoUsuario);
+    } else if (servicio === 'zapier') {
+      resultado = await zapier(accion, d, entornoUsuario);
+    } else if (servicio === 'make') {
+      resultado = await make(accion, d, entornoUsuario);
+    }
+
+    return json(200, { ok: true, resultado });
+
+  } catch (e) {
+    return json(500, {
+      ok: false,
+      error: e.message || 'Error interno de conectores'
+    });
+  }
 }
-}
+
 // 4. NAVEGADOR VIRTUAL EN LA NUBE (Browserbase)
 async function manejarNavegadorNube(req, env) {
 if (req.method !== 'POST') return json(405, { ok: false, error: 'Método no permitido' });
