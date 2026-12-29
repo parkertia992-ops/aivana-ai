@@ -1451,17 +1451,24 @@ body:not(:has(#chat > *))::after {
   background: transparent !important;
 }
 
-.av-btn-recientes,
-.av-btn-recientes:hover,
-.av-btn-recientes:focus,
-.av-btn-recientes:active {
+.av-btn-recientes {
   background: transparent !important;
   background-color: transparent !important;
-  color: #F3F7FC !important;
-  opacity: 1 !important;
+  color: #B9C8D8 !important;
+}
+
+.av-btn-recientes:hover {
+  background: #1B3045 !important;
+  background-color: #1B3045 !important;
+  color: #FFFFFF !important;
   box-shadow: none !important;
-  outline: none !important;
-  text-shadow: 0 0 8px rgba(243, 247, 252, 0.22) !important;
+  text-shadow: none !important;
+}
+
+.av-btn-recientes:focus,
+.av-btn-recientes:active {
+  background-color: #1B3045 !important;
+  color: #FFFFFF !important;
 }
 
 .av-btn-recientes *,
