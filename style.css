@@ -2838,7 +2838,7 @@ aside.sidebar button:not(.av-btn-icon):not(.av-btn-nuevo-destacado):not(.av-btn-
   background: #e7e5e4 !important;
 }
 
-/* Encabezado "Recientes ⌄" pegado como en Claude */
+/* Encabezado Recientes */
 .av-btn-recientes {
   display: flex !important;
   align-items: center !important;
@@ -2846,20 +2846,24 @@ aside.sidebar button:not(.av-btn-icon):not(.av-btn-nuevo-destacado):not(.av-btn-
   gap: 6px !important;
   width: 100% !important;
   background: transparent !important;
+  background-color: transparent !important;
   border: none !important;
-  color: #71717a !important;
-  font-size: 12.5px !important;
-  font-weight: 500 !important;
+  color: #B9C8D8 !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
   padding: 18px 12px 8px 12px !important;
   cursor: pointer !important;
   white-space: nowrap !important;
-  transition: color 0.15s !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
 }
 
-.av-btn-recientes:hover {
-  color: #18181b !important;
+.av-btn-recientes:hover,
+.av-btn-recientes:focus-visible,
+.av-btn-recientes:active {
+  background: #1B3045 !important;
+  background-color: #1B3045 !important;
+  color: #FFFFFF !important;
 }
-
 .av-btn-recientes .av-flecha {
   width: 14px !important;
   height: 14px !important;
