@@ -421,6 +421,10 @@ const esImagen = adjuntos.length === 0 &&
   (window.aivanaImagenActiva === true || PATRON_IMAGEN.test(texto));
 
 window.aivanaImagenActiva = false;
+       const esInvestigacion =
+  window.aivanaInvestigacionActiva === true;
+
+window.aivanaInvestigacionActiva = false;
 
 
     const archivos = adjuntos;
@@ -543,11 +547,16 @@ window.aivanaImagenActiva = false;
       }
 
       const modoRespuesta = esCambioRepo ? "code" : modo;
-      const respuesta = esCambioRepo
-        ? await pedirEdicionRepo(conv, msg => (burbujaIA.textContent = msg))
-        : modo === "code"
-          ? await pedirCodigo(conv, msg => (burbujaIA.textContent = msg))
-          : await pedirRespuesta(conv, msg => (burbujaIA.textContent = msg));
+     const respuesta = esCambioRepo
+  ? await pedirEdicionRepo(conv, msg => (burbujaIA.textContent = msg))
+  : esInvestigacion
+    ? await window.pedirInvestigacionAvanzada(
+        texto,
+        msg => (burbujaIA.textContent = msg)
+      )
+    : modo === "code"
+      ? await pedirCodigo(conv, msg => (burbujaIA.textContent = msg))
+      : await pedirRespuesta(conv, msg => (burbujaIA.textContent = msg));
 
       mostrarRespuesta(burbujaIA, respuesta, modoRespuesta);
       if (esCambioRepo) agregarBotonGithub(burbujaIA, extraerArchivos(respuesta), conv, texto);
@@ -1786,5 +1795,6 @@ async function editarFoto(dataUrl, instruccion) {
 <script src="login-supabase.js"></script>
 <script src="use-computer-nube.js"></script>
 <script src="composer-tools.js"></script>
+<script src="investigacion-avanzada.js"></script>
 </body>
 </html>
