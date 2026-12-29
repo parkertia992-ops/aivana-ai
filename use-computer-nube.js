@@ -57,11 +57,37 @@
         alternarModalOriginal(true);
       };
 
-      document.getElementById('av-cerrar-nube').onclick = () => {
-        sesionActualId = null;
-        modal.style.display = 'none';
-        alternarModalOriginal(true);
-      };
+    document.getElementById('av-cerrar-nube').onclick = async () => {
+  const sessionId = sesionActualId;
+
+  sesionActualId = null;
+  modal.style.display = 'none';
+  alternarModalOriginal(true);
+
+  if (!sessionId) return;
+
+  try {
+    const respuesta = await fetch(
+      '/.netlify/functions/cerrar-navegador-nube',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ sessionId })
+      }
+    );
+
+    const datos = await respuesta.json();
+
+    if (!respuesta.ok || !datos.ok) {
+      console.error('Error liberando Browserbase:', datos.error);
+    }
+
+  } catch (error) {
+    console.error('Error cerrando sesión:', error);
+  }
+};
     }
       const imgEl = document.getElementById('av-pantalla-nube');
       imgEl.style.cursor = 'pointer';
