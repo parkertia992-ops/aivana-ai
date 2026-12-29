@@ -239,41 +239,22 @@ PLUGINS_EXTERNOS.forEach(p => {
 
   const accionesActivas = new Map();
 
-  function posicionarMenu() {
-    const rect = botonMas.getBoundingClientRect();
-    const margen = 16;
-    const separacion = 12;
-    const ancho = Math.min(440, window.innerWidth - margen * 2);
+function posicionarMenu() {
+  const margen = 16;
+  const ancho = Math.min(440, window.innerWidth - margen * 2);
 
-    menu.style.position = "fixed";
-    menu.style.width = ancho + "px";
-    menu.style.maxHeight = Math.max(220, window.innerHeight - margen * 2) + "px";
-    menu.style.left = Math.max(
-      margen,
-      Math.min(rect.left, window.innerWidth - ancho - margen)
-    ) + "px";
+  menu.style.position = "fixed";
+  menu.style.width = ancho + "px";
+  menu.style.maxHeight = `calc(100dvh - ${margen * 2}px)`;
+  menu.style.left = ((window.innerWidth - ancho) / 2) + "px";
 
-    const alto = menu.getBoundingClientRect().height;
-  let arriba = rect.top - alto - separacion - 25;
+  const alto = menu.getBoundingClientRect().height;
 
-if (arriba < margen) {
-  arriba = Math.max(
-    margen,
-    rect.top - 1200
-  );
+  const centroVertical = (window.innerHeight - alto) / 2;
+
+  menu.style.top = Math.max(margen, centroVertical - 55) + "px";
+  menu.style.bottom = "auto";
 }
-    menu.style.top = Math.max(margen, arriba) + "px";
-    menu.style.bottom = "auto";
-  }
-
-  window.addEventListener("resize", () => {
-    if (menu.classList.contains("abierto")) posicionarMenu();
-  });
-
-  window.addEventListener("scroll", () => {
-    if (menu.classList.contains("abierto")) posicionarMenu();
-  }, true);
-
   function cerrarMenu() {
     menu.classList.remove("abierto");
     botonMas.setAttribute("aria-expanded", "false");
