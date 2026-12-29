@@ -2,7 +2,14 @@
 (function () {
   const SUPABASE_URL = 'https://vhplflzkstyemnfozssn.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_ugCHRODfdtVzh3PXmFIZVw_af4DS-ah';
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: {
+    persistSession: true,
+    storage: window.sessionStorage,
+    autoRefreshToken: true,
+    detectSessionInUrl: true
+  }
+});
   window.aivanaSupabase = sb;
   const pantalla = document.createElement('div');
   pantalla.id = 'login-pantalla';
@@ -15,6 +22,7 @@
     </div>`;
   document.body.appendChild(pantalla);
   const msg = document.getElementById('login-msg');
+  mostrarLogin('');
   function mostrarLogin(texto) {
     pantalla.style.display = 'flex';
     msg.textContent = texto || '';
