@@ -2,7 +2,6 @@
 (function () {
   const SUPABASE_URL = 'https://vhplflzkstyemnfozssn.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_ugCHRODfdtVzh3PXmFIZVw_af4DS-ah';
-  const CORREO_PERMITIDO = 'parkertia992@gmail.com';
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   window.aivanaSupabase = sb;
   const pantalla = document.createElement('div');
@@ -23,19 +22,14 @@
   function ocultarLogin() {
     pantalla.style.display = 'none';
   }
-  function revisar(session) {
-    if (!session) {
-      mostrarLogin('');
-      return;
-    }
-    const correo = (session.user.email || '').toLowerCase();
-    if (correo !== CORREO_PERMITIDO.toLowerCase()) {
-      setTimeout(() => sb.auth.signOut(), 0);
-      mostrarLogin('Esta cuenta no tiene acceso.');
-      return;
-    }
-    ocultarLogin();
+ function revisar(session) {
+  if (!session || !session.user) {
+    mostrarLogin('');
+    return;
   }
+
+  ocultarLogin();
+}
   document.getElementById('login-google').addEventListener('click', async () => {
     msg.textContent = 'Abriendo Google…';
     const { error } = await sb.auth.signInWithOAuth({
