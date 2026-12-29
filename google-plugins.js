@@ -286,9 +286,12 @@
     { consulta: T('Parte del nombre del archivo') },
     ['consulta'], driveBuscar);
 
-  herramienta('drive_crear_documento',
-    'Crea un Documento de Google en Drive con el texto indicado.',
-    { nombre: T('Nombre del documento'), contenido: T('Texto que llevará el documento') },
+herramienta('drive_crear_documento',
+    'Crea un Documento de Google en Drive. El parámetro contenido debe ser una cadena de texto con el contenido final del documento. Si contiene código fuente, conserva su contenido y formato, incluidos saltos de línea, comillas y barras invertidas. No construyas manualmente JSON dentro de contenido ni agregues envolturas JSON. No incluyas código ajeno al documento solicitado.',
+    {
+      nombre: T('Nombre del documento'),
+      contenido: T('Contenido textual completo del documento. Puede incluir código fuente.')
+    },
     ['nombre', 'contenido'], driveCrearDocumento);
 
   herramienta('calendario_listar',
