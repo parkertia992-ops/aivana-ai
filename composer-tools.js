@@ -254,7 +254,7 @@ PLUGINS_EXTERNOS.forEach(p => {
     ) + "px";
 
     const alto = menu.getBoundingClientRect().height;
-  let arriba = rect.top - alto - separacion - 12;
+  let arriba = rect.top - alto - separacion - 25;
 
 if (arriba < margen) {
   arriba = Math.max(
