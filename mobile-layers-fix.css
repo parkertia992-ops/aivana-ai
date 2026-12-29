@@ -1,6 +1,5 @@
 
 @media (max-width: 768px) {
-
   #fondo-menu {
     z-index: 900 !important;
   }
@@ -9,21 +8,41 @@
     z-index: 1000 !important;
   }
 
-
   body:not(:has(#chat > *)) .entrada,
   body:not(:has(#chat > *))::after {
     z-index: 1 !important;
   }
-
 
   body.menu-abierto:not(:has(#chat > *)) .entrada,
   body.menu-abierto:not(:has(#chat > *))::after {
     visibility: hidden !important;
   }
 
-  
   .entrada:has(.menu-herramientas.abierto),
   .entrada:has(#selector-modo.abierto) {
     z-index: 5001 !important;
+  }
+
+  /* Bienvenida compacta */
+  body:not(:has(#chat > *))::after {
+    top: calc(50% - 58px) !important;
+    left: 50% !important;
+    width: calc(100vw - 40px) !important;
+    max-width: 420px;
+    font-size: clamp(17px, 4.8vw, 20px) !important;
+    line-height: 1.25 !important;
+    text-wrap: balance;
+    text-align: center !important;
+  }
+
+  /* Barra de escritura siempre abajo */
+  body:not(:has(#chat > *)) .entrada {
+    top: auto !important;
+    bottom: 16px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: calc(100vw - 24px) !important;
+    max-width: none !important;
+    margin: 0 !important;
   }
 }
