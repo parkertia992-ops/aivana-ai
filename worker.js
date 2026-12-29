@@ -21,7 +21,7 @@ function aBase64(texto) {
 }
 
 async function esUsuarioPermitido(req, env) {
-  return true; // Responde directo sin latencia de Supabase
+  return true;
 }
 
 // 1. CHAT INTELIGENTE (DeepSeek para texto + OpenAI GPT-4o-mini automático para imágenes)
@@ -264,10 +264,11 @@ async function make(accion, datos, env) {
 }
 
 async function manejarConectores(req, env) {
-if (req.method !== 'POST') return json(405, { ok: false, error: 'Método no permitido' });
-try {
-if (!(await esUsuarioPermitido(req, env))) {
-return json(401, { ok: false, error: 'Esta cuenta no tiene conectores' });
+  if (req.method !== 'POST') return json(405, { ok: false, error: 'Método no permitido' });
+  try {
+    if (!(await esUsuarioPermitido(req, env))) {
+
+      return json(401, { ok: false, error: 'Esta cuenta no tiene conectores' });
 }
 const { servicio, accion, datos } = await req.json();
 if (servicio === 'estado') {
@@ -282,8 +283,8 @@ zapier: !!env.ZAPIER_WEBHOOK_URL,
 make: !!env.MAKE_WEBHOOK_URL,
 },
 });
-  }
-const d = datos || {};
+}
+    const d = datos || {};
 let resultado;
 if (servicio === 'github') resultado = await github(accion, d, env);
 else if (servicio === 'slack') resultado = await slack(accion, d, env);
@@ -297,6 +298,7 @@ return json(200, { ok: true, resultado });
 return json(500, { ok: false, error: e.message });
 }
 }
+// 4. NAVEGADOR VIRTUAL EN LA NUBE (Browserbase)
 async function manejarNavegadorNube(req, env) {
 if (req.method !== 'POST') return json(405, { ok: false, error: 'Método no permitido' });
 try {
@@ -310,163 +312,120 @@ const headers = {
 const urlSesion = construirUrl('api', 'browserbase.com', '/v1/sessions');
 const rSesion = await fetch(urlSesion, {
 method: 'POST',
-  headers,
+headers,
 body: JSON.stringify({ projectId: env.BROWSERBASE_PROJECT_ID.trim() }),
 });
-const sesion = await rSesion.json();
+  const sesion = await rSesion.json();
 if (!rSesion.ok) throw new Error(sesion.message || 'No se pudo iniciar la sesión virtual');
-const urlDebug = construirUrl('api', 'browserbase.com', '/v1/sessions/' + sesion.id + '/debug');
-const rDebug = await fetch(urlDebug, { headers });
-const debug = await rDebug.json();
 return json(200, {
 ok: true,
 sessionId: sesion.id,
-liveUrl: debug.debuggerFullscreenUrl || debug.debuggerUrl,
 });
 } catch (e) {
 return json(500, { ok: false, error: e.message });
 }
 }
-// 6. CONTROL AUTOMÁTICO DE IA SOBRE EL NAVEGADOR EN LA NUBE
-// 6. EJECUCIÓN AUTOMÁTICA DE ÓRDENES EN EL NAVEGADOR EN LA NUBE (CDP + IA)
+// 5. EJECUCIÓN AUTOMÁTICA DE ÓRDENES EN EL NAVEGADOR EN LA NUBE (CDP + IA + Captura)
 async function manejarOrdenNube(req, env) {
-  if (req.method !== 'POST') return json(405, { ok: false, error: 'Método no permitido' });
-  try {
-    if (!env.BROWSERBASE_API_KEY) {
-      return json(500, { ok: false, error: 'Falta BROWSERBASE_API_KEY en Cloudflare' });
-    }
-    const { sessionId, instruccion } = await req.json();
-    if (!sessionId || !instruccion) {
-      return json(400, { ok: false, error: 'Falta sessionId o instrucción' });
-    }
-
-    // 1. Pedir a GPT-4o-mini que traduzca la orden en URL directa y/o script de acción
-    let plan = { url: 'https://google.com', script: '' };
-    if (env.OPENAI_API_KEY) {
-      const endpointIA = construirUrl('api', 'openai.com', '/v1/chat/completions');
-      const rIA = await fetch(endpointIA, {
-        method: 'POST',
-        headers: {
-          Authorization: 'Bearer ' + env.OPENAI_API_KEY.trim(),
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'gpt-4o-mini',
-          response_format: { type: 'json_object' },
-          messages: [
-            {
-              role: 'system',
-              content:
-                'Convierte la orden del usuario para navegar en web en un JSON con {"url": "...", "script": "..."}. ' +
-                'Si pide buscar algo en YouTube, Google, Wikipedia, Mercado Libre, Amazon o GitHub, pon directamente la URL de resultados de búsqueda (ej: https://youtube.com). ' +
-                'En "script" pon código JS opcional para hacer clic en el primer resultado o interactuar tras cargar la página (o déjalo vacío "").',
-            },
-            { role: 'user', content: instruccion },
-          ],
-        }),
-      });
-      if (rIA.ok) {
-        const dIA = await rIA.json();
-        try {
-          plan = JSON.parse(dIA.choices[0].message.content);
-        } catch (e) {}
-      }
-    }
-
-    // 2. Conectar por WebSocket CDP a la sesión activa de Browserbase
-       // 2. Conectar por WebSocket CDP a la sesión activa de Browserbase
-    const baseWs = construirUrl('connect', 'browserbase.com', '/');
-    const wsUrl =
-      baseWs +
-      '?apiKey=' +
-      encodeURIComponent(env.BROWSERBASE_API_KEY.trim()) +
-      '&sessionId=' +
-      encodeURIComponent(sessionId);
-
-
-    const wsResp = await fetch(wsUrl, { headers: { Upgrade: 'websocket' } });
-    const ws = wsResp.webSocket;
-    if (!ws) throw new Error('No se pudo conectar al control remoto del navegador');
-    ws.accept();
-
-    const enviarCDP = (id, method, params = {}, cdpSessionId = null) =>
-      new Promise(resolve => {
-        const payload = { id, method, params };
-        if (cdpSessionId) payload.sessionId = cdpSessionId;
-        const handler = ev => {
-          try {
-            const msg = JSON.parse(ev.data);
-            if (msg.id === id) {
-              ws.removeEventListener('message', handler);
-              resolve(msg.result || {});
-            }
-          } catch (e) {}
-        };
-        ws.addEventListener('message', handler);
-        ws.send(JSON.stringify(payload));
-        setTimeout(() => resolve({}), 4000);
-      });
-
-    // Obtener la pestaña abierta y navegar a la URL generada
-    const targets = await enviarCDP(1, 'Target.getTargets');
-    const pagina = (targets.targetInfos || []).find(t => t.type === 'page');
-  
-      if (adjunto.sessionId && plan.url) {
-        await enviarCDP(3, 'Page.navigate', { url: plan.url }, adjunto.sessionId);
-        if (plan.script) {
-          await new Promise(r => setTimeout(r, 2500));
-          await enviarCDP(4, 'Runtime.evaluate', { expression: plan.script }, adjunto.sessionId);
-        }
-      }
-    }
-    let capturaBase64 = '';
-    if (pagina) {
-      const adjunto = await enviarCDP(2, 'Target.attachToTarget', {
-        targetId: pagina.targetId,
-        flatten: true,
-      });
-      if (adjunto.sessionId && plan.url) {
-        await enviarCDP(3, 'Page.navigate', { url: plan.url }, adjunto.sessionId);
-        await new Promise(r => setTimeout(r, 2500));
-        if (plan.script) {
-          await enviarCDP(4, 'Runtime.evaluate', { expression: plan.script }, adjunto.sessionId);
-          await new Promise(r => setTimeout(r, 1500));
-        }
-        // Tomar captura real de la página cargada en la nube
-        const shot = await enviarCDP(5, 'Page.captureScreenshot', { format: 'jpeg', quality: 85 }, adjunto.sessionId);
-        capturaBase64 = shot.data || '';
-      }
-    }
-
-    try { ws.close(); } catch (e) {}
-
-    return json(200, {
-      ok: true,
-      mensaje: 'Ejecutado: ' + (plan.url || instruccion),
-      captura: capturaBase64,
-    });
-
-    try { ws.close(); } catch (e) {}
-
-    // Obtener la URL en vivo fresca después de cerrar el WebSocket del Worker
-    const urlDebug = construirUrl('api', 'browserbase.com', '/v1/sessions/' + sessionId + '/debug');
-    const rDebug = await fetch(urlDebug, {
-      headers: { 'x-bb-api-key': env.BROWSERBASE_API_KEY.trim() },
-    });
-    const debug = await rDebug.json();
-
-    return json(200, {
-      ok: true,
-      mensaje: 'Ejecutado: ' + (plan.url || instruccion),
-      liveUrl: debug.debuggerFullscreenUrl || debug.debuggerUrl || '',
-    });
-
-    return json(200, { ok: true, mensaje: 'Ejecutado: ' + (plan.url || instruccion) });
-  } catch (e) {
-    return json(500, { ok: false, error: e.message });
-  }
+if (req.method !== 'POST') return json(405, { ok: false, error: 'Método no permitido' });
+try {
+if (!env.BROWSERBASE_API_KEY) {
+return json(500, { ok: false, error: 'Falta BROWSERBASE_API_KEY en Cloudflare' });
 }
-
+const { sessionId, instruccion } = await req.json();
+if (!sessionId || !instruccion) {
+return json(400, { ok: false, error: 'Falta sessionId o instrucción' });
+}
+let plan = { url: 'google.com', script: '' };
+if (env.OPENAI_API_KEY) {
+const endpointIA = construirUrl('api', 'openai.com', '/v1/chat/completions');
+const rIA = await fetch(endpointIA, {
+method: 'POST',
+  headers: {
+Authorization: 'Bearer ' + env.OPENAI_API_KEY.trim(),
+'Content-Type': 'application/json',
+},
+body: JSON.stringify({
+model: 'gpt-4o-mini',
+response_format: { type: 'json_object' },
+messages: [
+{
+role: 'system',
+content:
+'Convierte la orden del usuario para navegar en web en un JSON con {"url": "...", "script": "..."}. ' +
+'Si pide buscar algo en YouTube, Google, Wikipedia, Mercado Libre, Amazon o GitHub, pon directamente la URL de resultados de búsqueda (ej: youtube.com). ' +
+'En "script" pon código JS opcional para hacer clic en el primer resultado o interactuar tras cargar la página (o déjalo vacío "").',
+},
+{ role: 'user', content: instruccion },
+],
+}),
+  });
+if (rIA.ok) {
+const dIA = await rIA.json();
+try {
+plan = JSON.parse(dIA.choices[0].message.content);
+} catch (e) {}
+}
+}
+const baseWs = construirUrl('connect', 'browserbase.com', '/');
+const wsUrl =
+baseWs +
+'?apiKey=' +
+encodeURIComponent(env.BROWSERBASE_API_KEY.trim()) +
+'&sessionId=' +
+encodeURIComponent(sessionId);
+const wsResp = await fetch(wsUrl, { headers: { Upgrade: 'websocket' } });
+const ws = wsResp.webSocket;
+if (!ws) throw new Error('No se pudo conectar al control remoto del navegador');
+  if (!ws) throw new Error('No se pudo conectar al control remoto del navegador');
+ws.accept();
+const enviarCDP = (id, method, params = {}, cdpSessionId = null) =>
+new Promise(resolve => {
+const payload = { id, method, params };
+if (cdpSessionId) payload.sessionId = cdpSessionId;
+const handler = ev => {
+try {
+const msg = JSON.parse(ev.data);
+if (msg.id === id) {
+ws.removeEventListener('message', handler);
+resolve(msg.result || {});
+}
+} catch (e) {}
+};
+ws.addEventListener('message', handler);
+  ws.send(JSON.stringify(payload));
+setTimeout(() => resolve({}), 4000);
+});
+const targets = await enviarCDP(1, 'Target.getTargets');
+const pagina = (targets.targetInfos || []).find(t => t.type === 'page');
+let capturaBase64 = '';
+if (pagina) {
+const adjunto = await enviarCDP(2, 'Target.attachToTarget', {
+targetId: pagina.targetId,
+flatten: true,
+});
+if (adjunto.sessionId && plan.url) {
+await enviarCDP(3, 'Page.navigate', { url: plan.url }, adjunto.sessionId);
+await new Promise(r => setTimeout(r, 2500));
+if (plan.script) {
+await enviarCDP(4, 'Runtime.evaluate', { expression: plan.script }, adjunto.sessionId);
+await new Promise(r => setTimeout(r, 1500));
+}
+  const shot = await enviarCDP(5, 'Page.captureScreenshot', { format: 'jpeg', quality: 85 }, adjunto.sessionId);
+capturaBase64 = shot.data || '';
+}
+}
+try { ws.close(); } catch (e) {}
+return json(200, {
+ok: true,
+mensaje: 'Ejecutado: ' + (plan.url || instruccion),
+captura: capturaBase64,
+});
+} catch (e) {
+return json(500, { ok: false, error: e.message });
+}
+}
+// 6. ENRUTADOR PRINCIPAL
 export default {
 async fetch(request, env) {
 const url = new URL(request.url);
@@ -482,10 +441,9 @@ return manejarGenerarImagen(request, env);
 if (url.pathname === '/.netlify/functions/navegador-nube') {
 return manejarNavegadorNube(request, env);
 }
-      if (url.pathname === '/.netlify/functions/orden-nube') {
-      return manejarOrdenNube(request, env);
-    }
-
+if (url.pathname === '/.netlify/functions/orden-nube') {
+return manejarOrdenNube(request, env);
+}
 return env.ASSETS.fetch(request);
-},
+  },
 };
