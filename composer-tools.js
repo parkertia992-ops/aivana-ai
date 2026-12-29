@@ -306,11 +306,16 @@ function desactivarFuncion(id) {
   }
 }
 window.aivanaDesactivarFuncion = desactivarFuncion;
-  function activarFuncion(id) {
-    if (accionesActivas.has(id)) {
-      desactivarFuncion(id);
-      return;
-    }
+function activarFuncion(id) {
+  if (accionesActivas.has(id)) {
+    desactivarFuncion(id);
+    return;
+  }
+
+  // Solo puede existir una herramienta activa a la vez.
+  for (const herramientaActiva of [...accionesActivas.keys()]) {
+    desactivarFuncion(herramientaActiva);
+  }
 
   const datos = {
   image: ["Crear imagen", ICONOS.imagen],
