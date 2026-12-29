@@ -341,12 +341,11 @@
     let cuerpo;
     try { cuerpo = JSON.parse(init.body); } catch (e) { return fetchOriginal(input, init); }
 
-    const aplica =
+        const aplica =
       cuerpo.model === MODELO_CHAT &&
       !cuerpo.stream &&
       Array.isArray(cuerpo.messages) &&
-      Array.isArray(cuerpo.tools) &&
-      cuerpo.tools.some(t => t.function && t.function.name === 'buscar_web');
+      Array.isArray(cuerpo.tools);
     if (!aplica) return fetchOriginal(input, init);
 
     const nombresActuales = cuerpo.tools.map(t => t.function && t.function.name);
