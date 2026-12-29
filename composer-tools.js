@@ -259,7 +259,7 @@ PLUGINS_EXTERNOS.forEach(p => {
 if (arriba < margen) {
   arriba = Math.max(
     margen,
-    rect.top - 800
+    rect.top - 1200
   );
 }
     menu.style.top = Math.max(margen, arriba) + "px";
