@@ -90,6 +90,13 @@ const r = await fetch(endpoint, {
   },
   body: JSON.stringify(body),
 });
+
+const texto = await r.text();
+
+return new Response(texto, {
+  status: r.status,
+  headers: { 'Content-Type': 'application/json; charset=utf-8' },
+});
   } catch (e) {
     return json(500, { error: { message: e.message } });
   }
@@ -645,14 +652,16 @@ const headersGroq = {
 
 const modelo = "openai/gpt-oss-120b";
     // Primera etapa: diseñar las búsquedas.
-    const planRespuesta = await fetch(endpoint, {
-      method: "POST",
-     headers: headersGroq,
-      },
-      body: JSON.stringify({
+   const planRespuesta = await fetch(endpoint, {
+  method: "POST",
+  headers: headersGroq,
+  body: JSON.stringify({
        model: modelo,
         temperature: 0.2,
-        max_tokens: 600,
+reasoning_effort: "low",
+include_reasoning: false,
+max_completion_tokens: 600,
+response_format: { type: "json_object" },
         messages: [
           {
             role: "system",
@@ -683,14 +692,14 @@ Devuelve exclusivamente JSON válido con esta estructura:
     }
 
     if (!planRespuesta.ok) {
-      const errorDeepSeek =
-        planDatos.error?.message ||
-        planDatos.message ||
-        planRespuestaTexto ||
-        "DeepSeek no proporcionó detalles.";
+      const errorGroq =
+  planDatos.error?.message ||
+  planDatos.message ||
+  planRespuestaTexto ||
+  "Groq no proporcionó detalles.";
 
       throw new Error(
-        `Groq falló al diseñar el plan. HTTP ${planRespuesta.status}: ${String(errorDeepSeek).slice(0, 700)}`
+        `Groq falló al diseñar el plan. HTTP ${planRespuesta.status}: ${String(errorGroq).slice(0, 700)}`
       );
     }
 
@@ -776,7 +785,9 @@ Fragmento: ${s.snippet}`
       body: JSON.stringify({
        model: modelo,
         temperature: 0.25,
-        max_tokens: 5000,
+reasoning_effort: "medium",
+include_reasoning: false,
+max_completion_tokens: 5000,
         messages: [
           {
             role: "system",
