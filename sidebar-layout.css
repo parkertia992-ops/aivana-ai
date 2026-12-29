@@ -113,17 +113,17 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 36px;
+  min-height: 40px;
   margin-top: 8px;
   padding: 8px 10px;
   background: transparent;
   border: 0;
   border-radius: 8px;
-  color: #71717a;
+  color: #E5ECF4 !important;
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: .04em;
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: .025em;
   text-align: left;
   cursor: pointer;
 }
