@@ -668,12 +668,30 @@ Devuelve exclusivamente JSON válido con esta estructura:
       })
     });
 
-    if (!planRespuesta.ok) {
-      throw new Error("No se pudo diseñar el plan de investigación.");
+    const planRespuestaTexto = await planRespuesta.text();
+
+    let planDatos = {};
+
+    try {
+      planDatos = JSON.parse(planRespuestaTexto);
+    } catch {
+      planDatos = {};
     }
 
-    const planDatos = await planRespuesta.json();
-    const planTexto = planDatos.choices?.[0]?.message?.content || "";
+    if (!planRespuesta.ok) {
+      const errorDeepSeek =
+        planDatos.error?.message ||
+        planDatos.message ||
+        planRespuestaTexto ||
+        "DeepSeek no proporcionó detalles.";
+
+      throw new Error(
+        `DeepSeek falló al diseñar el plan. HTTP ${planRespuesta.status}: ${String(errorDeepSeek).slice(0, 700)}`
+      );
+    }
+
+    const planTexto =
+      planDatos.choices?.[0]?.message?.content || "";
 
     let consultas = [];
 
