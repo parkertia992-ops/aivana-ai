@@ -711,3 +711,352 @@ body:not(:has(#chat > *))::after {
 #pl-pantalla .pl-boton:hover {
   background: #365875 !important;
 }
+
+/* Compositor principal */
+.entrada {
+  position: relative;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+/* Botón + */
+.composer-plus-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+#adjuntar.composer-plus {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1B3045 !important;
+  color: #DCE7F2 !important;
+  border: 1px solid #354C63 !important;
+  border-radius: 13px;
+  cursor: pointer;
+  transition: background .18s, transform .18s;
+}
+
+#adjuntar.composer-plus:hover {
+  background: #29445E !important;
+}
+
+#adjuntar.composer-plus:active {
+  transform: scale(.94);
+}
+
+/* Menú desplegable */
+.menu-herramientas {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 12px);
+  width: 310px;
+  max-width: calc(100vw - 28px);
+  padding: 9px;
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  background: #172638;
+  border: 1px solid #30465D;
+  border-radius: 15px;
+  box-shadow: 0 16px 45px rgba(0,0,0,.42);
+  z-index: 3000;
+}
+
+.menu-herramientas.abierto {
+  display: flex;
+}
+
+.herramientas-titulo {
+  padding: 9px 11px;
+  color: #91A5BA;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.menu-herramientas > button {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  color: #DCE7F2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-herramientas > button:hover:not(:disabled) {
+  background: #263C53;
+}
+
+.menu-herramientas > button:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+
+.menu-herramientas > button > svg {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.menu-herramientas > button span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.menu-herramientas > button strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: #E5ECF4;
+}
+
+.menu-herramientas > button small {
+  color: #91A5BA;
+  font-size: 11px;
+}
+
+.herramientas-separador {
+  height: 1px;
+  margin: 5px 7px;
+  background: #30465D;
+}
+
+/* Espacio reservado para las funciones activas */
+.funciones-activas {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+/* Botones de funciones activas */
+.funcion-activa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 9px;
+  background: #1B3045;
+  color: #DCE7F2;
+  border: 1px solid #354C63;
+  border-radius: 9px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.funcion-activa:hover {
+  background: #29445E;
+}
+
+.funcion-activa svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.funcion-x {
+  color: #91A5BA;
+  font-size: 15px;
+}
+
+/* Selector Chat / Code */
+#selector-modo {
+  margin-left: 0 !important;
+}
+
+/* Razonamiento */
+#boton-pensar {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #A8B7C9 !important;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+#boton-pensar:hover,
+#boton-pensar.activo {
+  color: #E5ECF4 !important;
+  background: #29445E;
+  border-color: #405D79;
+}
+
+/* Previsualización de archivos */
+#adjuntos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 0 60px 10px;
+}
+
+#adjuntos:empty {
+  display: none;
+}
+
+.chip-archivo.archivo-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 215px;
+  max-width: 100%;
+  min-height: 70px;
+  padding: 9px;
+  background: #142437;
+  border: 1px solid #30465D;
+  border-radius: 12px;
+  color: #E5ECF4;
+  overflow: hidden;
+}
+
+.archivo-preview-visual {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: #20364B;
+  border-radius: 8px;
+}
+
+.archivo-miniatura {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.archivo-icono {
+  color: #C3D7EB;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: -.3px;
+}
+
+.chip-archivo[data-tipo="pdf"] .archivo-icono {
+  color: #F08B83;
+}
+
+.chip-archivo[data-tipo="hoja"] .archivo-icono {
+  color: #76C99A;
+}
+
+.chip-archivo[data-tipo="presentacion"] .archivo-icono {
+  color: #E9AE72;
+}
+
+.chip-archivo[data-tipo="codigo"] .archivo-icono {
+  color: #82B9E8;
+}
+
+.archivo-preview-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding-right: 13px;
+}
+
+.archivo-preview-nombre {
+  color: #E5ECF4;
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.archivo-preview-detalle {
+  color: #91A5BA;
+  font-size: 10px;
+}
+
+.archivo-quitar {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 21px;
+  height: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #263B50;
+  color: #C4D3E2;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.archivo-quitar:hover {
+  background: #713F49;
+  color: white;
+}
+
+/* Archivos que ya se enviaron */
+.archivos-msg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.archivos-msg .chip-archivo {
+  width: 200px;
+}
+
+/* Ajustes para móviles */
+@media (max-width: 768px) {
+  .entrada {
+    gap: 5px !important;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom)) !important;
+    flex-wrap: wrap;
+  }
+
+  .funciones-activas {
+    gap: 4px;
+  }
+
+  .funcion-activa {
+    min-height: 31px;
+    padding: 4px 7px;
+  }
+
+  #adjuntos {
+    padding: 0 10px 8px;
+  }
+
+  .menu-herramientas {
+    width: min(310px, calc(100vw - 24px));
+  }
+
+  #mensaje {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+}
