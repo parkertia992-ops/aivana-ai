@@ -57,10 +57,10 @@ menu.innerHTML = `
       ${ICONOS.web}
       <span><strong>Búsqueda web</strong><small>Busca información en Internet</small></span>
     </button>
-    <button type="button" data-action="research" disabled>
-      ${ICONOS.investigacion}
-      <span><strong>Investigación avanzada</strong><small>Próximamente</small></span>
-    </button>
+ <button type="button" data-action="research">
+  ${ICONOS.investigacion}
+  <span><strong>Investigación avanzada</strong><small>Investiga y contrasta varias fuentes</small></span>
+</button>
     <button type="button" data-action="draw" disabled>
       ${ICONOS.dibujo}
       <span><strong>Dibujar</strong><small>Próximamente</small></span>
@@ -289,10 +289,18 @@ menu.style.right = "";
     if (chip) chip.remove();
 
     accionesActivas.delete(id);
-
+if (id === "research") {
+  window.aivanaInvestigacionActiva = false;
+}
     if (id === "image") window.aivanaImagenActiva = false;
     if (id === "web") window.aivanaBuscarActivo = false;
-
+    if (id === "research") {
+  window.aivanaInvestigacionActiva = true;
+  mensaje.placeholder = "¿Qué quieres investigar a fondo?";
+}
+if (id === "research") {
+  window.aivanaInvestigacionActiva = false;
+}
     if (id === "github") {
       mensaje.placeholder = "Escribe tu pregunta...";
     }
@@ -304,12 +312,12 @@ menu.style.right = "";
       return;
     }
 
-    const datos = {
-      image: ["Crear imagen", ICONOS.imagen],
-      web: ["Búsqueda web", ICONOS.web],
-      github: ["GitHub", ICONOS.github]
-    };
-
+  const datos = {
+  image: ["Crear imagen", ICONOS.imagen],
+  web: ["Búsqueda web", ICONOS.web],
+  research: ["Investigación avanzada", ICONOS.investigacion],
+  github: ["GitHub", ICONOS.github]
+};
     if (!datos[id]) return;
 
     crearFuncionActiva(id, datos[id][0], datos[id][1]);
