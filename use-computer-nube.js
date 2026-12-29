@@ -63,6 +63,46 @@
         alternarModalOriginal(true);
       };
     }
+      const imgEl = document.getElementById('av-pantalla-nube');
+      imgEl.style.cursor = 'pointer';
+
+      // Clic directo sobre cualquier elemento de la pantalla remota
+      imgEl.onclick = async ev => {
+        if (!sesionActualId) return;
+        const rect = imgEl.getBoundingClientRect();
+        // Escalar coordenadas al tamaño real del viewport remoto (1280x720 o naturalWidth/Height)
+        const scaleX = (imgEl.naturalWidth || 1280) / rect.width;
+        const scaleY = (imgEl.naturalHeight || 720) / rect.height;
+        const x = Math.round((ev.clientX - rect.left) * scaleX);
+        const y = Math.round((ev.clientY - rect.top) * scaleY);
+
+        document.getElementById('av-estado-nube').textContent = 'Haciendo clic...';
+        const r = await fetch('/.netlify/functions/interactuar-nube', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionId: sesionActualId, tipo: 'clic', x, y }),
+        });
+        const d = await r.json();
+        if (d.ok && d.captura) imgEl.src = 'data:image/jpeg;base64,' + d.captura;
+        document.getElementById('av-estado-nube').textContent = 'Listo';
+      };
+
+      // Scroll con la rueda del ratón
+      let scrollTimer = null;
+      imgEl.onwheel = ev => {
+        ev.preventDefault();
+        if (!sesionActualId) return;
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(async () => {
+          const r = await fetch('/.netlify/functions/interactuar-nube', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId: sesionActualId, tipo: 'scroll', deltaY: ev.deltaY }),
+          });
+          const d = await r.json();
+          if (d.ok && d.captura) imgEl.src = 'data:image/jpeg;base64,' + d.captura;
+        }, 250);
+      };
 
     const img = document.getElementById('av-pantalla-nube');
     const txtCargando = document.getElementById('av-cargando-nube');
