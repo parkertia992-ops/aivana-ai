@@ -410,11 +410,7 @@ async function manejarOrdenNube(req, env) {
     // Obtener la pestaña abierta y navegar a la URL generada
     const targets = await enviarCDP(1, 'Target.getTargets');
     const pagina = (targets.targetInfos || []).find(t => t.type === 'page');
-    if (pagina) {
-      const adjunto = await enviarCDP(2, 'Target.attachToTarget', {
-        targetId: pagina.targetId,
-        flatten: true,
-      });
+  
       if (adjunto.sessionId && plan.url) {
         await enviarCDP(3, 'Page.navigate', { url: plan.url }, adjunto.sessionId);
         if (plan.script) {
