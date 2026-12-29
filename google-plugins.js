@@ -6,7 +6,8 @@
   const GOOGLE_CLIENT_ID = '1057034085972-ohds4n9hc53mpkmdll6pv12cffvf5cuo.apps.googleusercontent.com';
 
   const CLAVE_TOKEN = 'aivana_google_token';
-  const URL_DEEPSEEK = 'https://api.deepseek.com/chat/completions';
+  const URL_CHAT = '/.netlify/functions/chat';
+  const MODELO_CHAT = 'openai/gpt-oss-120b';
   const CDN_ICONOS = 'https://cdn.jsdelivr.net/npm/simple-icons@11/icons/';
   const fetchOriginal = window.fetch;
 
@@ -333,7 +334,7 @@
   // Se instala después de intencion-plugins.js, así que es el wrapper más externo.
   window.fetch = async function (input, init) {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
-    if (url !== URL_DEEPSEEK || !init || typeof init.body !== 'string' || !googleConectado()) {
+    if (url !== URL_CHAT || !init || typeof init.body !== 'string' || !googleConectado()) {
       return fetchOriginal(input, init);
     }
 
@@ -341,7 +342,7 @@
     try { cuerpo = JSON.parse(init.body); } catch (e) { return fetchOriginal(input, init); }
 
     const aplica =
-      cuerpo.model === 'deepseek-chat' &&
+      cuerpo.model === MODELO_CHAT &&
       !cuerpo.stream &&
       Array.isArray(cuerpo.messages) &&
       Array.isArray(cuerpo.tools) &&
