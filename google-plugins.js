@@ -372,14 +372,49 @@ herramienta(
 
   // ===== PUENTE CON DEEPSEEK =====
   // Se instala después de intencion-plugins.js, así que es el wrapper más externo.
-  window.fetch = async function (input, init) {
-    const url = typeof input === 'string' ? input : (input && input.url) || '';
-    if (url !== URL_CHAT || !init || typeof init.body !== 'string' || !googleConectado()) {
+ window.fetch = async function (input, init) {
+    const url = typeof input === 'string'
+      ? input
+      : (input && input.url) || '';
+
+    let ruta = url;
+
+    try {
+      ruta = new URL(url, window.location.href).pathname;
+    } catch {}
+
+    if (
+      (url !== URL_CHAT && ruta !== URL_CHAT) ||
+      !init ||
+      typeof init.body !== 'string'
+    ) {
       return fetchOriginal(input, init);
     }
 
     let cuerpo;
-    try { cuerpo = JSON.parse(init.body); } catch (e) { return fetchOriginal(input, init); }
+
+    try {
+      cuerpo = JSON.parse(init.body);
+    } catch {
+      return fetchOriginal(input, init);
+    }
+
+    // Bloqueo global: esta herramienta antigua nunca debe llegar a Groq.
+    if (Array.isArray(cuerpo.tools)) {
+      cuerpo.tools = cuerpo.tools.filter(
+        t => t.function?.name !== 'drive_crear_documento'
+      );
+    }
+
+    // Si Google no está conectado, enviar la solicitud ya depurada.
+    if (!googleConectado()) {
+      return fetchOriginal(
+        input,
+        Object.assign({}, init, {
+          body: JSON.stringify(cuerpo)
+        })
+      );
+    }
 
         const aplica =
       cuerpo.model === MODELO_CHAT &&
