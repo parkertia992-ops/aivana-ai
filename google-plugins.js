@@ -365,7 +365,15 @@ async function driveCrearDocumentoDesdeArchivo(a) {
     'Envía un correo desde la cuenta del usuario. Úsala SOLO después de que el usuario confirme explícitamente el destinatario y el texto. Nunca la uses por iniciativa propia.',
     { para: T('Correo del destinatario'), asunto: T('Asunto del correo'), mensaje: T('Texto del correo') },
     ['para', 'asunto', 'mensaje'], gmailEnviar);
-
+herramienta(
+  'drive_subir_zip_adjunto',
+  'Publica en Google Drive el archivo ZIP original que el usuario adjuntó. No lo descomprimas, no lo leas y no extraigas su contenido. Si no hay ZIP adjunto, informa del error.',
+  {
+    nombre: T('Nombre opcional del archivo ZIP en Drive')
+  },
+  [],
+  driveSubirZipAdjunto
+);
   herramienta('drive_buscar',
     'Busca archivos en Google Drive del usuario por nombre.',
     { consulta: T('Parte del nombre del archivo') },
