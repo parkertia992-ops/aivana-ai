@@ -306,6 +306,19 @@ function desactivarFuncion(id) {
   }
 }
 window.aivanaDesactivarFuncion = desactivarFuncion;
+  function activarFuncion(id) {
+  // Si pulsa la que ya está activa, la desactiva.
+  if (accionesActivas.has(id)) {
+    desactivarFuncion(id);
+    return;
+  }
+
+  // Si pulsa otra, desactiva la anterior automáticamente.
+  for (const herramientaActiva of [...accionesActivas.keys()]) {
+    desactivarFuncion(herramientaActiva);
+  }
+
+  // Desde aquí continúa el código original de activarFuncion().
 function activarFuncion(id) {
   if (accionesActivas.has(id)) {
     desactivarFuncion(id);
