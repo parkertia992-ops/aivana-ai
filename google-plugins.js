@@ -486,18 +486,50 @@ const textoSolicitud = typeof ultimoMensaje?.content === "string"
         .join("\n")
     : "";
 
+const solicitaPublicarZipAdjunto =
+  window.aivanaZipActual instanceof File &&
+  /\b(?:publica|publicar|sube|subir|env[ií]a|enviar|manda|mandar|guarda|guardar|pasa|pasar)\b/i.test(textoSolicitud) &&
+  /\b(?:zip|archivo|adjunto|drive|google\s*drive)\b/i.test(textoSolicitud);
+
 const solicitaZipDrive =
   /\b(?:drive|google\s*drive)\b/i.test(textoSolicitud) &&
   /\b(?:zip|repositorio|proyecto|c[oó]digo|archivos)\b/i.test(textoSolicitud) &&
   /\b(?:sube|subir|manda|mandar|env[ií]a|enviar|guarda|guardar|pasa|pasar|exporta|exportar)\b/i.test(textoSolicitud);
 
-if (Array.isArray(cuerpo.tools) && solicitaZipDrive) {
+
+
+if (Array.isArray(cuerpo.tools) && solicitaPublicarZipAdjunto) {
+  cuerpo.tools = cuerpo.tools.filter(t =>
+    t.function?.name !== "drive_subir_repositorio_zip" &&
+    t.function?.name !== "drive_crear_documento_texto" &&
+    t.function?.name !== "drive_crear_documento_desde_archivo"
+  );
+
+  const herramientaZipAdjunto = DEFINICIONES.find(d =>
+    d.function.name === "drive_subir_zip_adjunto"
+  );
+
+  if (herramientaZipAdjunto) {
+    cuerpo.tools.push(herramientaZipAdjunto);
+  }
+
+  cuerpo.messages.unshift({
+    role: "system",
+    content:
+      "El usuario solicita publicar el archivo ZIP que adjuntó en esta conversación. " +
+      "Utiliza exclusivamente drive_subir_zip_adjunto. " +
+      "El archivo original está disponible en el navegador. " +
+      "No lo leas, no lo descomprimas y no extraigas ningún archivo. " +
+      "No utilices drive_subir_repositorio_zip. " +
+      "Publica el ZIP original como un único archivo en Google Drive."
+  });
+} else if (Array.isArray(cuerpo.tools) && solicitaZipDrive) {
   cuerpo.tools = cuerpo.tools.filter(t =>
     ![
       "drive_crear_documento",
       "drive_crear_documento_texto",
       "drive_crear_documento_desde_archivo",
-      "drive_subir_repositorio_zip"
+      "drive_subir_zip_adjunto"
     ].includes(t.function?.name)
   );
 
