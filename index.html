@@ -708,37 +708,39 @@ async function buscarWeb(consulta) {
   ).join("\n") || "Sin resultados.";
 }
 
-async function buscarWeb(consulta) {
-  const res = await fetch("https://google.serper.dev/search", {
-    method: "POST",
-    headers: {
-      "X-API-KEY": SERPER_KEY,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ q: consulta, gl: "es", hl: "es", num: 6 })
-  });
-  if (!res.ok) throw new Error(`Serper respondió HTTP ${res.status}`);
 
-  const d = await res.json();
-  let salida = "";
-
-  if (d.answerBox) {
-    salida += `Respuesta directa: ${d.answerBox.answer || d.answerBox.snippet || ""}\n\n`;
-  }
-  if (d.knowledgeGraph) {
-    salida += `${d.knowledgeGraph.title || ""}: ${d.knowledgeGraph.description || ""}\n\n`;
-  }
-  (d.organic || []).forEach((r, i) => {
-    salida += `${i + 1}. ${r.title}\n${r.link}\n${r.snippet || ""}\n\n`;
-  });
-
-  return salida || "Sin resultados.";
-}
 const HERRAMIENTAS = [
   {
     type: "function",
     function: {
       name: "buscar_web",
+          ,
+  {
+    type: "function",
+    function: {
+      name: "search",
+      description: "Busca información actualizada en Internet. Utiliza esta herramienta para investigar consultas que requieran información web.",
+      parameters: {
+        type: "object",
+        properties: {
+          query: {
+            type: "string",
+            description: "Consulta que se buscará en Internet."
+          },
+          top_n: {
+            type: "integer",
+            description: "Cantidad máxima de resultados."
+          },
+          source: {
+            type: "string",
+            description: "Tipo de fuente solicitada, por ejemplo news o web."
+          }
+        },
+        required: ["query"],
+        additionalProperties: false
+      }
+    }
+  }
       description: "Busca información actualizada en Internet mediante Serper.",
       parameters: {
         type: "object",
@@ -801,9 +803,15 @@ messages: mensajes,
     for (const llamada of msg.tool_calls) {
       let resultado;
       try {
-        const args = JSON.parse(llamada.function.arguments);
-        avisar(`🔎 Buscando: ${args.consulta}…`);
-        resultado = await buscarWeb(args.consulta);
+                const args = JSON.parse(llamada.function.arguments);
+        const consulta = args.consulta || args.query;
+
+        if (!consulta) {
+          throw new Error("La herramienta de búsqueda no proporcionó una consulta.");
+        }
+
+        avisar(`Buscando en la web: ${consulta}…`);
+        resultado = await buscarWeb(consulta);
       } catch (e) {
         console.error(e);
         resultado = "Error en la búsqueda: " + e.message;
