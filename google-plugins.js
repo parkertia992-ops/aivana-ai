@@ -352,9 +352,32 @@
     cuerpo.tools = cuerpo.tools.concat(DEFINICIONES.filter(d => !nombresActuales.includes(d.function.name)));
 
     for (let vuelta = 0; vuelta < 5; vuelta++) {
-      const resp = await fetchOriginal(input, Object.assign({}, init, { body: JSON.stringify(cuerpo) }));
-      if (!resp.ok) return resp;
+    let resp = await fetchOriginal(
+  input,
+  Object.assign({}, init, { body: JSON.stringify(cuerpo) })
+);
 
+// Groq puede rechazar una llamada cuando el modelo genera argumentos JSON inválidos.
+if (!resp.ok && resp.status === 400) {
+  const errorGroq = await resp.clone().json().catch(() => null);
+  const mensajeError = errorGroq?.error?.message || "";
+
+  const errorArgumentos =
+    errorGroq?.error?.code === "tool_use_failed" ||
+    /Failed to parse tool call arguments as JSON/i.test(mensajeError);
+
+  if (errorArgumentos) {
+    // Un solo reintento con menor temperatura para mejorar el formato.
+    cuerpo.temperature = 0.2;
+
+    resp = await fetchOriginal(
+      input,
+      Object.assign({}, init, { body: JSON.stringify(cuerpo) })
+    );
+  }
+}
+
+if (!resp.ok) return resp;
       let data = null;
       try { data = await resp.clone().json(); } catch (e) { return resp; }
 
