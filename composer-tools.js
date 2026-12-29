@@ -306,59 +306,50 @@ function desactivarFuncion(id) {
   }
 }
 window.aivanaDesactivarFuncion = desactivarFuncion;
-  function activarFuncion(id) {
-  // Si pulsa la que ya está activa, la desactiva.
-  if (accionesActivas.has(id)) {
-    desactivarFuncion(id);
-    return;
-  }
-
-  // Si pulsa otra, desactiva la anterior automáticamente.
-  for (const herramientaActiva of [...accionesActivas.keys()]) {
-    desactivarFuncion(herramientaActiva);
-  }
-
-  // Desde aquí continúa el código original de activarFuncion().
 function activarFuncion(id) {
+  // Si pulsa la herramienta que ya está activa, la desactiva.
   if (accionesActivas.has(id)) {
     desactivarFuncion(id);
     return;
   }
 
-  // Solo puede existir una herramienta activa a la vez.
+  // Desactiva cualquier herramienta anterior.
   for (const herramientaActiva of [...accionesActivas.keys()]) {
     desactivarFuncion(herramientaActiva);
   }
 
   const datos = {
-  image: ["Crear imagen", ICONOS.imagen],
-  web: ["Búsqueda web", ICONOS.web],
-  research: ["Investigación avanzada", ICONOS.investigacion],
-  github: ["GitHub", ICONOS.github]
-};
-    if (!datos[id]) return;
+    image: ["Crear imagen", ICONOS.imagen],
+    web: ["Búsqueda web", ICONOS.web],
+    research: ["Investigación avanzada", ICONOS.investigacion],
+    github: ["GitHub", ICONOS.github]
+  };
 
-   crearFuncionActiva(id);
+  if (!datos[id]) return;
 
-    if (id === "image") {
-      window.aivanaImagenActiva = true;
-      mensaje.placeholder = "Describe la imagen que quieres crear...";
-    }
+  crearFuncionActiva(id);
 
-    if (id === "web") {
-      window.aivanaBuscarActivo = true;
-      mensaje.placeholder = "¿Qué quieres buscar en Internet?";
-    }
-if (id === "research") {
-  window.aivanaInvestigacionActiva = true;
-  mensaje.placeholder = "¿Qué quieres investigar a fondo?";
-}
-    if (id === "github") {
-      mensaje.placeholder = "Pega el enlace de tu repositorio de GitHub...";
-    }
-
-    mensaje.focus();
+  if (id === "image") {
+    window.aivanaImagenActiva = true;
+    mensaje.placeholder = "Describe la imagen que quieres crear...";
   }
+
+  if (id === "web") {
+    window.aivanaBuscarActivo = true;
+    mensaje.placeholder = "¿Qué quieres buscar en Internet?";
+  }
+
+  if (id === "research") {
+    window.aivanaInvestigacionActiva = true;
+    mensaje.placeholder = "¿Qué quieres investigar a fondo?";
+  }
+
+  if (id === "github") {
+    mensaje.placeholder = "Pega el enlace de tu repositorio de GitHub...";
+  }
+
+  mensaje.focus();
+}
 
   menu.addEventListener("click", event => {
     const boton = event.target.closest("[data-action]");
