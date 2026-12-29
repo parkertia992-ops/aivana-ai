@@ -125,24 +125,12 @@
         const resOrden = await rOrden.json();
         if (!rOrden.ok || !resOrden.ok) throw new Error(resOrden.error || 'No se pudo ejecutar el paso');
 
-        // 3. Cargar el liveUrl fresco devuelto por worker.js ya con la página abierta
+            // 3. Forzar reconexión limpia del visor para quitar "WebSocket disconnected"
         if (resOrden.liveUrl) {
-          const iframe = document.getElementById('av-iframe-nube');
-          if (iframe) iframe.src = resOrden.liveUrl;
+          const viejoIframe = document.getElementById('av-iframe-nube');
+          if (viejoIframe) {
+            const nuevoIframe = viejoIframe.cloneNode(false);
+            nuevoIframe.src = resOrden.liveUrl;
+            viejoIframe.replaceWith(nuevoIframe);
+          }
         }
-
-        paso.nodoEstado.textContent = 'Completado';
-        paso.nodoEstado.style.color = '#16a34a';
-        const estadoEl = document.getElementById('av-estado-nube');
-        if (estadoEl) estadoEl.textContent = 'Completado: ' + paso.orden;
-      } catch (err) {
-        const estadoEl = document.getElementById('av-estado-nube');
-        if (estadoEl) estadoEl.textContent = 'Error: ' + err.message;
-        alert('No se pudo ejecutar el paso: ' + err.message);
-      } finally {
-        btn.textContent = textoOriginal;
-        btn.disabled = false;
-      }
-    }
-  }, true);
-})();
