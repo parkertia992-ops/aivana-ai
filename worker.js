@@ -143,6 +143,80 @@ async function consultarConexion(usuario, provider, env) {
   );
 }
 
+async function obtenerCredencialesGoogle(usuario, env) {
+  const credenciales = await consultarConexion(
+    usuario,
+    'google',
+    env
+  );
+
+  if (!credenciales) {
+    throw new Error('Primero conecta tu cuenta de Google.');
+  }
+
+  const ahora = Math.floor(Date.now() / 1000);
+  const expiracion = Number(credenciales.expires_at || 0);
+
+  // Reutilizar el token mientras tenga más de 2 minutos de validez.
+  if (
+    credenciales.access_token &&
+    expiracion > ahora + 120
+  ) {
+    return credenciales;
+  }
+
+  if (!credenciales.refresh_token) {
+    throw new Error(
+      'La conexión de Google necesita autorización nuevamente.'
+    );
+  }
+
+  const respuesta = await fetch(
+    'https://oauth2.googleapis.com/token',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: new URLSearchParams({
+        client_id: env.GOOGLE_CLIENT_ID,
+        client_secret: env.GOOGLE_CLIENT_SECRET,
+        refresh_token: credenciales.refresh_token,
+        grant_type: 'refresh_token'
+      })
+    }
+  );
+
+  const datos = await respuesta.json();
+
+  if (!respuesta.ok || !datos.access_token) {
+    throw new Error(
+      'Google no pudo renovar el acceso. Es posible que debas reconectar tu cuenta.'
+    );
+  }
+
+  const actualizadas = {
+    ...credenciales,
+    access_token: String(datos.access_token),
+    expires_at: String(
+      ahora + Number(datos.expires_in || 3600)
+    ),
+    token_type: String(
+      datos.token_type || credenciales.token_type || 'Bearer'
+    ),
+    scope: String(datos.scope || credenciales.scope || '')
+  };
+
+  await guardarConexion(
+    usuario,
+    'google',
+    actualizadas,
+    env
+  );
+
+  return actualizadas;
+}
+
 async function guardarConexion(usuario, provider, credenciales, env) {
   if (!credenciales || typeof credenciales !== 'object' ||
       Array.isArray(credenciales)) {
@@ -826,11 +900,9 @@ async function manejarConectores(req, env) {
       return json(200, { ok: true, resultado });
     }
 
-    const credenciales = await consultarConexion(
-      usuario,
-      servicio,
-      env
-    );
+const credenciales = servicio === 'google'
+  ? await obtenerCredencialesGoogle(usuario, env)
+  : await consultarConexion(usuario, servicio, env);
 
     if (!credenciales) {
       return json(409, {
