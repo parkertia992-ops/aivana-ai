@@ -510,6 +510,9 @@ const url = new URL(request.url);
 if (url.pathname === '/.netlify/functions/chat') {
 return manejarChat(request, env);
 }
+  if (url.pathname === '/.netlify/functions/conectores') {
+  return manejarConectores(request, env);
+}
 if (url.pathname === '/.netlify/functions/generar-imagen') {
 return manejarGenerarImagen(request, env);
 }
