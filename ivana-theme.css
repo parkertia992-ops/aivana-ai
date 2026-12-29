@@ -35,9 +35,19 @@ body {
       #111F30 55%,
       #172638 100%
     );
-  color: var(--iv-text);
+  color: #E5ECF4;
 }
 
+#chat {
+  color: #E5ECF4;
+}
+
+#chat h1,
+#chat h2,
+#chat h3,
+#chat h4 {
+  color: #E5ECF4;
+}
 /* Barra lateral */
 .barra {
   background:
@@ -252,4 +262,36 @@ body {
   .entrada {
     background: #101C2B;
   }
+}
+
+.barra {
+  border-right-color: #293B50 !important;
+}
+
+#titulo-del-asidebar {
+  color: #E5ECF4 !important;
+}
+
+#abrir-biblioteca,
+#boton-proyectos,
+#abrir-plugins {
+  color: #A8B7C9 !important;
+}
+
+#abrir-biblioteca h4,
+#boton-proyectos h4,
+#abrir-plugins span {
+  color: #A8B7C9 !important;
+}
+
+#abrir-biblioteca svg,
+#boton-proyectos svg,
+#abrir-plugins svg {
+  color: #91A5BA !important;
+}
+
+#abrir-biblioteca:hover,
+#boton-proyectos:hover,
+#abrir-plugins:hover {
+  background: #1B3045 !important;
 }
