@@ -1,0 +1,29 @@
+
+@media (max-width: 768px) {
+
+  #fondo-menu {
+    z-index: 900 !important;
+  }
+
+  .barra {
+    z-index: 1000 !important;
+  }
+
+
+  body:not(:has(#chat > *)) .entrada,
+  body:not(:has(#chat > *))::after {
+    z-index: 1 !important;
+  }
+
+
+  body.menu-abierto:not(:has(#chat > *)) .entrada,
+  body.menu-abierto:not(:has(#chat > *))::after {
+    visibility: hidden !important;
+  }
+
+  
+  .entrada:has(.menu-herramientas.abierto),
+  .entrada:has(#selector-modo.abierto) {
+    z-index: 5001 !important;
+  }
+}
