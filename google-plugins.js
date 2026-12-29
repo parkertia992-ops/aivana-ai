@@ -464,8 +464,10 @@ herramienta(
     }
 
     
-// Detectar transferencia directa del repositorio a Google Drive.
-const mensajes = Array.isArray(cuerpo.messages) ? cuerpo.messages : [];
+// Detectar transferencia de repositorios desde GitHub.
+const mensajes = Array.isArray(cuerpo.messages)
+  ? cuerpo.messages
+  : [];
 
 const ultimoMensaje = mensajes
   .filter(m => m.role === "user")
@@ -473,32 +475,14 @@ const ultimoMensaje = mensajes
 
 const textoSolicitud = typeof ultimoMensaje?.content === "string"
   ? ultimoMensaje.content
-  : Array.isArray(ultimoMensaje?.content)
-    ? ultimoMensaje.content
-        .filter(p => p.type === "text")
-        .map(p => p.text || "")
-        .join("\n")
-    : "";
+  : "";
 
 const solicitaZipDrive =
   /\b(?:drive|google\s*drive)\b/i.test(textoSolicitud) &&
   /\b(?:zip|repositorio|proyecto|c[oó]digo|archivos)\b/i.test(textoSolicitud) &&
   /\b(?:sube|subir|manda|mandar|env[ií]a|enviar|guarda|guardar|pasa|pasar|exporta|exportar)\b/i.test(textoSolicitud);
 
-
-
-
-  cuerpo.messages.unshift({
-    role: "system",
-    content:
-      "El usuario solicita publicar el archivo ZIP que adjuntó en esta conversación. " +
-      "Utiliza exclusivamente drive_subir_zip_adjunto. " +
-      "El archivo original está disponible en el navegador. " +
-      "No lo leas, no lo descomprimas y no extraigas ningún archivo. " +
-      "No utilices drive_subir_repositorio_zip. " +
-      "Publica el ZIP original como un único archivo en Google Drive."
-  });
-} else if (Array.isArray(cuerpo.tools) && solicitaZipDrive) {
+if (Array.isArray(cuerpo.tools) && solicitaZipDrive) {
   cuerpo.tools = cuerpo.tools.filter(t =>
     ![
       "drive_crear_documento",
