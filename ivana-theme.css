@@ -738,7 +738,12 @@ body:not(:has(#chat > *))::after {
   cursor: pointer;
   transition: background .18s, transform .18s;
 }
-
+.composer-plus {
+  border: none !important;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
 #adjuntar.composer-plus:hover {
   background: #29445E !important;
 }
