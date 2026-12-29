@@ -115,7 +115,7 @@
   // ===== CONFIGURACIÓN =====
   const URL_API = "/.netlify/functions/chat";
   const API_KEY = "";
-  const MODELO  = "deepseek-chat";
+  const MODELO  = "openai/gpt-oss-120b";
 
   // ===== GITHUB =====
 const MAX_CHARS_REPO    = 80000; // total de código que se envía a la IA
@@ -756,8 +756,9 @@ async function pedirRespuesta(conv, avisar) {
         "Authorization": `Bearer ${API_KEY}`
       },
       body: JSON.stringify({
-                model: window.pensarActivo ? "deepseek-reasoner" : MODELO,
-        messages: mensajes,
+              model: MODELO,
+reasoning_effort: window.pensarActivo ? "high" : "medium",
+messages: mensajes,
         // en la última ronda no se ofrece la herramienta, para forzar una respuesta
         ...(ronda < 3 ? { tools: HERRAMIENTAS } : {})
       })
