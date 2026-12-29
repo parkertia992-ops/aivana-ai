@@ -709,38 +709,12 @@ async function buscarWeb(consulta) {
 }
 
 
-const HERRAMIENTAS = [
+
+   const HERRAMIENTAS = [
   {
     type: "function",
     function: {
       name: "buscar_web",
-          ,
-  {
-    type: "function",
-    function: {
-      name: "search",
-      description: "Busca información actualizada en Internet. Utiliza esta herramienta para investigar consultas que requieran información web.",
-      parameters: {
-        type: "object",
-        properties: {
-          query: {
-            type: "string",
-            description: "Consulta que se buscará en Internet."
-          },
-          top_n: {
-            type: "integer",
-            description: "Cantidad máxima de resultados."
-          },
-          source: {
-            type: "string",
-            description: "Tipo de fuente solicitada, por ejemplo news o web."
-          }
-        },
-        required: ["query"],
-        additionalProperties: false
-      }
-    }
-  }
       description: "Busca información actualizada en Internet mediante Serper.",
       parameters: {
         type: "object",
@@ -756,6 +730,7 @@ const HERRAMIENTAS = [
     }
   }
 ];
+
 // Pide la respuesta a la IA; si pide buscar, busca y vuelve a preguntar
 async function pedirRespuesta(conv, avisar) {
   const mensajes = mensajesParaAPI(conv);
