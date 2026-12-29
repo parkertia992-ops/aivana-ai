@@ -38,7 +38,7 @@ exports.handler = async (event) => {
           "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`
         },
         body: JSON.stringify({
-          model: "gpt-image-1",
+          model: "gpt-image-2.5-sunburst",
           prompt,
           quality: "medium",
           size: "1024x1024",
