@@ -1,5 +1,6 @@
 (function () {
-  const URL_DEEPSEEK = 'https://api.deepseek.com/chat/completions';
+   const URL_CHAT = '/.netlify/functions/chat';
+  const MODELO_CHAT = 'openai/gpt-oss-120b';
   const NOMBRE_BUSCAR = 'buscar_web';
   const MAX_VUELTAS = 5;
 
@@ -687,12 +688,12 @@
   const fetchOriginal = window.fetch.bind(window);
 
   function esChatConBuscar(url, body) {
-    return url === URL_DEEPSEEK &&
+    return url === URL_CHAT &&
+      body.model === MODELO_CHAT &&
       !body.stream &&
       Array.isArray(body.tools) &&
       body.tools.some(t => t.function && t.function.name === NOMBRE_BUSCAR);
   }
-
   function esNuestra(c) {
     return !!(c && c.function && Object.prototype.hasOwnProperty.call(MAPA, c.function.name));
   }
