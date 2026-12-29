@@ -204,9 +204,30 @@ PLUGINS_EXTERNOS.forEach(p => {
   );
 });
 
+ 
   envoltura.appendChild(menu);
 
+  botonMas.type = "button";
+  botonMas.setAttribute("aria-haspopup", "true");
+  botonMas.setAttribute("aria-expanded", "false");
+  botonMas.setAttribute("aria-controls", "menu-herramientas");
+
+  botonMas.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    const estaAbierto = menu.classList.contains("abierto");
+
+    cerrarMenu();
+
+    if (!estaAbierto) {
+      menu.classList.add("abierto");
+      botonMas.setAttribute("aria-expanded", "true");
+    }
+  }, true);
+
   const funciones = document.createElement("div");
+
   funciones.id = "funciones-activas";
   funciones.className = "funciones-activas";
 
