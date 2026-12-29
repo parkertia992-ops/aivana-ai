@@ -307,7 +307,7 @@ function desactivarFuncion(id) {
     mensaje.placeholder = "Escribe tu pregunta...";
   }
 }
-
+window.aivanaDesactivarFuncion = desactivarFuncion;
   function activarFuncion(id) {
     if (accionesActivas.has(id)) {
       desactivarFuncion(id);
