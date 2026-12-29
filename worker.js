@@ -118,22 +118,22 @@ async function manejarGenerarImagen(req, env) {
       return json(400, { error: 'La descripción es demasiado larga' });
     }
 
-    const endpoint = construirUrl('api', 'openai.com', '/v1/images/generations');
-    const respuesta = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + env.OPENAI_API_KEY.trim(),
-      },
-      body: JSON.stringify({
-        model: 'dall-e-3',
-        prompt,
-        quality: 'standard',
-        size: '1024x1024',
-        response_format: 'b64_json',
-        n: 1,
-      }),
-    });
+  const endpoint = construirUrl('api', 'openai.com', '/v1/images/generations');
+
+const respuesta = await fetch(endpoint, {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    Authorization: 'Bearer ' + env.OPENAI_API_KEY.trim(),
+  },
+  body: JSON.stringify({
+    model: 'gpt-image-2.5-sunburst',
+    prompt,
+    quality: 'medium',
+    size: '1024x1024',
+    n: 1,
+  }),
+});
 
     const texto = await respuesta.text();
     let datos;
