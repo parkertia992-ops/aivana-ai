@@ -93,7 +93,113 @@
     const d = await resp.json();
     return { subido: true, nombre: d.name, enlace: d.webViewLink };
   }
+async function driveSubirRepositorioZip(a = {}) {
+  const datos = window.aivanaObtenerDatosRepo?.();
 
+  if (!datos?.nombre) {
+    throw new Error("No hay un repositorio de GitHub cargado en esta conversación.");
+  }
+
+  const repo = String(datos.nombre).trim();
+  const rama = String(datos.rama || "main").trim();
+
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) {
+    throw new Error("El nombre del repositorio no es válido.");
+  }
+
+  const tokenGH = tokenGithub();
+  const tokenDrive = tokenGoogle();
+
+  const url =
+    "https://api.github.com/repos/" +
+    repo.split("/").map(encodeURIComponent).join("/") +
+    "/zipball/" +
+    encodeURIComponent(rama);
+
+  const descarga = await fetchAnterior(url, {
+    method: "GET",
+    headers: {
+      Accept: "application/vnd.github+json",
+      Authorization: "Bearer " + tokenGH,
+      "X-GitHub-Api-Version": "2022-11-28"
+    }
+  });
+
+  if (!descarga.ok) {
+    throw new Error(
+      "GitHub no pudo entregar el ZIP. HTTP " + descarga.status
+    );
+  }
+
+  const archivoZip = await descarga.blob();
+
+  if (!archivoZip.size) {
+    throw new Error("GitHub devolvió un ZIP vacío.");
+  }
+
+  if (archivoZip.size > MAX_ZIP_MB * 1024 * 1024) {
+    throw new Error(
+      "El ZIP supera el límite de " + MAX_ZIP_MB + " MB."
+    );
+  }
+
+  const nombreRepo = repo.split("/")[1];
+  const nombre = String(a.nombre || nombreRepo + ".zip")
+    .trim()
+    .slice(0, 200);
+
+  const limite = "aivana_repo_" + Date.now();
+
+  const metadata = {
+    name: /\.zip$/i.test(nombre) ? nombre : nombre + ".zip",
+    mimeType: "application/zip"
+  };
+
+  const cuerpo = new Blob([
+    `--${limite}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`,
+    JSON.stringify(metadata),
+    `\r\n--${limite}\r\nContent-Type: application/zip\r\n\r\n`,
+    archivoZip,
+    `\r\n--${limite}--`
+  ]);
+
+  const subida = await fetchAnterior(
+    "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink",
+    {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + tokenDrive,
+        "Content-Type": "multipart/related; boundary=" + limite
+      },
+      body: cuerpo
+    }
+  );
+
+  if (subida.status === 401) {
+    localStorage.removeItem(CLAVE_GOOGLE);
+    throw new Error("La conexión con Google venció. Reconéctala.");
+  }
+
+  if (subida.status === 403) {
+    throw new Error("Google Drive rechazó la subida. Revisa los permisos.");
+  }
+
+  if (!subida.ok) {
+    throw new Error("Google Drive respondió HTTP " + subida.status + ".");
+  }
+
+  const resultado = await subida.json();
+
+  return {
+    subido: true,
+    repositorio: repo,
+    nombre: resultado.name,
+    tamano: archivoZip.size,
+    enlace: resultado.webViewLink
+  };
+}
+
+window.aivanaSubirRepositorioZip = driveSubirRepositorioZip;
   // ===== GITHUB =====
   function tokenGithub() {
     let t = localStorage.getItem(CLAVE_GITHUB) || '';
