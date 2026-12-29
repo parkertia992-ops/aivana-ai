@@ -603,7 +603,12 @@ async function completarOAuthGoogle(req, env) {
 
     return redirigirGoogle(req, 'success');
 
-  } catch (error) {
+    } catch (error) {
+    console.error('[OAuth Google] Error al completar conexión:', {
+      name: error?.name || 'Error',
+      message: error?.message || 'Error desconocido'
+    });
+
     return redirigirGoogle(req, 'error');
   }
 }
