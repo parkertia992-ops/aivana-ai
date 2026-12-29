@@ -129,9 +129,9 @@
 }
 
 .av-btn-recientes:hover {
-  background: #f4f4f5;
+  background: transparent;
+  color: #FFFFFF !important;
 }
-
 #lista-conversaciones {
   order: 7;
   flex: 1 1 auto;
