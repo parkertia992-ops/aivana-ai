@@ -399,15 +399,48 @@ herramienta(
       return fetchOriginal(input, init);
     }
 
-    // Bloqueo global: esta herramienta antigua nunca debe llegar a Groq.
-    if (Array.isArray(cuerpo.tools)) {
-      cuerpo.tools = cuerpo.tools.filter(
-        t => t.function?.name !== 'drive_crear_documento'
-      );
-    }
+    
+// Detectar solicitudes para copiar archivos existentes a Drive
+const mensajesRecientes = (cuerpo.messages || [])
+  .filter(m => m.role === 'user')
+  .slice(-4)
+  .map(m => typeof m.content === 'string' ? m.content : '')
+  .join('\n');
 
-    // Si Google no está conectado, enviar la solicitud ya depurada.
-    if (!googleConectado()) {
+const contextoArchivos = (cuerpo.messages || []).some(m =>
+  typeof m.content === 'string' &&
+  (
+    m.content.includes('REPOSITORIO DE GITHUB:') ||
+    m.content.includes('ARCHIVO ADJUNTO:')
+  )
+);
+
+const solicitaCopiaDrive =
+  /\b(?:drive|google\s*drive|google\s*docs)\b/i.test(mensajesRecientes) &&
+  /\b(?:archivo|archivos|adjunto|repositorio|c[oó]digo|\.js\b|\.html\b|\.css\b)\b/i.test(mensajesRecientes) &&
+  /\b(?:sube|subir|guarda|guardar|pasa|pasar|copia|copiar|exporta|exportar|crea|crear|env[ií]a|enviar)\b/i.test(mensajesRecientes) &&
+  contextoArchivos;
+
+// Nunca enviar herramientas de contenido para copiar archivos completos.
+if (Array.isArray(cuerpo.tools) && solicitaCopiaDrive) {
+  cuerpo.tools = cuerpo.tools.filter(t =>
+    ![
+      'drive_crear_documento',
+      'drive_crear_documento_texto'
+    ].includes(t.function?.name)
+  );
+}
+
+// Bloqueo global de la herramienta antigua.
+if (Array.isArray(cuerpo.tools)) {
+  cuerpo.tools = cuerpo.tools.filter(
+    t => t.function?.name !== 'drive_crear_documento'
+  );
+}
+
+// Si Google no está conectado, enviar la solicitud ya depurada.
+if (!googleConectado()) {
+
       return fetchOriginal(
         input,
         Object.assign({}, init, {
