@@ -633,3 +633,81 @@ body:not(:has(#chat > *))::after {
   background: #29445E !important;
   color: #E5ECF4 !important;
 }
+
+#pl-pantalla {
+  background: #0C1725 !important;
+  color: #E5ECF4 !important;
+}
+
+#pl-pantalla .pl-cabecera {
+  background: #101C2B !important;
+  border-bottom-color: #293B50 !important;
+}
+
+#pl-pantalla .pl-titulo {
+  color: #E5ECF4 !important;
+}
+
+#pl-pantalla .pl-volver {
+  background: #1B3045 !important;
+  color: #C4D3E2 !important;
+  border: 1px solid #30465D !important;
+}
+
+#pl-pantalla .pl-volver:hover {
+  background: #29445E !important;
+}
+
+#pl-pantalla .pl-contenido {
+  background: #0C1725 !important;
+}
+
+#pl-pantalla .pl-sub {
+  color: #A8B7C9 !important;
+}
+
+#pl-pantalla .pl-seccion-titulo {
+  color: #A8B7C9 !important;
+}
+
+#pl-pantalla .pl-aviso {
+  color: #E5ECF4 !important;
+}
+
+#pl-pantalla .pl-card {
+  background: #142437 !important;
+  color: #E5ECF4 !important;
+  box-shadow: none !important;
+}
+
+#pl-pantalla .pl-card:hover {
+  background: #1B3045 !important;
+}
+
+#pl-pantalla .pl-nombre {
+  color: #E5ECF4 !important;
+}
+
+#pl-pantalla .pl-desc {
+  color: #A8B7C9 !important;
+}
+
+#pl-pantalla .pl-estado {
+  background: #26384B !important;
+  color: #C4D3E2 !important;
+}
+
+#pl-pantalla .pl-activo {
+  background: #29445E !important;
+  color: #E5ECF4 !important;
+}
+
+#pl-pantalla .pl-boton {
+  background: #29445E !important;
+  color: #E5ECF4 !important;
+  border: 1px solid #3B5873 !important;
+}
+
+#pl-pantalla .pl-boton:hover {
+  background: #365875 !important;
+}
