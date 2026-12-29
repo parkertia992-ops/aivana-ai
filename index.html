@@ -61,12 +61,12 @@
     <div id="adjuntos"></div>
 
 <div class="entrada">
-  <button id="adjuntar" title="Adjuntar archivos" aria-label="Adjuntar archivos">
-    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
-    </svg>
-  </button>
-
+<button id="adjuntar" type="button" title="Herramientas" aria-label="Abrir herramientas" aria-expanded="false">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <path d="M12 5v14M5 12h14"/>
+  </svg>
+</button>
   <button id="microfono" title="Dictar" aria-label="Dictar">
     <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
@@ -417,8 +417,10 @@ const PATRON_IMAGEN = /\b(genera|genérame|generame|crea|crear|haz|hazme|dibuja|
     if (!texto && adjuntos.length === 0) return;
 
 
-    // Si el texto pide una imagen y no hay adjuntos, se genera con OpenAI
-    const esImagen = adjuntos.length === 0 && PATRON_IMAGEN.test(texto);
+const esImagen = adjuntos.length === 0 &&
+  (window.aivanaImagenActiva === true || PATRON_IMAGEN.test(texto));
+
+window.aivanaImagenActiva = false;
 
 
     const archivos = adjuntos;
@@ -710,6 +712,16 @@ async function buscarWeb(consulta) {
 // Pide la respuesta a la IA; si pide buscar, busca y vuelve a preguntar
 async function pedirRespuesta(conv, avisar) {
   const mensajes = mensajesParaAPI(conv);
+
+  const forzarBusqueda = window.aivanaBuscarActivo === true;
+  window.aivanaBuscarActivo = false;
+
+  if (forzarBusqueda) {
+    mensajes.unshift({
+      role: "system",
+      content: "El usuario activó explícitamente la búsqueda web. Antes de responder, utiliza la herramienta buscar_web para investigar su solicitud. Basa la respuesta en los resultados obtenidos y proporciona los enlaces de las fuentes."
+    });
+  }
 
   for (let ronda = 0; ronda < 4; ronda++) {
     const res = await fetch(URL_API, {
@@ -1109,7 +1121,13 @@ document.getElementById("nuevo-chat").addEventListener("click", () => {
   cerrarMenu();
   nuevoChat();
 });
-document.getElementById("adjuntar").addEventListener("click", () => selectorArchivos.click());
+document.getElementById("adjuntar").addEventListener("click", () => {
+  const menu = document.getElementById("menu-herramientas");
+  const boton = document.getElementById("adjuntar");
+
+  const abierto = menu.classList.toggle("abierto");
+  boton.setAttribute("aria-expanded", String(abierto));
+});
 selectorArchivos.addEventListener("change", async e => {
   await agregarArchivos(e.target.files);
   e.target.value = "";
@@ -1730,5 +1748,6 @@ async function editarFoto(dataUrl, instruccion) {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="login-supabase.js"></script>
 <script src="use-computer-nube.js"></script>
+<script src="composer-tools.js"></script>
 </body>
 </html>
