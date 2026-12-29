@@ -450,28 +450,48 @@ const hayAdjuntos = cuerpo.messages.some(m =>
   m.content.includes('ARCHIVO ADJUNTO:')
 );
 
+const ultimoMensajeUsuario = cuerpo.messages
+  .filter(m => m.role === 'user')
+  .slice(-1)[0];
+
+const textoUltimoMensaje = typeof ultimoMensajeUsuario?.content === 'string'
+  ? ultimoMensajeUsuario.content
+  : Array.isArray(ultimoMensajeUsuario?.content)
+    ? ultimoMensajeUsuario.content
+        .filter(p => p.type === 'text')
+        .map(p => p.text || '')
+        .join('\n')
+    : '';
+
+const mencionaDrive = /\b(?:drive|google\s*drive|google\s*docs|documento\s+de\s+google)\b/i
+  .test(textoUltimoMensaje);
+
+const mencionaArchivo = /\b(?:archivo|archivos|adjunto|adjuntos|repositorio|c[oó]digo|documento|\.js\b|\.html\b|\.css\b|\.json\b|\.py\b)\b/i
+  .test(textoUltimoMensaje);
+
+const pideCopiar = /\b(?:sube|subir|guarda|guardar|pasa|pasar|copia|copiar|exporta|exportar|transfiere|transferir|env[ií]a|enviar|crear|crea)\b/i
+  .test(textoUltimoMensaje);
+
 const quiereCopiarArchivo =
-  /(?:drive|documento de google|google docs).{0,120}(?:archivo|repositorio|worker\.js|\.js\b|c[oó]digo)|(?:archivo|repositorio|worker\.js|\.js\b|c[oó]digo).{0,120}(?:drive|documento de google|google docs)/is
-    .test(mensajesUsuario) &&
+  mencionaDrive &&
+  mencionaArchivo &&
+  pideCopiar &&
   (hayRepositorio || hayAdjuntos);
-// Nunca permitir que el modelo utilice la herramienta antigua.
-cuerpo.tools = cuerpo.tools.filter(
-  t => t.function?.name !== 'drive_crear_documento'
-);
+
 const nombresActuales = cuerpo.tools.map(t => t.function?.name);
 
 if (quiereCopiarArchivo) {
-  // Impide que el modelo intente enviar miles de caracteres en "contenido".
-  cuerpo.tools = cuerpo.tools.filter(
-    t => t.function?.name !== 'drive_crear_documento'
+  // Para copiar archivos, se elimina la herramienta que recibe contenido
+  // y se deja exclusivamente la herramienta que recupera el archivo.
+  cuerpo.tools = cuerpo.tools.filter(t =>
+    t.function?.name !== 'drive_crear_documento' &&
+    t.function?.name !== 'drive_crear_documento_texto' &&
+    t.function?.name !== 'drive_crear_documento_desde_archivo'
   );
 
-  const nombresDisponibles = cuerpo.tools.map(t => t.function?.name);
-
-  cuerpo.tools = cuerpo.tools.concat(
-    DEFINICIONES.filter(d =>
-      d.function.name === 'drive_crear_documento_desde_archivo' &&
-      !nombresDisponibles.includes(d.function.name)
+  cuerpo.tools.push(
+    DEFINICIONES.find(d =>
+      d.function.name === 'drive_crear_documento_desde_archivo'
     )
   );
 
@@ -479,10 +499,10 @@ if (quiereCopiarArchivo) {
     role: 'system',
     content:
       'El usuario quiere copiar un archivo existente a Google Drive. ' +
-      'DEBES utilizar drive_crear_documento_desde_archivo. ' +
-      'Envía únicamente el nombre exacto del archivo en el campo archivo. ' +
-      'Está prohibido enviar el código fuente o el contenido del archivo como argumento. ' +
-      'No utilices drive_crear_documento.'
+      'UTILIZA exclusivamente drive_crear_documento_desde_archivo. ' +
+      'Envía únicamente el nombre del archivo en el campo archivo. ' +
+      'Nunca incluyas el código fuente ni el contenido del archivo en los argumentos. ' +
+      'Está prohibido utilizar drive_crear_documento_texto.'
   });
 } else {
   cuerpo.tools = cuerpo.tools.concat(
@@ -491,6 +511,7 @@ if (quiereCopiarArchivo) {
     )
   );
 }
+
 
     for (let vuelta = 0; vuelta < 5; vuelta++) {
     let resp = await fetchOriginal(
