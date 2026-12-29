@@ -284,27 +284,29 @@ menu.style.right = "";
     accionesActivas.set(id, chip);
   }
 
-  function desactivarFuncion(id) {
-    const chip = accionesActivas.get(id);
-    if (chip) chip.remove();
 
-    accionesActivas.delete(id);
-if (id === "research") {
-  window.aivanaInvestigacionActiva = false;
-}
-    if (id === "image") window.aivanaImagenActiva = false;
-    if (id === "web") window.aivanaBuscarActivo = false;
-    if (id === "research") {
-  window.aivanaInvestigacionActiva = true;
-  mensaje.placeholder = "¿Qué quieres investigar a fondo?";
-}
-if (id === "research") {
-  window.aivanaInvestigacionActiva = false;
-}
-    if (id === "github") {
-      mensaje.placeholder = "Escribe tu pregunta...";
-    }
+function desactivarFuncion(id) {
+  const chip = accionesActivas.get(id);
+  if (chip) chip.remove();
+
+  accionesActivas.delete(id);
+
+  if (id === "research") {
+    window.aivanaInvestigacionActiva = false;
   }
+
+  if (id === "image") window.aivanaImagenActiva = false;
+  if (id === "web") window.aivanaBuscarActivo = false;
+
+  if (
+    id === "github" ||
+    id === "research" ||
+    id === "web" ||
+    id === "image"
+  ) {
+    mensaje.placeholder = "Escribe tu pregunta...";
+  }
+}
 
   function activarFuncion(id) {
     if (accionesActivas.has(id)) {
@@ -331,7 +333,10 @@ if (id === "research") {
       window.aivanaBuscarActivo = true;
       mensaje.placeholder = "¿Qué quieres buscar en Internet?";
     }
-
+if (id === "research") {
+  window.aivanaInvestigacionActiva = true;
+  mensaje.placeholder = "¿Qué quieres investigar a fondo?";
+}
     if (id === "github") {
       mensaje.placeholder = "Pega el enlace de tu repositorio de GitHub...";
     }
