@@ -116,7 +116,22 @@ async function iniciarConexionGoogle() {
   async function githubListar() {
     return llamarConector('github', 'listar_repos', {});
   }
+  async function googleGmailBuscar(a) {
+    const consulta = String(a.consulta || '').trim().slice(0, 500);
 
+    if (!consulta) {
+      throw new Error('Necesito una consulta para buscar correos.');
+    }
+
+    const limite = Number(a.limite || 10);
+
+    return llamarConector('google', 'buscar_mensajes', {
+      consulta,
+      limite: Number.isFinite(limite)
+        ? Math.min(20, Math.max(1, Math.floor(limite)))
+        : 10
+    });
+  }
   async function slackEnviar(a) {
     const texto = String(a.texto || '').slice(0, 3000);
     if (!texto) throw new Error('El mensaje está vacío.');
