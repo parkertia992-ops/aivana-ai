@@ -374,11 +374,15 @@ async function manejarOrdenNube(req, env) {
     }
 
     // 2. Conectar por WebSocket CDP a la sesión activa de Browserbase
+       // 2. Conectar por WebSocket CDP a la sesión activa de Browserbase
+    const baseWs = construirUrl('connect', 'browserbase.com', '/');
     const wsUrl =
-      'https://browserbase.com' +
+      baseWs +
+      '?apiKey=' +
       encodeURIComponent(env.BROWSERBASE_API_KEY.trim()) +
       '&sessionId=' +
       encodeURIComponent(sessionId);
+
 
     const wsResp = await fetch(wsUrl, { headers: { Upgrade: 'websocket' } });
     const ws = wsResp.webSocket;
