@@ -128,6 +128,9 @@
         paso.nodoEstado.style.color = '#16a34a';
         const estadoEl = document.getElementById('av-estado-nube');
         if (estadoEl) estadoEl.textContent = 'Completado: ' + paso.orden;
+                const iframe = document.getElementById('av-iframe-nube');
+        if (iframe && iframe.src) iframe.src = iframe.src;
+
       } catch (err) {
         const estadoEl = document.getElementById('av-estado-nube');
         if (estadoEl) estadoEl.textContent = 'Error: ' + err.message;
