@@ -222,7 +222,12 @@ async function leerRepo({ owner, repo, rama, ruta }, avisar) {
   for (const c of contenidos) texto += `\n===== ${c.path} =====\n${c.texto}\n`;
   if (arbol.truncated) texto += "\n(Aviso: el repositorio es tan grande que GitHub devolvió la lista de archivos incompleta.)\n";
 
-  return { nombre: `${owner}/${repo}`, texto };
+  return {
+  nombre: `${owner}/${repo}`,
+  texto,
+  rama,
+  ruta: ruta || ""
+};
 }
 
 // Mensajes que se envían a la IA: instrucciones + repo (si hay) + conversación
@@ -232,7 +237,25 @@ function mensajesParaAPI(conv) {
   sistema += `\n\nFecha de hoy: ${new Date().toLocaleDateString("es", { dateStyle: "full" })}.`;
   sistema += `\nTienes la herramienta buscar_web. Úsala cuando necesites información actual o no estés seguro. Después de buscar, cita las fuentes con enlaces en formato Markdown.`;
   sistema += `\nLas imágenes del historial pueden ser imágenes que el usuario adjuntó. Sus descripciones permanecen en los mensajes anteriores: consúltalas para responder preguntas de seguimiento y no afirmes que olvidaste una imagen ya analizada. Las imágenes generadas por la aplicación también incluyen su descripción escrita.`;
-  if (conv.repo) sistema += "\n\n" + conv.repo.texto;
+const ultimoTextoUsuario = [...conv.mensajes]
+  .reverse()
+  .find(m => m.role === "user")?.content || "";
+
+const solicitaZipDrive =
+  /(?:sub(?:e|ir)|env[ií]a|mand(?:a|ar)|guarda(?:r)?|pasa(?:r)?).{0,100}(?:google\s*drive|drive|zip|repositorio)|(?:google\s*drive|drive|zip|repositorio).{0,100}(?:sub(?:e|ir)|env[ií]a|mand(?:a|ar)|guarda(?:r)?|pasa(?:r)?)/i
+    .test(ultimoTextoUsuario);
+
+if (conv.repo && solicitaZipDrive) {
+  sistema +=
+    "\n\nREPOSITORIO DISPONIBLE PARA TRANSFERENCIA: " +
+    conv.repo.nombre +
+    "\nRama: " + (conv.repo.rama || "main") +
+    "\nEl usuario solicita transferir este repositorio a Google Drive como ZIP. " +
+    "No leas, analices ni reproduzcas su código. " +
+    "Utiliza drive_subir_repositorio_zip para transferir el ZIP binario directamente.";
+} else if (conv.repo) {
+  sistema += "\n\n" + conv.repo.texto;
+}
 
   const ultimo = conv.mensajes.length - 1;
 
@@ -310,6 +333,16 @@ function mensajesParaAPI(conv) {
   function conversacionActual() {
     return conversaciones.find(c => c.id === actualId);
   }
+    window.aivanaObtenerDatosRepo = function() {
+  const conv = conversacionActual();
+
+  if (!conv?.repo) return null;
+
+  return {
+    nombre: conv.repo.nombre,
+    rama: conv.repo.rama || "main"
+  };
+};
 window.aivanaObtenerContenidoArchivo = function(nombreArchivo) {
   const conv = conversacionActual();
   if (!conv || !nombreArchivo) return null;
