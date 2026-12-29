@@ -327,6 +327,65 @@ liveUrl: debug.debuggerFullscreenUrl || debug.debuggerUrl,
 return json(500, { ok: false, error: e.message });
 }
 }
+// 6. CONTROL AUTOMÁTICO DE IA SOBRE EL NAVEGADOR EN LA NUBE
+async function manejarOrdenNube(req, env) {
+  if (req.method !== 'POST') return json(405, { ok: false, error: 'Método no permitido' });
+  try {
+    if (!env.BROWSERBASE_API_KEY) {
+      return json(500, { ok: false, error: 'Falta BROWSERBASE_API_KEY en Cloudflare' });
+    }
+    const { sessionId, instruccion } = await req.json();
+    if (!sessionId || !instruccion) {
+      return json(400, { ok: false, error: 'Falta sessionId o instrucción' });
+    }
+
+    const headers = {
+      'x-bb-api-key': env.BROWSERBASE_API_KEY.trim(),
+      'Content-Type': 'application/json',
+    };
+
+    // Si el usuario pide abrir una URL directamente, navegamos al instante
+    const matchUrl = instruccion.match(/(https?:\/\/[^\s]+|[a-zA-Z0-9-]+\.(com|net|org|io|es|ec|ai)[^\s]*)/i);
+    if (matchUrl && (instruccion.toLowerCase().startsWith('abre') || instruccion.toLowerCase().startsWith('ve a') || instruccion.toLowerCase().startsWith('entra'))) {
+      let destino = matchUrl[0];
+      if (!destino.startsWith('http')) destino = 'https://' + destino;
+      const urlNav = construirUrl('api', 'https://browserbase.com', `/v1/sessions/${sessionId}/navigate`);
+      const rNav = await fetch(urlNav, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ url: destino }),
+      });
+      if (rNav.ok) return json(200, { ok: true, mensaje: 'Navegando a ' + destino });
+    }
+
+    // Ejecutar acción autónoma con IA (clic, escribir, buscar, desplazarse)
+    const urlAct = construirUrl('api', 'https://browserbase.com', `/v1/sessions/${sessionId}/act`);
+    const rAct = await fetch(urlAct, {
+      method: 'POST',
+      headers: {
+        ...headers,
+        ...(env.OPENAI_API_KEY ? { 'x-model-api-key': env.OPENAI_API_KEY.trim() } : {}),
+      },
+      body: JSON.stringify({
+        input: instruccion,
+        options: { modelName: 'gpt-4o-mini' },
+      }),
+    });
+
+    const data = await rAct.json();
+    if (!rAct.ok) {
+      throw new Error(data.message || data.error || 'No se pudo ejecutar la acción en el navegador');
+    }
+
+    return json(200, {
+      ok: true,
+      mensaje: data.message || 'Acción ejecutada correctamente',
+    });
+  } catch (e) {
+    return json(500, { ok: false, error: e.message });
+  }
+}
+
 export default {
 async fetch(request, env) {
 const url = new URL(request.url);
@@ -342,6 +401,10 @@ return manejarGenerarImagen(request, env);
 if (url.pathname === '/.netlify/functions/navegador-nube') {
 return manejarNavegadorNube(request, env);
 }
+      if (url.pathname === '/.netlify/functions/orden-nube') {
+      return manejarOrdenNube(request, env);
+    }
+
 return env.ASSETS.fetch(request);
 },
 };
