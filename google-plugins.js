@@ -266,6 +266,8 @@ async function driveCrearDocumentoDesdeArchivo(a) {
     enlace: resultado.webViewLink
   };
 }
+
+  window.aivanaPublicarZipEnDrive = driveSubirZipAdjunto;
   async function calendarioListar(a) {
     const n = Math.min(Math.max(Number(a.dias) || 7, 1), 60);
     const q = new URLSearchParams({
@@ -365,18 +367,7 @@ async function driveCrearDocumentoDesdeArchivo(a) {
     'Envía un correo desde la cuenta del usuario. Úsala SOLO después de que el usuario confirme explícitamente el destinatario y el texto. Nunca la uses por iniciativa propia.',
     { para: T('Correo del destinatario'), asunto: T('Asunto del correo'), mensaje: T('Texto del correo') },
     ['para', 'asunto', 'mensaje'], gmailEnviar);
-herramienta(
-  'drive_subir_zip_adjunto',
-  'Publica en Google Drive el archivo ZIP original que el usuario adjuntó. No lo descomprimas, no lo leas y no extraigas su contenido. Si no hay ZIP adjunto, informa del error.',
-    {
-    nombre: {
-      type: ['string', 'null'],
-      description: 'Nombre opcional del archivo ZIP en Drive. Si es null o está vacío, conserva el nombre original.'
-    }
-  },
-  [],
-  driveSubirZipAdjunto
-);
+
   herramienta('drive_buscar',
     'Busca archivos en Google Drive del usuario por nombre.',
     { consulta: T('Parte del nombre del archivo') },
@@ -488,9 +479,6 @@ const textoSolicitud = typeof ultimoMensaje?.content === "string"
         .map(p => p.text || "")
         .join("\n")
     : "";
-const solicitaPublicarZipAdjunto =
-  window.aivanaZipActual instanceof File &&
-  /\b(?:publica|publicar|sube|subir|env[ií]a|enviar|manda|mandar|guarda|guardar|pasa|pasar)\b/i.test(textoSolicitud);
 
 const solicitaZipDrive =
   /\b(?:drive|google\s*drive)\b/i.test(textoSolicitud) &&
@@ -499,22 +487,7 @@ const solicitaZipDrive =
 
 
 
-if (Array.isArray(cuerpo.tools) && solicitaPublicarZipAdjunto) {
-  cuerpo.tools = cuerpo.tools.filter(t =>
-    t.function?.name !== "drive_subir_repositorio_zip" &&
-    t.function?.name !== "drive_crear_documento_texto" &&
-    t.function?.name !== "drive_crear_documento_desde_archivo"
-  );
 
-  const herramientaZipAdjunto = DEFINICIONES.find(d =>
-    d.function.name === "drive_subir_zip_adjunto"
-  );
-
-if (herramientaZipAdjunto) {
-  cuerpo.tools.push(herramientaZipAdjunto);
-
- 
-}
   cuerpo.messages.unshift({
     role: "system",
     content:
@@ -559,43 +532,7 @@ if (Array.isArray(cuerpo.tools)) {
     t => t.function?.name !== 'drive_crear_documento'
   );
 }
-// Publicar directamente el ZIP original desde el navegador.
-if (solicitaPublicarZipAdjunto) {
-  try {
-    const resultado = await driveSubirZipAdjunto({});
 
-    return new Response(JSON.stringify({
-      choices: [{
-        index: 0,
-        message: {
-          role: "assistant",
-          content:
-            `He publicado el ZIP "${resultado.nombre}" en Google Drive.` +
-            (resultado.enlace ? `\n\n[Ver archivo en Drive](${resultado.enlace})` : '')
-        },
-        finish_reason: "stop"
-      }]
-    }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" }
-    });
-
-  } catch (error) {
-    return new Response(JSON.stringify({
-      choices: [{
-        index: 0,
-        message: {
-          role: "assistant",
-          content: "No pude publicar el ZIP: " + (error.message || "Error desconocido.")
-        },
-        finish_reason: "stop"
-      }]
-    }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" }
-    });
-  }
-}
 // Si Google no está conectado, enviar la solicitud ya depurada.
 if (!googleConectado()) {
 
