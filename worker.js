@@ -69,23 +69,27 @@ async function manejarChat(req, env) {
       });
     }
 
-    if (!env.DEEPSEEK_API_KEY) {
-      return json(500, { error: { message: 'Falta DEEPSEEK_API_KEY en Cloudflare' } });
-    }
-    const endpoint = construirUrl('api', 'deepseek.com', '/chat/completions');
-    const r = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        Authorization: 'Bearer ' + env.DEEPSEEK_API_KEY.trim(),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(body),
-    });
-    const texto = await r.text();
-    return new Response(texto, {
-      status: r.status,
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    });
+    if (!env.GROQ_API_KEY) {
+  return json(500, {
+    error: { message: 'Falta GROQ_API_KEY en Cloudflare' }
+  });
+}
+
+const endpoint = 'https://api.groq.com/openai/v1/chat/completions';
+
+body.model = 'openai/gpt-oss-120b';
+body.reasoning_effort =
+  body.reasoning_effort === 'high' ? 'high' : 'medium';
+body.include_reasoning = false;
+
+const r = await fetch(endpoint, {
+  method: 'POST',
+  headers: {
+    Authorization: 'Bearer ' + env.GROQ_API_KEY.trim(),
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify(body),
+});
   } catch (e) {
     return json(500, { error: { message: e.message } });
   }
@@ -610,12 +614,12 @@ async function manejarInvestigacionAvanzada(req, env) {
       });
     }
 
-    if (!env.DEEPSEEK_API_KEY) {
-      return json(500, {
-        ok: false,
-        error: "Falta DEEPSEEK_API_KEY en Cloudflare."
-      });
-    }
+if (!env.GROQ_API_KEY) {
+  return json(500, {
+    ok: false,
+    error: "Falta GROQ_API_KEY en Cloudflare."
+  });
+}
 
     const { question } = await req.json();
 
@@ -632,21 +636,21 @@ async function manejarInvestigacionAvanzada(req, env) {
 
     const pregunta = question.trim();
 
-    const endpoint = construirUrl(
-      "api",
-      "deepseek.com",
-      "/chat/completions"
-    );
+    const endpoint = "https://api.groq.com/openai/v1/chat/completions";
 
+const headersGroq = {
+  Authorization: "Bearer " + env.GROQ_API_KEY.trim(),
+  "Content-Type": "application/json"
+};
+
+const modelo = "openai/gpt-oss-120b";
     // Primera etapa: diseñar las búsquedas.
     const planRespuesta = await fetch(endpoint, {
       method: "POST",
-      headers: {
-        Authorization: "Bearer " + env.DEEPSEEK_API_KEY.trim(),
-        "Content-Type": "application/json"
+     headers: headersGroq,
       },
       body: JSON.stringify({
-        model: "deepseek-chat",
+       model: modelo,
         temperature: 0.2,
         max_tokens: 600,
         messages: [
@@ -686,7 +690,7 @@ Devuelve exclusivamente JSON válido con esta estructura:
         "DeepSeek no proporcionó detalles.";
 
       throw new Error(
-        `DeepSeek falló al diseñar el plan. HTTP ${planRespuesta.status}: ${String(errorDeepSeek).slice(0, 700)}`
+        `Groq falló al diseñar el plan. HTTP ${planRespuesta.status}: ${String(errorDeepSeek).slice(0, 700)}`
       );
     }
 
@@ -768,12 +772,9 @@ Fragmento: ${s.snippet}`
 
     const informeRespuesta = await fetch(endpoint, {
       method: "POST",
-      headers: {
-        Authorization: "Bearer " + env.DEEPSEEK_API_KEY.trim(),
-        "Content-Type": "application/json"
-      },
+   headers: headersGroq,
       body: JSON.stringify({
-        model: "deepseek-chat",
+       model: modelo,
         temperature: 0.25,
         max_tokens: 5000,
         messages: [
@@ -813,12 +814,29 @@ Redacta el informe utilizando las referencias numéricas.`
       })
     });
 
-    if (!informeRespuesta.ok) {
-      throw new Error("No se pudo redactar el informe de investigación.");
-    }
+ const informeRespuestaTexto = await informeRespuesta.text();
 
-    const informeDatos = await informeRespuesta.json();
-    const report = informeDatos.choices?.[0]?.message?.content;
+let informeDatos = {};
+
+try {
+  informeDatos = JSON.parse(informeRespuestaTexto);
+} catch {
+  informeDatos = {};
+}
+
+if (!informeRespuesta.ok) {
+  const errorGroq =
+    informeDatos.error?.message ||
+    informeDatos.message ||
+    informeRespuestaTexto ||
+    "Groq no proporcionó detalles.";
+
+  throw new Error(
+    `Groq falló al redactar el informe. HTTP ${informeRespuesta.status}: ${String(errorGroq).slice(0, 700)}`
+  );
+}
+
+const report = informeDatos.choices?.[0]?.message?.content;
 
     if (!report) {
       throw new Error("El modelo no devolvió un informe.");
