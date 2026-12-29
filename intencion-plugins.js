@@ -1,5 +1,6 @@
 (function () {
-  const URL_DEEPSEEK = 'https://api.deepseek.com/chat/completions';
+  const URL_CHAT = '/.netlify/functions/chat';
+  const MODELO_CHAT = 'openai/gpt-oss-120b';
   const INICIO_REGLAS = 'Eres Aivana. El usuario NO conoce comandos';
 
   const REGLAS = `Eres Aivana. El usuario NO conoce comandos ni frases exactas. Habla de forma natural, con sinónimos, con otro orden de palabras o con errores. Tu trabajo es entender la intención, no la frase.
@@ -25,10 +26,10 @@ Reglas:
   window.fetch = function (input, init) {
     try {
       const url = typeof input === 'string' ? input : (input && input.url) || '';
-      if (url === URL_DEEPSEEK && init && typeof init.body === 'string') {
+      if (url === URL_CHAT && init && typeof init.body === 'string') {
         const cuerpo = JSON.parse(init.body);
         const esChatConPlugins =
-          cuerpo.model === 'deepseek-chat' &&
+          cuerpo.model === MODELO_CHAT &&
           !cuerpo.stream &&
           Array.isArray(cuerpo.messages) &&
           Array.isArray(cuerpo.tools) &&
