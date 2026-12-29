@@ -1728,8 +1728,30 @@ function renderizarArchivos(elemento, archivos) {
     fila.appendChild(enlace);
   });
 
-  contenedor.append(etiqueta, fila);
+   contenedor.append(etiqueta, fila);
   elemento.appendChild(contenedor);
+
+  // Eliminar el apartado escrito de fuentes, conservando los logos.
+  const encabezadosFuentes = [
+    ...elemento.querySelectorAll("h1, h2, h3, h4, h5, h6")
+  ].filter(h =>
+    h.textContent.trim().toLowerCase() === "fuentes consultadas"
+  );
+
+  encabezadosFuentes.forEach(encabezado => {
+    let nodo = encabezado.nextElementSibling;
+    encabezado.remove();
+
+    while (
+      nodo &&
+      !/^H[1-6]$/.test(nodo.tagName) &&
+      !nodo.classList.contains("fuentes-logos")
+    ) {
+      const siguiente = nodo.nextElementSibling;
+      nodo.remove();
+      nodo = siguiente;
+    }
+  });
 }
 
 function mostrarRespuesta(elemento, texto, modoRespuesta) {
