@@ -211,6 +211,61 @@ async function driveCrearDocumentoDesdeArchivo(a) {
 
   return window.aivanaSubirRepositorioZip(a || {});
 }
+  async function driveSubirZipAdjunto(a = {}) {
+  const archivo = window.aivanaZipActual;
+
+  if (!(archivo instanceof File) || !/\.zip$/i.test(archivo.name)) {
+    throw new Error("No hay ningún ZIP adjunto disponible.");
+  }
+
+  const token = tokenVigente();
+
+  if (!token) {
+    throw new Error("Conecta Google Drive desde Plugins antes de publicar el ZIP.");
+  }
+
+  const nombre = String(a.nombre || archivo.name).trim().slice(0, 200);
+  const nombreFinal = /\.zip$/i.test(nombre) ? nombre : nombre + ".zip";
+
+  const limite = "aivana_zip_" + Date.now();
+
+  const metadata = {
+    name: nombreFinal,
+    mimeType: "application/zip"
+  };
+
+  const cuerpo = new Blob([
+    `--${limite}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`,
+    JSON.stringify(metadata),
+    `\r\n--${limite}\r\nContent-Type: application/zip\r\n\r\n`,
+    archivo,
+    `\r\n--${limite}--`
+  ]);
+
+  const respuesta = await fetchOriginal(
+    "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink",
+    {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + token,
+        "Content-Type": "multipart/related; boundary=" + limite
+      },
+      body: cuerpo
+    }
+  );
+
+  if (!respuesta.ok) {
+    throw new Error("Google Drive rechazó el ZIP. HTTP " + respuesta.status);
+  }
+
+  const resultado = await respuesta.json();
+
+  return {
+    publicado: true,
+    nombre: resultado.name,
+    enlace: resultado.webViewLink
+  };
+}
   async function calendarioListar(a) {
     const n = Math.min(Math.max(Number(a.dias) || 7, 1), 60);
     const q = new URLSearchParams({
