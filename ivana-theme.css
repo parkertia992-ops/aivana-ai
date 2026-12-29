@@ -744,6 +744,13 @@ body:not(:has(#chat > *))::after {
   box-shadow: none;
   background: transparent;
 }
+.composer-plus:hover,
+.composer-plus:focus,
+.composer-plus:active {
+  border: none !important;
+  outline: none;
+  box-shadow: none;
+}
 #adjuntar.composer-plus:hover {
   background: #29445E !important;
 }
