@@ -1060,3 +1060,185 @@ body:not(:has(#chat > *))::after {
     min-width: 0;
   }
 }
+
+
+/* Menú de herramientas del compositor */
+.composer-plus-wrap {
+  position: relative;
+}
+
+.menu-herramientas {
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(680px, 75vh);
+  overflow-y: auto;
+  background: #142437;
+  border: 1px solid #293B50;
+  border-radius: 16px;
+  box-shadow: 0 18px 55px rgba(0, 0, 0, .42);
+  color: #E5ECF4;
+  padding: 16px;
+}
+
+.menu-herramientas .herramientas-cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 2px 0 12px;
+}
+
+.menu-herramientas .herramientas-titulo {
+  color: #E5ECF4;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.menu-herramientas .herramientas-cabecera > span {
+  color: #91A5BB;
+  font-size: 11px;
+}
+
+.menu-herramientas .herramientas-atajos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.menu-herramientas .herramientas-atajos button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #DCE6F0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-herramientas .herramientas-atajos button:hover {
+  background: #20364C;
+}
+
+.menu-herramientas button:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+
+.menu-herramientas button > svg {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+
+.menu-herramientas button > span:not(.plugin-mini-logo) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+
+.menu-herramientas button strong {
+  color: #E5ECF4;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.menu-herramientas button small {
+  color: #91A5BB;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.menu-herramientas .herramientas-separador {
+  height: 1px;
+  background: #293B50;
+  margin: 14px 0;
+}
+
+.menu-herramientas .plugins-categorias section {
+  margin-top: 14px;
+}
+
+.menu-herramientas .plugins-categorias h4 {
+  color: #A8B7C9;
+  font-size: 11px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.menu-herramientas .plugins-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.menu-herramientas .plugin-mini {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #192D42;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-herramientas .plugin-mini:hover {
+  background: #203B55;
+  border-color: #354E68;
+}
+
+.menu-herramientas .plugin-mini-logo {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: #263E56;
+  color: #E5ECF4;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.menu-herramientas .plugin-mini-logo img {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  filter: invert(1);
+}
+
+.menu-herramientas .plugin-mini-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+
+.menu-herramientas .plugin-mini-texto strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-herramientas .plugin-mini-texto small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .menu-herramientas {
+    width: calc(100vw - 24px);
+    max-height: 70vh;
+  }
+}
+
