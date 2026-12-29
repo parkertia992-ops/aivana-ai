@@ -388,8 +388,71 @@ herramienta(
       Array.isArray(cuerpo.tools);
     if (!aplica) return fetchOriginal(input, init);
 
-    const nombresActuales = cuerpo.tools.map(t => t.function && t.function.name);
-    cuerpo.tools = cuerpo.tools.concat(DEFINICIONES.filter(d => !nombresActuales.includes(d.function.name)));
+  const mensajesUsuario = cuerpo.messages
+  .filter(m => m.role === 'user')
+  .slice(-4)
+  .map(m => {
+    if (typeof m.content === 'string') return m.content;
+    if (Array.isArray(m.content)) {
+      return m.content
+        .filter(p => p.type === 'text')
+        .map(p => p.text || '')
+        .join('\n');
+    }
+    return '';
+  })
+  .join('\n');
+
+const hayRepositorio = cuerpo.messages.some(m =>
+  m.role === 'system' &&
+  typeof m.content === 'string' &&
+  m.content.includes('REPOSITORIO DE GITHUB:')
+);
+
+const hayAdjuntos = cuerpo.messages.some(m =>
+  m.role === 'user' &&
+  typeof m.content === 'string' &&
+  m.content.includes('ARCHIVO ADJUNTO:')
+);
+
+const quiereCopiarArchivo =
+  /(?:drive|documento de google|google docs).{0,120}(?:archivo|repositorio|worker\.js|\.js\b|c[oó]digo)|(?:archivo|repositorio|worker\.js|\.js\b|c[oó]digo).{0,120}(?:drive|documento de google|google docs)/is
+    .test(mensajesUsuario) &&
+  (hayRepositorio || hayAdjuntos);
+
+const nombresActuales = cuerpo.tools.map(t => t.function?.name);
+
+if (quiereCopiarArchivo) {
+  // Impide que el modelo intente enviar miles de caracteres en "contenido".
+  cuerpo.tools = cuerpo.tools.filter(
+    t => t.function?.name !== 'drive_crear_documento'
+  );
+
+  const nombresDisponibles = cuerpo.tools.map(t => t.function?.name);
+
+  cuerpo.tools = cuerpo.tools.concat(
+    DEFINICIONES.filter(d =>
+      d.function.name === 'drive_crear_documento_desde_archivo' &&
+      !nombresDisponibles.includes(d.function.name)
+    )
+  );
+
+  cuerpo.messages.unshift({
+    role: 'system',
+    content:
+      'El usuario quiere copiar un archivo existente a Google Drive. ' +
+      'DEBES utilizar drive_crear_documento_desde_archivo. ' +
+      'Envía únicamente el nombre exacto del archivo en el campo archivo. ' +
+      'Está prohibido enviar el código fuente o el contenido del archivo como argumento. ' +
+      'No utilices drive_crear_documento.'
+  });
+} else {
+  cuerpo.tools = cuerpo.tools.concat(
+    DEFINICIONES.filter(d =>
+      !nombresActuales.includes(d.function.name)
+    )
+  );
+}
 
     for (let vuelta = 0; vuelta < 5; vuelta++) {
     let resp = await fetchOriginal(
@@ -397,25 +460,6 @@ herramienta(
   Object.assign({}, init, { body: JSON.stringify(cuerpo) })
 );
 
-// Groq puede rechazar una llamada cuando el modelo genera argumentos JSON inválidos.
-if (!resp.ok && resp.status === 400) {
-  const errorGroq = await resp.clone().json().catch(() => null);
-  const mensajeError = errorGroq?.error?.message || "";
-
-  const errorArgumentos =
-    errorGroq?.error?.code === "tool_use_failed" ||
-    /Failed to parse tool call arguments as JSON/i.test(mensajeError);
-
-  if (errorArgumentos) {
-    // Un solo reintento con menor temperatura para mejorar el formato.
-    cuerpo.temperature = 0.2;
-
-    resp = await fetchOriginal(
-      input,
-      Object.assign({}, init, { body: JSON.stringify(cuerpo) })
-    );
-  }
-}
 
 if (!resp.ok) return resp;
       let data = null;
