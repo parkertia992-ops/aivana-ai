@@ -24,14 +24,12 @@ async function esUsuarioPermitido(req, env) {
   return true; // Responde directo sin latencia de Supabase
 }
 
-// 1. CHAT CON DEEPSEEK
 // 1. CHAT INTELIGENTE (DeepSeek para texto + OpenAI GPT-4o-mini automático para imágenes)
 async function manejarChat(req, env) {
   if (req.method !== 'POST') return json(405, { error: 'Método no permitido' });
   try {
     const body = await req.json();
 
-    // Detectar si algún mensaje contiene imágenes (base64 o URL)
     const tieneImagenes = Array.isArray(body.messages) && body.messages.some(m =>
       Array.isArray(m.content) && m.content.some(c => c.type === 'image_url')
     );
@@ -40,7 +38,6 @@ async function manejarChat(req, env) {
       if (!env.OPENAI_API_KEY) {
         return json(500, { error: { message: 'Falta OPENAI_API_KEY en Cloudflare para ver imágenes' } });
       }
-      // Si el usuario mandó solo la imagen sin texto, añadimos instrucción por defecto
       body.messages.forEach(m => {
         if (Array.isArray(m.content)) {
           const hayTexto = m.content.some(c => c.type === 'text' && c.text && c.text.trim() !== '');
@@ -72,7 +69,6 @@ async function manejarChat(req, env) {
       });
     }
 
-    // Flujo normal de solo texto con DeepSeek
     if (!env.DEEPSEEK_API_KEY) {
       return json(500, { error: { message: 'Falta DEEPSEEK_API_KEY en Cloudflare' } });
     }
@@ -119,10 +115,11 @@ async function manejarGenerarImagen(req, env) {
         Authorization: 'Bearer ' + env.OPENAI_API_KEY.trim(),
       },
       body: JSON.stringify({
-        model: 'gpt-image-2.5-sunburst',
+        model: 'dall-e-3',
         prompt,
-        quality: 'medium',
+        quality: 'standard',
         size: '1024x1024',
+        response_format: 'b64_json',
         n: 1,
       }),
     });
@@ -267,32 +264,32 @@ async function make(accion, datos, env) {
 }
 
 async function manejarConectores(req, env) {
-  if (req.method !== 'POST') return json(405, { ok: false, error: 'Método no permitido' });
-  try {
-    if (!(await esUsuarioPermitido(req, env))) {
-      return json(401, { ok: false, error: 'Esta cuenta no tiene conectores' });
-    }
-    const { servicio, accion, datos } = await req.json();
-    if (servicio === 'estado') {
-      return json(200, {
-        ok: true,
-        resultado: {
-          github: !!env.GITHUB_TOKEN,
-          slack: !!env.SLACK_WEBHOOK_URL,
-          hubspot: !!env.HUBSPOT_TOKEN,
-          figma: !!env.FIGMA_TOKEN,
-          zapier: !!env.ZAPIER_WEBHOOK_URL,
-          make: !!env.MAKE_WEBHOOK_URL,
-        },
-      });
-    }
-    const d = datos || {};
-    let resultado;
-    if (servicio === 'github') resultado = await github(accion, d, env);
-    else if (servicio === 'slack') resultado = await slack(accion, d, env);
-    else if (servicio === 'hubspot') resultado = await hubspot(accion, d, env);
-    else if (servicio === 'figma') resultado = await figma(accion, d, env);
-    else if (servicio === 'zapier') resultado = await zapier(accion, d, env);
+if (req.method !== 'POST') return json(405, { ok: false, error: 'Método no permitido' });
+try {
+if (!(await esUsuarioPermitido(req, env))) {
+return json(401, { ok: false, error: 'Esta cuenta no tiene conectores' });
+}
+const { servicio, accion, datos } = await req.json();
+if (servicio === 'estado') {
+return json(200, {
+ok: true,
+resultado: {
+github: !!env.GITHUB_TOKEN,
+slack: !!env.SLACK_WEBHOOK_URL,
+hubspot: !!env.HUBSPOT_TOKEN,
+figma: !!env.FIGMA_TOKEN,
+zapier: !!env.ZAPIER_WEBHOOK_URL,
+make: !!env.MAKE_WEBHOOK_URL,
+},
+});
+  }
+const d = datos || {};
+let resultado;
+if (servicio === 'github') resultado = await github(accion, d, env);
+else if (servicio === 'slack') resultado = await slack(accion, d, env);
+else if (servicio === 'hubspot') resultado = await hubspot(accion, d, env);
+else if (servicio === 'figma') resultado = await figma(accion, d, env);
+else if (servicio === 'zapier') resultado = await zapier(accion, d, env);
 else if (servicio === 'make') resultado = await make(accion, d, env);
 else return json(400, { ok: false, error: 'Servicio no válido' });
 return json(200, { ok: true, resultado });
@@ -300,27 +297,51 @@ return json(200, { ok: true, resultado });
 return json(500, { ok: false, error: e.message });
 }
 }
-// 4. ENRUTADOR PRINCIPAL
+async function manejarNavegadorNube(req, env) {
+if (req.method !== 'POST') return json(405, { ok: false, error: 'Método no permitido' });
+try {
+if (!env.BROWSERBASE_API_KEY || !env.BROWSERBASE_PROJECT_ID) {
+return json(500, { ok: false, error: 'Faltan claves de Browserbase en Cloudflare' });
+}
+const headers = {
+'x-bb-api-key': env.BROWSERBASE_API_KEY.trim(),
+'Content-Type': 'application/json',
+};
+const urlSesion = construirUrl('api', 'browserbase.com', '/v1/sessions');
+const rSesion = await fetch(urlSesion, {
+method: 'POST',
+  headers,
+body: JSON.stringify({ projectId: env.BROWSERBASE_PROJECT_ID.trim() }),
+});
+const sesion = await rSesion.json();
+if (!rSesion.ok) throw new Error(sesion.message || 'No se pudo iniciar la sesión virtual');
+const urlDebug = construirUrl('api', 'browserbase.com', '/v1/sessions/' + sesion.id + '/debug');
+const rDebug = await fetch(urlDebug, { headers });
+const debug = await rDebug.json();
+return json(200, {
+ok: true,
+sessionId: sesion.id,
+liveUrl: debug.debuggerFullscreenUrl || debug.debuggerUrl,
+});
+} catch (e) {
+return json(500, { ok: false, error: e.message });
+}
+}
 export default {
 async fetch(request, env) {
 const url = new URL(request.url);
 if (url.pathname === '/.netlify/functions/conectores') {
 return manejarConectores(request, env);
 }
-if (url.pathname === '/.netlify/functions/chat') {  
+if (url.pathname === '/.netlify/functions/chat') {
 return manejarChat(request, env);
 }
 if (url.pathname === '/.netlify/functions/generar-imagen') {
 return manejarGenerarImagen(request, env);
 }
-      if (url.pathname === '/.netlify/functions/navegador-nube') {
-      return manejarNavegadorNube(request, env);
-    }
-
+if (url.pathname === '/.netlify/functions/navegador-nube') {
+return manejarNavegadorNube(request, env);
+}
 return env.ASSETS.fetch(request);
 },
-};  
-
-    if (url.pathname === '/.netlify/functions/navegador-nube') {
-      return manejarNavegadorNube(request, env);
-    }
+};
