@@ -315,3 +315,21 @@ body {
 body:not(:has(#chat > *))::after {
   color: #E5ECF4 !important;
 }
+
+.av-btn-nuevo-destacado {
+  background: linear-gradient(135deg, #20364B, #192B3E) !important;
+  color: #E5ECF4 !important;
+  border: 1px solid #30465D !important;
+}
+
+.av-btn-nuevo-destacado span {
+  color: #E5ECF4 !important;
+}
+
+.av-btn-nuevo-destacado svg {
+  color: #B8CADD !important;
+}
+
+.av-btn-nuevo-destacado:hover {
+  background: #29445E !important;
+}
