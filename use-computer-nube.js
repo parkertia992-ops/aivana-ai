@@ -1,11 +1,10 @@
-// use-computer-nube.js - Ejecución automática sin superposición
+// use-computer-nube.js - Ejecución automática sin superposición ni cartel de desconexión
 (function () {
   'use strict';
 
   let sesionActualId = null;
 
   function alternarModalOriginal(mostrar) {
-    // Oculta o muestra el modal blanco original de Use computer para que nunca se superponga
     const tituloUse = Array.from(document.querySelectorAll('h1, h2, h3, div')).find(
       el => el.children.length === 0 && el.textContent.trim() === 'Use computer'
     );
@@ -24,7 +23,7 @@
 
   function mostrarVisorNube(liveUrl, sessionId, textoPaso) {
     sesionActualId = sessionId;
-    alternarModalOriginal(false); // Oculta el modal blanco de atrás
+    alternarModalOriginal(false);
 
     let modal = document.getElementById('av-visor-nube');
     if (!modal) {
@@ -46,13 +45,13 @@
               <button id="av-cerrar-nube" style="background:#ef4444;color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:500;">Cerrar sesión</button>
             </div>
           </div>
-          <iframe id="av-iframe-nube" src="" style="flex:1;width:100%;border:none;background:#fff;" allow="clipboard-read; clipboard-write"></iframe>
+          <iframe id="av-iframe-nube" src="about:blank" style="flex:1;width:100%;border:none;background:#fff;" allow="clipboard-read; clipboard-write"></iframe>
         </div>`;
       document.body.appendChild(modal);
 
       document.getElementById('av-minimizar-nube').onclick = () => {
         modal.style.display = 'none';
-        alternarModalOriginal(true); // Muestra de nuevo la lista de pasos
+        alternarModalOriginal(true);
       };
 
       document.getElementById('av-cerrar-nube').onclick = () => {
@@ -64,7 +63,7 @@
     }
 
     const iframe = document.getElementById('av-iframe-nube');
-    if (liveUrl && iframe.src !== liveUrl) iframe.src = liveUrl;
+    if (liveUrl) iframe.src = liveUrl;
     document.getElementById('av-estado-nube').textContent = textoPaso || 'Ejecutando orden...';
     modal.style.display = 'flex';
   }
@@ -107,15 +106,17 @@
       btn.disabled = true;
 
       try {
+        // 1. Crear sesión si no existe (sin conectar el iframe aún para no chocar WebSocket)
         if (!sesionActualId) {
           const r = await fetch('/.netlify/functions/navegador-nube', { method: 'POST' });
           const datos = await r.json();
           if (!r.ok || !datos.ok) throw new Error(datos.error || 'Error iniciando nube');
-          mostrarVisorNube(datos.liveUrl, datos.sessionId, 'Ejecutando: ' + paso.orden);
+          mostrarVisorNube('about:blank', datos.sessionId, 'Ejecutando en la nube: ' + paso.orden);
         } else {
-          mostrarVisorNube(null, sesionActualId, 'Ejecutando: ' + paso.orden);
+          mostrarVisorNube('about:blank', sesionActualId, 'Ejecutando en la nube: ' + paso.orden);
         }
 
+        // 2. El Worker navega y ejecuta la orden en la nube
         const rOrden = await fetch('/.netlify/functions/orden-nube', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -124,13 +125,16 @@
         const resOrden = await rOrden.json();
         if (!rOrden.ok || !resOrden.ok) throw new Error(resOrden.error || 'No se pudo ejecutar el paso');
 
+        // 3. Cargar el liveUrl fresco devuelto por worker.js ya con la página abierta
+        if (resOrden.liveUrl) {
+          const iframe = document.getElementById('av-iframe-nube');
+          if (iframe) iframe.src = resOrden.liveUrl;
+        }
+
         paso.nodoEstado.textContent = 'Completado';
         paso.nodoEstado.style.color = '#16a34a';
         const estadoEl = document.getElementById('av-estado-nube');
         if (estadoEl) estadoEl.textContent = 'Completado: ' + paso.orden;
-                const iframe = document.getElementById('av-iframe-nube');
-        if (iframe && iframe.src) iframe.src = iframe.src;
-
       } catch (err) {
         const estadoEl = document.getElementById('av-estado-nube');
         if (estadoEl) estadoEl.textContent = 'Error: ' + err.message;
