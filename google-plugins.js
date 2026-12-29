@@ -485,11 +485,9 @@ const textoSolicitud = typeof ultimoMensaje?.content === "string"
         .map(p => p.text || "")
         .join("\n")
     : "";
-
 const solicitaPublicarZipAdjunto =
   window.aivanaZipActual instanceof File &&
-  /\b(?:publica|publicar|sube|subir|env[ií]a|enviar|manda|mandar|guarda|guardar|pasa|pasar)\b/i.test(textoSolicitud) &&
-  /\b(?:zip|archivo|adjunto|drive|google\s*drive)\b/i.test(textoSolicitud);
+  /\b(?:publica|publicar|sube|subir|env[ií]a|enviar|manda|mandar|guarda|guardar|pasa|pasar)\b/i.test(textoSolicitud);
 
 const solicitaZipDrive =
   /\b(?:drive|google\s*drive)\b/i.test(textoSolicitud) &&
@@ -509,10 +507,16 @@ if (Array.isArray(cuerpo.tools) && solicitaPublicarZipAdjunto) {
     d.function.name === "drive_subir_zip_adjunto"
   );
 
-  if (herramientaZipAdjunto) {
-    cuerpo.tools.push(herramientaZipAdjunto);
-  }
+if (herramientaZipAdjunto) {
+  cuerpo.tools.push(herramientaZipAdjunto);
 
+  cuerpo.tool_choice = {
+    type: "function",
+    function: {
+      name: "drive_subir_zip_adjunto"
+    }
+  };
+}
   cuerpo.messages.unshift({
     role: "system",
     content:
