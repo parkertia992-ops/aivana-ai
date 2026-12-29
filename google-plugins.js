@@ -204,6 +204,13 @@ async function driveCrearDocumentoDesdeArchivo(a) {
     contenido
   });
 }
+  async function driveSubirRepositorioZip(a) {
+  if (typeof window.aivanaSubirRepositorioZip !== "function") {
+    throw new Error("El sistema de transferencia ZIP todavía no está disponible.");
+  }
+
+  return window.aivanaSubirRepositorioZip(a || {});
+}
   async function calendarioListar(a) {
     const n = Math.min(Math.max(Number(a.dias) || 7, 1), 60);
     const q = new URLSearchParams({
@@ -400,77 +407,53 @@ herramienta(
     }
 
     
-// Detectar solicitudes de copia de archivos a Google Drive
+// Detectar transferencia directa del repositorio a Google Drive.
 const mensajes = Array.isArray(cuerpo.messages) ? cuerpo.messages : [];
 
-const textoMensajes = mensajes.map(m => {
-  if (typeof m.content === 'string') return m.content;
-
-  if (Array.isArray(m.content)) {
-    return m.content
-      .filter(p => p.type === 'text')
-      .map(p => p.text || '')
-      .join('\n');
-  }
-
-  return '';
-}).join('\n');
-
 const ultimoMensaje = mensajes
-  .filter(m => m.role === 'user')
+  .filter(m => m.role === "user")
   .slice(-1)[0];
 
-const textoSolicitud = typeof ultimoMensaje?.content === 'string'
+const textoSolicitud = typeof ultimoMensaje?.content === "string"
   ? ultimoMensaje.content
   : Array.isArray(ultimoMensaje?.content)
     ? ultimoMensaje.content
-        .filter(p => p.type === 'text')
-        .map(p => p.text || '')
-        .join('\n')
-    : '';
+        .filter(p => p.type === "text")
+        .map(p => p.text || "")
+        .join("\n")
+    : "";
 
-const mencionaDrive = /\b(?:drive|google\s*drive|google\s*docs|documento\s+de\s+google)\b/i
-  .test(textoSolicitud);
+const solicitaZipDrive =
+  /\b(?:drive|google\s*drive)\b/i.test(textoSolicitud) &&
+  /\b(?:zip|repositorio|proyecto|c[oó]digo|archivos)\b/i.test(textoSolicitud) &&
+  /\b(?:sube|subir|manda|mandar|env[ií]a|enviar|guarda|guardar|pasa|pasar|exporta|exportar)\b/i.test(textoSolicitud);
 
-const mencionaArchivo = /\b(?:archivo|archivos|adjunto|adjuntos|repositorio|c[oó]digo|documento|\.js\b|\.html\b|\.css\b|\.json\b|\.py\b)\b/i
-  .test(textoSolicitud);
-
-const hayArchivoEnContexto =
-  /(?:REPOSITORIO DE GITHUB:|ARCHIVO ADJUNTO:|[\w.-]+\.(?:js|html|css|json|py|txt|md))/i
-    .test(textoMensajes);
-
-const solicitaCopiaDrive =
-  mencionaDrive &&
-  mencionaArchivo &&
-  hayArchivoEnContexto;
-
-// Si se está copiando un archivo, jamás permitir que Groq
-// reciba la herramienta que exige enviar todo el contenido.
-if (Array.isArray(cuerpo.tools) && solicitaCopiaDrive) {
+if (Array.isArray(cuerpo.tools) && solicitaZipDrive) {
   cuerpo.tools = cuerpo.tools.filter(t =>
     ![
-      'drive_crear_documento',
-      'drive_crear_documento_texto',
-      'drive_crear_documento_desde_archivo'
+      "drive_crear_documento",
+      "drive_crear_documento_texto",
+      "drive_crear_documento_desde_archivo",
+      "drive_subir_repositorio_zip"
     ].includes(t.function?.name)
   );
 
-  const herramientaArchivo = DEFINICIONES.find(d =>
-    d.function.name === 'drive_crear_documento_desde_archivo'
+  const herramientaZip = DEFINICIONES.find(d =>
+    d.function.name === "drive_subir_repositorio_zip"
   );
 
-  if (herramientaArchivo) {
-    cuerpo.tools.push(herramientaArchivo);
+  if (herramientaZip) {
+    cuerpo.tools.push(herramientaZip);
   }
 
   cuerpo.messages.unshift({
-    role: 'system',
+    role: "system",
     content:
-      'El usuario solicita copiar un archivo existente a Google Drive. ' +
-      'Utiliza exclusivamente drive_crear_documento_desde_archivo. ' +
-      'Envía únicamente el nombre del archivo en el campo archivo. ' +
-      'Está prohibido enviar código fuente o contenido del archivo en argumentos. ' +
-      'No utilices drive_crear_documento_texto.'
+      "El usuario solicita transferir el repositorio a Google Drive como ZIP. " +
+      "Utiliza exclusivamente drive_subir_repositorio_zip. " +
+      "No leas ni analices el código. " +
+      "No envíes código ni contenido de archivos como argumentos. " +
+      "La transferencia se realiza directamente desde GitHub."
   });
 }
 // Bloqueo global de la herramienta antigua.
