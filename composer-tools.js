@@ -205,7 +205,7 @@ PLUGINS_EXTERNOS.forEach(p => {
 });
 
  
-  envoltura.appendChild(menu);
+document.body.appendChild(menu);
 
   botonMas.type = "button";
   botonMas.setAttribute("aria-haspopup", "true");
@@ -241,23 +241,25 @@ PLUGINS_EXTERNOS.forEach(p => {
 
 function posicionarMenu() {
   const margen = 16;
-  const ancho = Math.min(440, window.innerWidth - margen * 2);
 
   menu.style.position = "fixed";
-  menu.style.width = ancho + "px";
+  menu.style.boxSizing = "border-box";
+  menu.style.width = `min(440px, calc(100vw - ${margen * 2}px))`;
   menu.style.maxHeight = `calc(100dvh - ${margen * 2}px)`;
-  menu.style.left = ((window.innerWidth - ancho) / 2) + "px";
 
-  const alto = menu.getBoundingClientRect().height;
-
-  const centroVertical = (window.innerHeight - alto) / 2;
-
-  menu.style.top = Math.max(margen, centroVertical - 55) + "px";
+  menu.style.left = "50%";
+  menu.style.top = "50%";
+  menu.style.right = "auto";
   menu.style.bottom = "auto";
+
+  menu.style.transform = "translate(-50%, -50%)";
 }
+  
   function cerrarMenu() {
     menu.classList.remove("abierto");
     botonMas.setAttribute("aria-expanded", "false");
+    menu.style.transform = "";
+menu.style.right = "";
 
     menu.style.top = "";
     menu.style.left = "";
@@ -369,10 +371,14 @@ if (accion === "new-chat") {
 activarFuncion(accion);
   });
 
-  document.addEventListener("click", event => {
-    if (!envoltura.contains(event.target)) cerrarMenu();
-  });
-
+document.addEventListener("click", event => {
+  if (
+    !envoltura.contains(event.target) &&
+    !menu.contains(event.target)
+  ) {
+    cerrarMenu();
+  }
+});
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") cerrarMenu();
   });
