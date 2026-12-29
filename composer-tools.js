@@ -256,13 +256,12 @@ PLUGINS_EXTERNOS.forEach(p => {
     const alto = menu.getBoundingClientRect().height;
   let arriba = rect.top - alto - separacion - 12;
 
-    if (arriba < margen) {
-      arriba = Math.min(
-        window.innerHeight - alto - margen,
-        rect.bottom + separacion
-      );
-    }
-
+if (arriba < margen) {
+  arriba = Math.max(
+    margen,
+    rect.top - 8
+  );
+}
     menu.style.top = Math.max(margen, arriba) + "px";
     menu.style.bottom = "auto";
   }
