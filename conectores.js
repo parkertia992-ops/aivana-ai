@@ -3,8 +3,25 @@
   const URL_CHAT = '/.netlify/functions/chat';
   const URL_CONECTORES = '/.netlify/functions/conectores';
   const fetchAnterior = window.fetch;
-  const NOMBRE_A_SERVICIO = { 'GitHub': 'github', 'Slack': 'slack', 'HubSpot': 'hubspot', 'Figma': 'figma', 'Zapier': 'zapier', 'Make': 'make' };
-  let estado = { github: false, slack: false, hubspot: false, figma: false, zapier: false, make: false };
+const NOMBRE_A_SERVICIO = {
+  'Google': 'google',
+  'Google Workspace': 'google',
+  'GitHub': 'github',
+  'Slack': 'slack',
+  'HubSpot': 'hubspot',
+  'Figma': 'figma',
+  'Zapier': 'zapier',
+  'Make': 'make'
+};
+let estado = {
+  google: false,
+  github: false,
+  slack: false,
+  hubspot: false,
+  figma: false,
+  zapier: false,
+  make: false
+};
 
   // ===== AVISO FLOTANTE =====
   function avisoConector(texto) {
@@ -37,12 +54,60 @@
     if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || 'El conector respondió con error ' + r.status + '.');
     return j.resultado;
   }
+async function iniciarConexionGoogle() {
+  const sb = window.aivanaSupabase;
+  const sesion = sb
+    ? (await sb.auth.getSession()).data.session
+    : null;
 
+  if (!sesion) {
+    throw new Error('Inicia sesión para conectar Google.');
+  }
+
+  const boton = await fetchAnterior('/oauth/google/start', {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + sesion.access_token
+    }
+  });
+
+  let respuesta;
+
+  try {
+    respuesta = await boton.json();
+  } catch {
+    throw new Error('El servidor devolvió una respuesta inválida.');
+  }
+
+  if (!boton.ok || !respuesta.ok || !respuesta.authorization_url) {
+    throw new Error(
+      respuesta.error || 'No se pudo iniciar la conexión de Google.'
+    );
+  }
+
+  window.location.assign(respuesta.authorization_url);
+}
   async function refrescarEstado() {
     try {
-      estado = Object.assign({ github: false, slack: false, hubspot: false, figma: false, zapier: false, make: false }, await llamarConector('estado'));
+    estado = Object.assign({
+  google: false,
+  github: false,
+  slack: false,
+  hubspot: false,
+  figma: false,
+  zapier: false,
+  make: false
+}, await llamarConector('estado'));
     } catch (e) {
-      estado = { github: false, slack: false, hubspot: false, figma: false, zapier: false, make: false };
+    estado = {
+  google: false,
+  github: false,
+  slack: false,
+  hubspot: false,
+  figma: false,
+  zapier: false,
+  make: false
+};
     }
     refrescarPills();
   }
@@ -479,14 +544,44 @@
       card.querySelector('.pl-nombre')?.textContent.trim()
     ];
 
-    if (!clave) return;
+if (!clave) return;
 
-    e.stopImmediatePropagation();
-    e.preventDefault();
+e.stopImmediatePropagation();
+e.preventDefault();
 
-    abrirFormularioConexion(clave);
+if (clave === 'google') {
+  iniciarConexionGoogle().catch(error => {
+    avisoConector(error.message || 'No se pudo conectar Google.');
+  });
+  return;
+}
+
+abrirFormularioConexion(clave);
   }, true);
   function iniciar() {
+    const urlActual = new URL(window.location.href);
+const resultadoGoogle = urlActual.searchParams.get('google_oauth');
+
+if (resultadoGoogle) {
+  urlActual.searchParams.delete('google_oauth');
+
+  history.replaceState(
+    {},
+    document.title,
+    urlActual.pathname + urlActual.search + urlActual.hash
+  );
+
+  const mensajes = {
+    success: 'Google Workspace conectado correctamente.',
+    cancelled: 'Cancelaste la conexión con Google.',
+    invalid: 'La autorización expiró o no es válida. Inténtalo nuevamente.',
+    error: 'No se pudo completar la conexión con Google.'
+  };
+
+  avisoConector(
+    mensajes[resultadoGoogle] || 'Resultado de conexión desconocido.'
+  );
+}
     const grid = document.getElementById('pl-grid');
     if (grid) new MutationObserver(refrescarPills).observe(grid, { childList: true });
     document.addEventListener('click', e => {
