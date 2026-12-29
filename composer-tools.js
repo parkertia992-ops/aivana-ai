@@ -223,6 +223,7 @@ PLUGINS_EXTERNOS.forEach(p => {
     if (!estaAbierto) {
       menu.classList.add("abierto");
       botonMas.setAttribute("aria-expanded", "true");
+      posicionarMenu();
     }
   }, true);
 
@@ -238,9 +239,52 @@ PLUGINS_EXTERNOS.forEach(p => {
 
   const accionesActivas = new Map();
 
+  function posicionarMenu() {
+    const rect = botonMas.getBoundingClientRect();
+    const margen = 16;
+    const separacion = 12;
+    const ancho = Math.min(440, window.innerWidth - margen * 2);
+
+    menu.style.position = "fixed";
+    menu.style.width = ancho + "px";
+    menu.style.maxHeight = Math.max(220, window.innerHeight - margen * 2) + "px";
+    menu.style.left = Math.max(
+      margen,
+      Math.min(rect.left, window.innerWidth - ancho - margen)
+    ) + "px";
+
+    const alto = menu.getBoundingClientRect().height;
+    let arriba = rect.top - alto - separacion;
+
+    if (arriba < margen) {
+      arriba = Math.min(
+        window.innerHeight - alto - margen,
+        rect.bottom + separacion
+      );
+    }
+
+    menu.style.top = Math.max(margen, arriba) + "px";
+    menu.style.bottom = "auto";
+  }
+
+  window.addEventListener("resize", () => {
+    if (menu.classList.contains("abierto")) posicionarMenu();
+  });
+
+  window.addEventListener("scroll", () => {
+    if (menu.classList.contains("abierto")) posicionarMenu();
+  }, true);
+
   function cerrarMenu() {
     menu.classList.remove("abierto");
     botonMas.setAttribute("aria-expanded", "false");
+
+    menu.style.top = "";
+    menu.style.left = "";
+    menu.style.width = "";
+    menu.style.maxHeight = "";
+    menu.style.position = "";
+    menu.style.bottom = "";
   }
 
   function crearFuncionActiva(id, nombre, icono) {
