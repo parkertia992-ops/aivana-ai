@@ -425,6 +425,80 @@ captura: capturaBase64,
 return json(500, { ok: false, error: e.message });
 }
 }
+// 6. INTERACCIÓN EN VIVO SOBRE EL NAVEGADOR EN LA NUBE (Clics, Teclado y Scroll)
+async function manejarInteraccionNube(req, env) {
+  if (req.method !== 'POST') return json(405, { ok: false, error: 'Método no permitido' });
+  try {
+    const { sessionId, tipo, x, y, texto, tecla, deltaY } = await req.json();
+    if (!sessionId || !tipo) return json(400, { ok: false, error: 'Faltan datos' });
+
+    const baseWs = construirUrl('connect', 'browserbase.com', '/');
+    const wsUrl =
+      baseWs +
+      '?apiKey=' + encodeURIComponent(env.BROWSERBASE_API_KEY.trim()) +
+      '&sessionId=' + encodeURIComponent(sessionId);
+
+    const wsResp = await fetch(wsUrl, { headers: { Upgrade: 'websocket' } });
+    const ws = wsResp.webSocket;
+    if (!ws) throw new Error('No se pudo conectar al navegador');
+    ws.accept();
+
+    const enviarCDP = (id, method, params = {}, cdpSessionId = null) =>
+      new Promise(resolve => {
+        const payload = { id, method, params };
+        if (cdpSessionId) payload.sessionId = cdpSessionId;
+        const handler = ev => {
+          try {
+            const msg = JSON.parse(ev.data);
+            if (msg.id === id) {
+              ws.removeEventListener('message', handler);
+              resolve(msg.result || {});
+            }
+          } catch (e) {}
+        };
+        ws.addEventListener('message', handler);
+        ws.send(JSON.stringify(payload));
+        setTimeout(() => resolve({}), 3000);
+      });
+
+    const targets = await enviarCDP(1, 'Target.getTargets');
+    const pagina = (targets.targetInfos || []).find(t => t.type === 'page');
+    let capturaBase64 = '';
+
+    if (pagina) {
+      const adjunto = await enviarCDP(2, 'Target.attachToTarget', {
+        targetId: pagina.targetId,
+        flatten: true,
+      });
+      const sid = adjunto.sessionId;
+      if (sid) {
+        if (tipo === 'clic') {
+          await enviarCDP(3, 'Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }, sid);
+          await enviarCDP(4, 'Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 }, sid);
+          await enviarCDP(5, 'Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 }, sid);
+          await new Promise(r => setTimeout(r, 1200));
+        } else if (tipo === 'escribir' && texto) {
+          await enviarCDP(3, 'Input.insertText', { text: texto }, sid);
+          await enviarCDP(4, 'Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', windowsVirtualKeyCode: 13 }, sid);
+          await enviarCDP(5, 'Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', windowsVirtualKeyCode: 13 }, sid);
+          await new Promise(r => setTimeout(r, 1500));
+        } else if (tipo === 'scroll') {
+          await enviarCDP(3, 'Input.dispatchMouseEvent', { type: 'mouseWheel', x: x || 500, y: y || 300, deltaX: 0, deltaY: deltaY || 400 }, sid);
+          await new Promise(r => setTimeout(r, 600));
+        }
+
+        const shot = await enviarCDP(6, 'Page.captureScreenshot', { format: 'jpeg', quality: 85 }, sid);
+        capturaBase64 = shot.data || '';
+      }
+    }
+
+    try { ws.close(); } catch (e) {}
+    return json(200, { ok: true, captura: capturaBase64 });
+  } catch (e) {
+    return json(500, { ok: false, error: e.message });
+  }
+}
+
 // 6. ENRUTADOR PRINCIPAL
 export default {
 async fetch(request, env) {
