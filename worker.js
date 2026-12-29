@@ -503,9 +503,10 @@ async function manejarInteraccionNube(req, env) {
 export default {
 async fetch(request, env) {
 const url = new URL(request.url);
-if (url.pathname === '/.netlify/functions/conectores') {
-return manejarConectores(request, env);
-}
+    if (url.pathname === '/.netlify/functions/interactuar-nube') {
+      return manejarInteraccionNube(request, env);
+    }
+
 if (url.pathname === '/.netlify/functions/chat') {
 return manejarChat(request, env);
 }
