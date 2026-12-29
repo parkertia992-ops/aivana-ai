@@ -106,14 +106,14 @@
       btn.disabled = true;
 
       try {
-        // 1. Crear sesión si no existe (sin conectar el iframe aún para no chocar WebSocket)
+             // 1. Crear sesión y cargar su liveUrl inicial
         if (!sesionActualId) {
           const r = await fetch('/.netlify/functions/navegador-nube', { method: 'POST' });
           const datos = await r.json();
           if (!r.ok || !datos.ok) throw new Error(datos.error || 'Error iniciando nube');
-          mostrarVisorNube('about:blank', datos.sessionId, 'Ejecutando en la nube: ' + paso.orden);
+          mostrarVisorNube(datos.liveUrl, datos.sessionId, 'Ejecutando en la nube: ' + paso.orden);
         } else {
-          mostrarVisorNube('about:blank', sesionActualId, 'Ejecutando en la nube: ' + paso.orden);
+          mostrarVisorNube(null, sesionActualId, 'Ejecutando en la nube: ' + paso.orden);
         }
 
         // 2. El Worker navega y ejecuta la orden en la nube
