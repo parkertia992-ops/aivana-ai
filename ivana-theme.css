@@ -295,3 +295,19 @@ body {
 #abrir-plugins:hover {
   background: #1B3045 !important;
 }
+
+.av-btn-nuevo-destacado {
+  background: linear-gradient(135deg, #20364B, #192B3E) !important;
+  color: #E5ECF4 !important;
+  border: 1px solid #30465D !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.av-btn-nuevo-destacado:hover {
+  background: #29445E !important;
+  border-color: #3B5873 !important;
+}
+
+.av-btn-nuevo-destacado svg {
+  color: #C0D0E0 !important;
+}
