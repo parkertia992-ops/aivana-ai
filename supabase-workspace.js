@@ -338,10 +338,12 @@
       usuarioId = null;
       listo = false;
 
-      mostrarBloqueo(
+          mostrarBloqueo(
         'Cerraste sesión. Inicia sesión para continuar.'
       );
 
+      // Descarta cualquier carga pendiente de la cuenta anterior.
+      window.location.reload();
       return;
     }
 
