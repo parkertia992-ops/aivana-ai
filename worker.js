@@ -425,6 +425,20 @@ async function manejarOrdenNube(req, env) {
     }
 
     try { ws.close(); } catch (e) {}
+
+    // Obtener la URL en vivo fresca después de cerrar el WebSocket del Worker
+    const urlDebug = construirUrl('api', 'browserbase.com', '/v1/sessions/' + sessionId + '/debug');
+    const rDebug = await fetch(urlDebug, {
+      headers: { 'x-bb-api-key': env.BROWSERBASE_API_KEY.trim() },
+    });
+    const debug = await rDebug.json();
+
+    return json(200, {
+      ok: true,
+      mensaje: 'Ejecutado: ' + (plan.url || instruccion),
+      liveUrl: debug.debuggerFullscreenUrl || debug.debuggerUrl || '',
+    });
+
     return json(200, { ok: true, mensaje: 'Ejecutado: ' + (plan.url || instruccion) });
   } catch (e) {
     return json(500, { ok: false, error: e.message });
