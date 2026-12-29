@@ -310,8 +310,8 @@ async function driveCrearDocumentoDesdeArchivo(a) {
     ['consulta'], driveBuscar);
 
 herramienta(
-  'drive_crear_documento',
-  'Crea un Documento de Google en Drive con texto nuevo generado por la IA. Úsala para documentos redactados desde cero. NO la uses para copiar archivos adjuntos ni archivos de un repositorio.',
+  'drive_crear_documento_texto',
+  'Crea un Documento de Google en Drive con texto nuevo redactado por la IA. Úsala únicamente para documentos creados desde cero. Nunca la uses para copiar archivos existentes.',
   {
     nombre: T('Nombre del documento'),
     contenido: T('Texto del documento generado por la IA')
@@ -419,7 +419,10 @@ const quiereCopiarArchivo =
   /(?:drive|documento de google|google docs).{0,120}(?:archivo|repositorio|worker\.js|\.js\b|c[oó]digo)|(?:archivo|repositorio|worker\.js|\.js\b|c[oó]digo).{0,120}(?:drive|documento de google|google docs)/is
     .test(mensajesUsuario) &&
   (hayRepositorio || hayAdjuntos);
-
+// Nunca permitir que el modelo utilice la herramienta antigua.
+cuerpo.tools = cuerpo.tools.filter(
+  t => t.function?.name !== 'drive_crear_documento'
+);
 const nombresActuales = cuerpo.tools.map(t => t.function?.name);
 
 if (quiereCopiarArchivo) {
