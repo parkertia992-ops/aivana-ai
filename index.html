@@ -673,23 +673,26 @@ function renderizarUsuario(elemento, texto) {
 
 
 
-  // ===== SERPER (búsqueda web) =====
-const SERPER_KEY = "b9d2cb9dc2e84587df32a94f4f8d0942edb2c97c"; 
+ 
+async function buscarWeb(consulta) {
+  const res = await fetch("/.netlify/functions/buscar-web", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ consulta })
+  });
 
-const HERRAMIENTAS = [{
-  type: "function",
-  function: {
-    name: "buscar_web",
-    description: "Busca en Google información actual: noticias, precios, eventos recientes, documentación o cualquier dato que no conozcas con certeza.",
-    parameters: {
-      type: "object",
-      properties: {
-        consulta: { type: "string", description: "Texto a buscar en Google" }
-      },
-      required: ["consulta"]
-    }
+  const datos = await res.json();
+
+  if (!res.ok || !datos.ok) {
+    throw new Error(datos.error || `Error de búsqueda HTTP ${res.status}`);
   }
-}];
+
+  return (datos.results || []).map((r, i) =>
+    `${i + 1}. ${r.title}\n${r.link}\n${r.snippet}\n`
+  ).join("\n") || "Sin resultados.";
+}
 
 async function buscarWeb(consulta) {
   const res = await fetch("https://google.serper.dev/search", {
