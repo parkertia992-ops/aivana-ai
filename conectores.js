@@ -234,12 +234,12 @@ async function iniciarConexionGoogle() {
     if (!url.endsWith(URL_CHAT) || !init || typeof init.body !== 'string') return fetchAnterior(input, init);
     let cuerpo;
     try { cuerpo = JSON.parse(init.body); } catch (e) { return fetchAnterior(input, init); }
-    const aplica =
-      cuerpo.model === 'deepseek-chat' &&
-      !cuerpo.stream &&
-      Array.isArray(cuerpo.messages) &&
-      Array.isArray(cuerpo.tools) &&
-      cuerpo.tools.some(t => t.function && t.function.name === 'buscar_web');
+const aplica =
+  cuerpo.model === 'openai/gpt-oss-120b' &&
+  !cuerpo.stream &&
+  Array.isArray(cuerpo.messages) &&
+  Array.isArray(cuerpo.tools) &&
+  cuerpo.tools.some(t => t.function && t.function.name === 'buscar_web');
     if (!aplica) return fetchAnterior(input, init);
     await refrescarEstado();
     const activas = HERRAMIENTAS.filter(h => estado[h.servicio]);
