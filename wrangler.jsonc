@@ -5,5 +5,12 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "AIVANA_DB",
+      "database_name": "google-oauth-state",
+      "database_id": "d820c143096845bf9d88d2f84c03a3c6"
+    }
+  ]
 }
