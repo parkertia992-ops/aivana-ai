@@ -1424,3 +1424,18 @@ body:not(:has(#chat > *))::after {
   }
 }
 
+#adjuntar,
+#adjuntar:hover,
+#adjuntar:focus,
+#adjuntar:focus-visible,
+#adjuntar:active,
+.composer-plus-wrap,
+.composer-plus-wrap:focus-within {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+#adjuntar {
+  background: transparent !important;
+}
