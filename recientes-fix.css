@@ -1,0 +1,42 @@
+.barra button.av-btn-recientes {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+
+  color: #B9C8D8 !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+
+  transition: background-color 0.18s ease, color 0.18s ease !important;
+}
+
+.barra button.av-btn-recientes:hover,
+.barra button.av-btn-recientes:focus,
+.barra button.av-btn-recientes:focus-visible,
+.barra button.av-btn-recientes:active {
+  background: #1B3045 !important;
+  background-color: #1B3045 !important;
+  background-image: none !important;
+
+  color: #FFFFFF !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.barra button.av-btn-recientes span,
+.barra button.av-btn-recientes svg {
+  color: inherit !important;
+}
+
+.barra button.av-btn-recientes svg {
+  stroke: currentColor !important;
+}
