@@ -840,6 +840,120 @@ async function make(accion, datos, env) {
 }
 
 
+async function googleGmail(accion, datos, credenciales) {
+  if (accion !== 'buscar_mensajes') {
+    throw new Error('Acción de Gmail no válida');
+  }
+
+  const consulta = String(datos.consulta || '').trim().slice(0, 500);
+
+  if (!consulta) {
+    throw new Error('Escribe qué correos quieres buscar.');
+  }
+
+  const limiteSolicitado = Number(datos.limite || 10);
+  const limite = Number.isFinite(limiteSolicitado)
+    ? Math.min(20, Math.max(1, Math.floor(limiteSolicitado)))
+    : 10;
+
+  const token = String(credenciales.access_token || '').trim();
+
+  if (!token) {
+    throw new Error('No hay un token de acceso válido para Gmail.');
+  }
+
+  const parametros = new URLSearchParams({
+    q: consulta,
+    maxResults: String(limite)
+  });
+
+  const respuestaLista = await fetch(
+    'https://gmail.googleapis.com/gmail/v1/users/me/messages?' + parametros,
+    {
+      headers: {
+        Authorization: 'Bearer ' + token
+      }
+    }
+  );
+
+  const textoLista = await respuestaLista.text();
+  let lista;
+
+  try {
+    lista = JSON.parse(textoLista);
+  } catch {
+    throw new Error('Gmail devolvió una respuesta inválida.');
+  }
+
+  if (!respuestaLista.ok) {
+    throw new Error(
+      lista.error?.message || 'Gmail respondió con error ' + respuestaLista.status
+    );
+  }
+
+  const mensajes = lista.messages || [];
+
+  const resultados = await Promise.all(
+    mensajes.map(async mensaje => {
+      const respuestaMensaje = await fetch(
+        'https://gmail.googleapis.com/gmail/v1/users/me/messages/' +
+          encodeURIComponent(mensaje.id) +
+          '?format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Subject&metadataHeaders=Date',
+        {
+          headers: {
+            Authorization: 'Bearer ' + token
+          }
+        }
+      );
+
+      const textoMensaje = await respuestaMensaje.text();
+      let detalle;
+
+      try {
+        detalle = JSON.parse(textoMensaje);
+      } catch {
+        throw new Error('Gmail devolvió datos inválidos al consultar un correo.');
+      }
+
+      if (!respuestaMensaje.ok) {
+        throw new Error(
+          detalle.error?.message ||
+          'No se pudo consultar un correo de Gmail.'
+        );
+      }
+
+      const cabeceras = detalle.payload?.headers || [];
+
+      function obtenerCabecera(nombre) {
+        const encontrada = cabeceras.find(
+          h => String(h.name || '').toLowerCase() === nombre.toLowerCase()
+        );
+
+        return encontrada ? String(encontrada.value || '') : '';
+      }
+
+      return {
+        id: detalle.id || mensaje.id,
+        threadId: detalle.threadId || mensaje.threadId || '',
+        remitente: obtenerCabecera('From'),
+        destinatario: obtenerCabecera('To'),
+        asunto: obtenerCabecera('Subject'),
+        fecha: obtenerCabecera('Date'),
+        fragmento: String(detalle.snippet || '').slice(0, 500),
+        etiquetas: Array.isArray(detalle.labelIds)
+          ? detalle.labelIds
+          : []
+      };
+    })
+  );
+
+  return {
+    total: resultados.length,
+    hayMas: !!lista.nextPageToken,
+    correos: resultados
+  };
+}
+
 async function manejarConectores(req, env) {
   if (req.method !== 'POST') {
     return json(405, {
@@ -911,13 +1025,25 @@ const credenciales = servicio === 'google'
       });
     }
 
-    if (servicio === 'google') {
-      return json(400, {
-        ok: false,
-        error: 'La integración de Google requiere completar su flujo OAuth'
+       if (servicio === 'google') {
+      if (accion === 'buscar_mensajes') {
+        resultado = await googleGmail(
+          accion,
+          d,
+          credenciales
+        );
+      } else {
+        return json(400, {
+          ok: false,
+          error: 'Acción de Google no válida: ' + accion
+        });
+      }
+
+      return json(200, {
+        ok: true,
+        resultado
       });
     }
-
     const entornoUsuario = {
       ...env,
       GITHUB_TOKEN: servicio === 'github' ? credenciales.token : undefined,
