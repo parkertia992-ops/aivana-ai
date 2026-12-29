@@ -65,12 +65,19 @@
 
     if (!archivo || !/\.zip$/i.test(archivo.name)) return;
 
-    e.stopImmediatePropagation();
+  e.stopImmediatePropagation();
 
-    mostrarAviso(archivo.name);
+window.aivanaZipActual = archivo;
 
-    // El ZIP no entra al flujo de adjuntos del chat.
-    input.value = '';
+window.aivanaZipInfo = {
+  nombre: archivo.name,
+  tamano: archivo.size,
+  tipo: 'application/zip'
+};
+
+mostrarAviso(archivo.name);
+
+input.value = '';
   }, true);
 
 })();
