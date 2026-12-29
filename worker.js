@@ -313,6 +313,10 @@ return manejarChat(request, env);
 if (url.pathname === '/.netlify/functions/generar-imagen') {
 return manejarGenerarImagen(request, env);
 }
+      if (url.pathname === '/.netlify/functions/navegador-nube') {
+      return manejarNavegadorNube(request, env);
+    }
+
 return env.ASSETS.fetch(request);
 },
 };  
