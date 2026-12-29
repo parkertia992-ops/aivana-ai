@@ -1,0 +1,255 @@
+
+:root {
+  color-scheme: dark;
+
+  --iv-bg: #0C1725;
+  --iv-sidebar: #101C2B;
+  --iv-surface: #142437;
+  --iv-surface-hover: #1B3045;
+  --iv-input: #15283B;
+
+  --iv-border: #293B50;
+  --iv-border-soft: #223348;
+
+  --iv-text: #E5ECF4;
+  --iv-text-secondary: #A8B7C9;
+  --iv-muted: #778BA3;
+
+  --iv-accent: #42617F;
+  --iv-accent-hover: #527493;
+}
+
+/* Fondo principal */
+html,
+body {
+  background: var(--iv-bg);
+  color: var(--iv-text);
+}
+
+/* Área principal */
+.barrra {
+  background:
+    linear-gradient(
+      135deg,
+      #0C1725 0%,
+      #111F30 55%,
+      #172638 100%
+    );
+  color: var(--iv-text);
+}
+
+/* Barra lateral */
+.barra {
+  background:
+    linear-gradient(
+      180deg,
+      #101C2B,
+      #142437
+    ) !important;
+
+  border-right: 1px solid var(--iv-border);
+  color: var(--iv-text);
+}
+
+#titulo-del-asidebar {
+  color: var(--iv-text);
+}
+
+/* Navegación */
+#abrir-biblioteca,
+#boton-proyectos,
+#abrir-plugins {
+  color: var(--iv-text-secondary);
+}
+
+#abrir-biblioteca:hover,
+#boton-proyectos:hover,
+#abrir-plugins:hover {
+  background: var(--iv-surface-hover);
+}
+
+#abrir-biblioteca h4,
+#boton-proyectos h4,
+#abrir-plugins span {
+  color: var(--iv-text-secondary);
+}
+
+#lista-conversaciones {
+  scrollbar-color: #354A60 transparent;
+}
+
+.item-conv {
+  color: var(--iv-text-secondary);
+}
+
+.item-conv:hover {
+  background: var(--iv-surface-hover);
+}
+
+.item-conv.activa {
+  background: #20354B;
+  color: var(--iv-text);
+}
+
+/* Barra superior móvil */
+.topbar {
+  background: var(--iv-sidebar);
+  color: var(--iv-text);
+  border-bottom-color: var(--iv-border);
+}
+
+#menu {
+  color: var(--iv-text);
+}
+
+/* Conversación: conservamos las burbujas de usuario */
+.burbuja.ia {
+  background: #192A3D;
+  color: var(--iv-text);
+}
+
+.burbuja.usuario {
+  background: #365875;
+  color: #FFFFFF;
+}
+
+/* Tablas dentro de las respuestas */
+.burbuja.ia th {
+  background: #26394D;
+  color: var(--iv-text);
+}
+
+.burbuja.ia td {
+  background: #17283B;
+  color: var(--iv-text);
+  border-color: var(--iv-border);
+}
+
+/* Código */
+.bloque-codigo {
+  background: #101D2C;
+  border-color: var(--iv-border);
+}
+
+.cabecera-codigo {
+  background: #1B2D41;
+  color: var(--iv-text-secondary);
+}
+
+.cabecera-codigo button {
+  color: var(--iv-text-secondary);
+}
+
+.cabecera-codigo button:hover {
+  background: #2A4057;
+  color: white;
+}
+
+.bloque-codigo code {
+  color: #D8E4F2;
+}
+
+/* Enlaces */
+.burbuja.ia a {
+  color: #83B6E3;
+}
+
+/* Compositor */
+.entrada {
+  background: transparent;
+}
+
+#mensaje {
+  background: var(--iv-input);
+  color: var(--iv-text);
+  border: 1px solid var(--iv-border);
+}
+
+#mensaje::placeholder {
+  color: var(--iv-muted);
+}
+
+#mensaje:focus {
+  border-color: #526F8D;
+  outline: none;
+}
+
+#adjuntar,
+#microfono,
+#enviar {
+  color: var(--iv-text-secondary);
+}
+
+#adjuntar:hover,
+#microfono:hover,
+#enviar:hover {
+  background: var(--iv-surface-hover);
+}
+
+/* Selector de modo */
+#boton-modo {
+  color: var(--iv-text-secondary);
+}
+
+#menu-modo {
+  background: #17283B;
+  border: 1px solid var(--iv-border);
+  color: var(--iv-text);
+}
+
+.opcion-modo {
+  color: var(--iv-text);
+}
+
+.opcion-modo:hover {
+  background: var(--iv-surface-hover);
+}
+
+/* Archivos pendientes */
+.chip-archivo {
+  background: #1C3045;
+  border-color: var(--iv-border);
+  color: var(--iv-text);
+}
+
+/* Biblioteca */
+#vista-biblioteca {
+  color: var(--iv-text);
+}
+
+#vista-biblioteca h3 {
+  color: var(--iv-text);
+}
+
+.bib-seccion {
+  color: var(--iv-muted);
+}
+
+.bib-fila {
+  background: #17283B;
+  color: var(--iv-text);
+}
+
+.bib-fila:hover {
+  background: #20364C;
+}
+
+.bib-sub,
+.bib-vacio {
+  color: var(--iv-text-secondary);
+}
+
+/* Scrollbars principales */
+#chat,
+#lista-conversaciones,
+#vista-biblioteca {
+  scrollbar-color: #354A60 transparent;
+}
+
+/* Fondo de escritura móvil */
+@media (max-width: 768px) {
+  #adjuntos,
+  .entrada {
+    background: #101C2B;
+  }
+}
