@@ -188,7 +188,333 @@ async function guardarConexion(usuario, provider, credenciales, env) {
   return 'Conexión guardada de forma segura';
 }
 
+const GOOGLE_REDIRECT_URI =
+  'https://aivana-ai.parkertia992.workers.dev/oauth/google/callback';
 
+const GOOGLE_SCOPES = [
+  'openid',
+  'email',
+  'profile',
+  'https://www.googleapis.com/auth/gmail.modify',
+  'https://www.googleapis.com/auth/gmail.send',
+  'https://www.googleapis.com/auth/drive',
+  'https://www.googleapis.com/auth/spreadsheets',
+  'https://www.googleapis.com/auth/calendar',
+  'https://www.googleapis.com/auth/tasks',
+  'https://www.googleapis.com/auth/contacts'
+];
+
+function bytesABase64Url(bytes) {
+  return aBase64Bytes(bytes)
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '');
+}
+
+async function sha256Hex(texto) {
+  const hash = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(texto)
+  );
+
+  return Array.from(new Uint8Array(hash))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function sha256Base64Url(texto) {
+  const hash = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(texto)
+  );
+
+  return bytesABase64Url(new Uint8Array(hash));
+}
+
+function redirigirGoogle(req, resultado) {
+  const destino = new URL('/', req.url);
+  destino.searchParams.set('google_oauth', resultado);
+
+  return Response.redirect(destino.toString(), 302);
+}
+
+async function iniciarOAuthGoogle(req, env) {
+  if (req.method !== 'POST') {
+    return json(405, {
+      ok: false,
+      error: 'Método no permitido'
+    });
+  }
+
+  try {
+    const usuario = await esUsuarioPermitido(req, env);
+
+    if (!usuario) {
+      return json(401, {
+        ok: false,
+        error: 'Inicia sesión para conectar Google'
+      });
+    }
+
+    if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+      return json(500, {
+        ok: false,
+        error: 'Faltan las credenciales OAuth de Google'
+      });
+    }
+
+    if (!env.AIVANA_DB) {
+      return json(500, {
+        ok: false,
+        error: 'El binding D1 AIVANA_DB no está configurado'
+      });
+    }
+
+    if (!env.AIVANA_CREDENTIALS_KEY) {
+      return json(500, {
+        ok: false,
+        error: 'Falta la clave de cifrado'
+      });
+    }
+
+    const state = bytesABase64Url(
+      crypto.getRandomValues(new Uint8Array(32))
+    );
+
+    const verifier = bytesABase64Url(
+      crypto.getRandomValues(new Uint8Array(32))
+    );
+
+    const challenge = await sha256Base64Url(verifier);
+    const stateHash = await sha256Hex(state);
+
+    const tokenCifrado = await cifrarCredenciales(
+      { token: usuario.token },
+      env
+    );
+
+    const verifierCifrado = await cifrarCredenciales(
+      { verifier },
+      env
+    );
+
+    const ahora = Math.floor(Date.now() / 1000);
+    const expiracion = ahora + 600;
+
+    await env.AIVANA_DB.prepare(
+      `DELETE FROM google_oauth_states
+       WHERE expires_at <= ?`
+    ).bind(ahora).run();
+
+    const insercion = await env.AIVANA_DB.prepare(
+      `INSERT INTO google_oauth_states (
+        state_hash,
+        user_id,
+        supabase_token_ciphertext,
+        code_verifier_ciphertext,
+        expires_at,
+        consumed_at,
+        created_at
+      ) VALUES (?, ?, ?, ?, ?, NULL, ?)`
+    ).bind(
+      stateHash,
+      usuario.id,
+      tokenCifrado,
+      verifierCifrado,
+      expiracion,
+      ahora
+    ).run();
+
+    if (!insercion.success) {
+      throw new Error('No se pudo guardar el estado OAuth');
+    }
+
+    const autorizacion = new URL(
+      'https://accounts.google.com/o/oauth2/v2/auth'
+    );
+
+    autorizacion.searchParams.set(
+      'client_id',
+      env.GOOGLE_CLIENT_ID
+    );
+
+    autorizacion.searchParams.set(
+      'redirect_uri',
+      GOOGLE_REDIRECT_URI
+    );
+
+    autorizacion.searchParams.set('response_type', 'code');
+
+    autorizacion.searchParams.set(
+      'scope',
+      GOOGLE_SCOPES.join(' ')
+    );
+
+    autorizacion.searchParams.set('access_type', 'offline');
+    autorizacion.searchParams.set('include_granted_scopes', 'true');
+    autorizacion.searchParams.set('prompt', 'consent');
+
+    autorizacion.searchParams.set('state', state);
+    autorizacion.searchParams.set('code_challenge', challenge);
+    autorizacion.searchParams.set('code_challenge_method', 'S256');
+
+    return json(200, {
+      ok: true,
+      authorization_url: autorizacion.toString()
+    });
+
+  } catch (error) {
+    return json(500, {
+      ok: false,
+      error: error.message || 'No se pudo iniciar OAuth de Google'
+    });
+  }
+}
+
+async function completarOAuthGoogle(req, env) {
+  if (req.method !== 'GET') {
+    return json(405, {
+      ok: false,
+      error: 'Método no permitido'
+    });
+  }
+
+  try {
+    if (!env.AIVANA_DB) {
+      throw new Error('No está disponible la base D1');
+    }
+
+    if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+      throw new Error('Faltan las credenciales OAuth de Google');
+    }
+
+    const url = new URL(req.url);
+
+    const codigo = url.searchParams.get('code');
+    const state = url.searchParams.get('state');
+    const errorGoogle = url.searchParams.get('error');
+
+    if (errorGoogle) {
+      return redirigirGoogle(req, 'cancelled');
+    }
+
+    if (!codigo || !state || state.length > 512) {
+      return redirigirGoogle(req, 'invalid');
+    }
+
+    const stateHash = await sha256Hex(state);
+    const ahora = Math.floor(Date.now() / 1000);
+
+    const consumo = await env.AIVANA_DB.prepare(
+      `UPDATE google_oauth_states
+       SET consumed_at = ?
+       WHERE state_hash = ?
+         AND consumed_at IS NULL
+         AND expires_at > ?
+       RETURNING user_id,
+                 supabase_token_ciphertext,
+                 code_verifier_ciphertext`
+    ).bind(
+      ahora,
+      stateHash,
+      ahora
+    ).all();
+
+    const fila = consumo.results?.[0];
+
+    if (!fila) {
+      return redirigirGoogle(req, 'invalid');
+    }
+
+    const sesion = await descifrarCredenciales(
+      fila.supabase_token_ciphertext,
+      env
+    );
+
+    const pkce = await descifrarCredenciales(
+      fila.code_verifier_ciphertext,
+      env
+    );
+
+    if (!sesion.token || !pkce.verifier) {
+      throw new Error('No se pudo recuperar la sesión temporal');
+    }
+
+    const usuario = {
+      id: fila.user_id,
+      token: sesion.token
+    };
+
+    const respuestaGoogle = await fetch(
+      'https://oauth2.googleapis.com/token',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: new URLSearchParams({
+          code: codigo,
+          client_id: env.GOOGLE_CLIENT_ID,
+          client_secret: env.GOOGLE_CLIENT_SECRET,
+          redirect_uri: GOOGLE_REDIRECT_URI,
+          grant_type: 'authorization_code',
+          code_verifier: pkce.verifier
+        })
+      }
+    );
+
+    const datosGoogle = await respuestaGoogle.json();
+
+    if (!respuestaGoogle.ok) {
+      throw new Error(
+        'Google rechazó el intercambio OAuth: ' +
+        (datosGoogle.error_description || datosGoogle.error || 'Error desconocido')
+      );
+    }
+
+    if (!datosGoogle.access_token) {
+      throw new Error('Google no devolvió un access token');
+    }
+
+    const anteriores = await consultarConexion(
+      usuario,
+      'google',
+      env
+    );
+
+    const refreshToken =
+      datosGoogle.refresh_token ||
+      anteriores?.refresh_token;
+
+    if (!refreshToken) {
+      throw new Error(
+        'Google no devolvió un refresh token. Debes volver a autorizar el acceso.'
+      );
+    }
+
+    const credenciales = {
+      access_token: String(datosGoogle.access_token),
+      refresh_token: String(refreshToken),
+      expires_at: String(
+        ahora + Number(datosGoogle.expires_in || 3600)
+      ),
+      token_type: String(datosGoogle.token_type || 'Bearer'),
+      scope: String(datosGoogle.scope || anteriores?.scope || '')
+    };
+
+    await guardarConexion(
+      usuario,
+      'google',
+      credenciales,
+      env
+    );
+
+    return redirigirGoogle(req, 'success');
+
+  } catch (error) {
+    return redirigirGoogle(req, 'error');
+  }
+}
 // 1. CHAT INTELIGENTE (DeepSeek para texto + OpenAI GPT-4o-mini automático para imágenes)
 async function manejarChat(req, env) {
   if (req.method !== 'POST') return json(405, { error: 'Método no permitido' });
@@ -1119,6 +1445,13 @@ const report = informeDatos.choices?.[0]?.message?.content;
 export default {
 async fetch(request, env) {
 const url = new URL(request.url);
+  if (url.pathname === '/oauth/google/start') {
+  return iniciarOAuthGoogle(request, env);
+}
+
+if (url.pathname === '/oauth/google/callback') {
+  return completarOAuthGoogle(request, env);
+}
   if (url.pathname === '/.netlify/functions/buscar-web') {
   return manejarBuscarWeb(request, env);
 }
