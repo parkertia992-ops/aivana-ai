@@ -544,10 +544,294 @@ async function manejarCerrarNavegadorNube(req, env) {
     return json(500, { ok: false, error: e.message });
   }
 }
+
+async function buscarSerper(consulta, env) {
+  if (!env.SERPER_API_KEY) {
+    throw new Error("Falta configurar SERPER_API_KEY en Cloudflare.");
+  }
+
+  const respuesta = await fetch("https://google.serper.dev/search", {
+    method: "POST",
+    headers: {
+      "X-API-KEY": env.SERPER_API_KEY.trim(),
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      q: consulta,
+      gl: "ec",
+      hl: "es",
+      num: 5
+    })
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(`Serper respondió HTTP ${respuesta.status}.`);
+  }
+
+  return respuesta.json();
+}
+
+async function manejarBuscarWeb(req, env) {
+  if (req.method !== "POST") {
+    return json(405, { error: "Método no permitido" });
+  }
+
+  try {
+    const { consulta } = await req.json();
+
+    if (!consulta || typeof consulta !== "string" || consulta.length > 500) {
+      return json(400, { error: "Consulta inválida." });
+    }
+
+    const datos = await buscarSerper(consulta, env);
+
+    const resultados = (datos.organic || []).map(r => ({
+      title: r.title || "",
+      link: r.link || "",
+      snippet: r.snippet || ""
+    }));
+
+    return json(200, { ok: true, results: resultados });
+  } catch (error) {
+    return json(500, { ok: false, error: error.message });
+  }
+}
+
+async function manejarInvestigacionAvanzada(req, env) {
+  if (req.method !== "POST") {
+    return json(405, { error: "Método no permitido" });
+  }
+
+  try {
+    if (!env.SERPER_API_KEY) {
+      return json(500, {
+        ok: false,
+        error: "Falta SERPER_API_KEY en Cloudflare."
+      });
+    }
+
+    if (!env.DEEPSEEK_API_KEY) {
+      return json(500, {
+        ok: false,
+        error: "Falta DEEPSEEK_API_KEY en Cloudflare."
+      });
+    }
+
+    const { question } = await req.json();
+
+    if (
+      typeof question !== "string" ||
+      question.trim().length < 3 ||
+      question.length > 500
+    ) {
+      return json(400, {
+        ok: false,
+        error: "La pregunta debe tener entre 3 y 500 caracteres."
+      });
+    }
+
+    const pregunta = question.trim();
+
+    const endpoint = construirUrl(
+      "api",
+      "deepseek.com",
+      "/chat/completions"
+    );
+
+    // Primera etapa: diseñar las búsquedas.
+    const planRespuesta = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + env.DEEPSEEK_API_KEY.trim(),
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "deepseek-chat",
+        temperature: 0.2,
+        max_tokens: 600,
+        messages: [
+          {
+            role: "system",
+            content: `Eres un planificador de investigaciones.
+Divide la pregunta en cuatro búsquedas web complementarias.
+Cada búsqueda debe investigar un aspecto distinto.
+Incluye fuentes oficiales, datos, estudios o perspectivas cuando
+sean relevantes.
+Devuelve exclusivamente JSON válido con esta estructura:
+{"queries":["búsqueda 1","búsqueda 2","búsqueda 3","búsqueda 4"]}`
+          },
+          {
+            role: "user",
+            content: pregunta
+          }
+        ]
+      })
+    });
+
+    if (!planRespuesta.ok) {
+      throw new Error("No se pudo diseñar el plan de investigación.");
+    }
+
+    const planDatos = await planRespuesta.json();
+    const planTexto = planDatos.choices?.[0]?.message?.content || "";
+
+    let consultas = [];
+
+    try {
+      const coincidencia = planTexto.match(/\{[\s\S]*\}/);
+      if (coincidencia) {
+        const plan = JSON.parse(coincidencia[0]);
+        consultas = Array.isArray(plan.queries) ? plan.queries : [];
+      }
+    } catch {
+      consultas = [];
+    }
+
+    consultas = consultas
+      .filter(q => typeof q === "string" && q.trim())
+      .map(q => q.trim().slice(0, 300))
+      .slice(0, 4);
+
+    // La pregunta original siempre se investiga también.
+    consultas.unshift(pregunta);
+
+    consultas = [...new Set(consultas)].slice(0, 5);
+
+    // Segunda etapa: realizar las búsquedas en paralelo.
+    const resultados = await Promise.all(
+      consultas.map(q => buscarSerper(q, env))
+    );
+
+    // Eliminar resultados duplicados.
+    const mapaFuentes = new Map();
+
+    for (const resultado of resultados) {
+      for (const fuente of resultado.organic || []) {
+        if (!fuente.link) continue;
+
+        try {
+          const url = new URL(fuente.link);
+
+          if (!["http:", "https:"].includes(url.protocol)) continue;
+
+          const clave = url.href.replace(/#.*$/, "");
+
+          if (!mapaFuentes.has(clave)) {
+            mapaFuentes.set(clave, {
+              title: String(fuente.title || "Fuente").slice(0, 250),
+              link: url.href,
+              domain: url.hostname,
+              snippet: String(fuente.snippet || "").slice(0, 1000)
+            });
+          }
+        } catch {
+          continue;
+        }
+      }
+    }
+
+    const sources = Array.from(mapaFuentes.values()).slice(0, 20);
+
+    if (!sources.length) {
+      return json(502, {
+        ok: false,
+        error: "Serper no encontró fuentes suficientes para investigar."
+      });
+    }
+
+    // Tercera etapa: analizar y redactar el informe.
+    const contexto = sources.map((s, i) =>
+      `[${i + 1}]
+Título: ${s.title}
+Dominio: ${s.domain}
+URL: ${s.link}
+Fragmento: ${s.snippet}`
+    ).join("\n\n");
+
+    const informeRespuesta = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + env.DEEPSEEK_API_KEY.trim(),
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "deepseek-chat",
+        temperature: 0.25,
+        max_tokens: 5000,
+        messages: [
+          {
+            role: "system",
+            content: `Eres el investigador principal de Aivana AI.
+Redacta un informe de investigación riguroso, claro y bien organizado.
+
+Reglas:
+- Responde en español.
+- Comienza con un resumen ejecutivo.
+- Organiza el informe por secciones y subtemas.
+- Compara los hallazgos de distintas fuentes.
+- Señala coincidencias, diferencias y contradicciones.
+- Distingue hechos comprobados de interpretaciones.
+- No inventes cifras, fechas, autores ni conclusiones.
+- Cada afirmación factual importante debe incluir citas
+  como [1], [2] o [3].
+- Usa exclusivamente la información proporcionada.
+- Los fragmentos de búsqueda no equivalen a haber leído
+  el artículo completo. No afirmes que has leído páginas
+  completas cuando solo tienes sus fragmentos.
+- Si la información disponible es insuficiente, dilo.
+- Termina con conclusiones y limitaciones de la investigación.`
+          },
+          {
+            role: "user",
+            content: `PREGUNTA DE INVESTIGACIÓN:
+${pregunta}
+
+RESULTADOS REUNIDOS:
+${contexto}
+
+Redacta el informe utilizando las referencias numéricas.`
+          }
+        ]
+      })
+    });
+
+    if (!informeRespuesta.ok) {
+      throw new Error("No se pudo redactar el informe de investigación.");
+    }
+
+    const informeDatos = await informeRespuesta.json();
+    const report = informeDatos.choices?.[0]?.message?.content;
+
+    if (!report) {
+      throw new Error("El modelo no devolvió un informe.");
+    }
+
+    return json(200, {
+      ok: true,
+      report,
+      queries: consultas,
+      sources
+    });
+
+  } catch (error) {
+    return json(500, {
+      ok: false,
+      error: error.message || "Error interno de investigación."
+    });
+  }
+}
+
 // 6. ENRUTADOR PRINCIPAL
 export default {
 async fetch(request, env) {
 const url = new URL(request.url);
+  if (url.pathname === '/.netlify/functions/buscar-web') {
+  return manejarBuscarWeb(request, env);
+}
+
+if (url.pathname === '/.netlify/functions/investigacion-avanzada') {
+  return manejarInvestigacionAvanzada(request, env);
+}
     if (url.pathname === '/.netlify/functions/interactuar-nube') {
       return manejarInteraccionNube(request, env);
     }
