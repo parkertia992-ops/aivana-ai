@@ -168,6 +168,22 @@ async function iniciarConexionGoogle() {
     return { type: 'function', function: { name: nombre, description: descripcion, parameters: { type: 'object', properties: propiedades, required: requeridas } } };
   }
   const HERRAMIENTAS = [
+        {
+      servicio: 'google',
+      def: fn(
+        'google_gmail_buscar',
+        'Busca correos en la cuenta de Gmail que el usuario conectó. Puede buscar por remitente, destinatario, asunto, palabras, fechas y etiquetas usando los operadores de búsqueda de Gmail. Es una operación de solo lectura.',
+        {
+          consulta: T('Consulta de búsqueda de Gmail. Ejemplos: from:persona@gmail.com, subject:factura, newer_than:7d'),
+          limite: {
+            type: 'integer',
+            description: 'Cantidad máxima de correos que se devolverán, entre 1 y 20.'
+          }
+        },
+        ['consulta']
+      ),
+      ejecutar: googleGmailBuscar
+    },
     {
       servicio: 'github',
       def: fn('github_listar_repos',
