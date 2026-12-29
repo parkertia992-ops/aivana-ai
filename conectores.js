@@ -6,6 +6,12 @@
 const NOMBRE_A_SERVICIO = {
   'Google': 'google',
   'Google Workspace': 'google',
+  'Gmail': 'google',
+  'Google Drive': 'google',
+  'Google Calendar': 'google',
+  'Google Sheets': 'google',
+  'Google Tareas': 'google',
+  'Google Contactos': 'google',
   'GitHub': 'github',
   'Slack': 'slack',
   'HubSpot': 'hubspot',
