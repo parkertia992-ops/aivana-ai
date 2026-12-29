@@ -57,8 +57,7 @@
   <div id="lista-biblioteca"></div>
 </div>
 
-    <div id="chat"></div>
-
+   
     <div id="adjuntos"></div>
 
 <div class="entrada">
@@ -232,7 +231,7 @@ function mensajesParaAPI(conv) {
   let sistema = SISTEMA;
   sistema += `\n\nFecha de hoy: ${new Date().toLocaleDateString("es", { dateStyle: "full" })}.`;
   sistema += `\nTienes la herramienta buscar_web. Úsala cuando necesites información actual o no estés seguro. Después de buscar, cita las fuentes con enlaces en formato Markdown.`;
-  sistema += `\nLas imágenes del historial las generó la aplicación con otro modelo, no tú. Tú no puedes ver imágenes, pero sí recibes su descripción escrita. Cuando el usuario pregunte por una imagen, responde con base en esa descripción. No digas que no puedes generar imágenes ni que solo tienes una descripción.`;
+  sistema += `\nLas imágenes del historial pueden ser imágenes que el usuario adjuntó. Sus descripciones permanecen en los mensajes anteriores: consúltalas para responder preguntas de seguimiento y no afirmes que olvidaste una imagen ya analizada. Las imágenes generadas por la aplicación también incluyen su descripción escrita.`;
   if (conv.repo) sistema += "\n\n" + conv.repo.texto;
 
   const ultimo = conv.mensajes.length - 1;
@@ -262,10 +261,24 @@ function mensajesParaAPI(conv) {
 
     const base = m.content ? m.content + "\n\n" : "";
 
-    // Mensajes anteriores: solo se menciona el nombre, no se reenvía el contenido
+       // Conserva las descripciones de imágenes anteriores para permitir preguntas de seguimiento.
     if (i !== ultimo) {
       const nombres = m.archivos.map(a => a.nombre).join(", ");
-      return { role: "user", content: base + `[Archivos adjuntados antes: ${nombres}. Ya los analizaste.]` };
+
+      const imagenes = m.archivos.filter(a =>
+        a.imagen || a.mini || /\[Contenido de la imagen/i.test(a.texto || "")
+      );
+
+      const contextoImagenes = imagenes.map(a =>
+        `===== IMAGEN ADJUNTA ANTERIORMENTE: ${a.nombre} =====\n${a.texto || "La imagen se adjuntó, pero no hay una descripción guardada."}`
+      ).join("\n\n");
+
+      const referencia = `[Archivos adjuntados antes: ${nombres}. Ya los analizaste.]`;
+
+      return {
+        role: "user",
+        content: base + referencia + (contextoImagenes ? "\n\n" + contextoImagenes : "")
+      };
     }
 
     // Mensaje actual: se envía el contenido completo
@@ -401,7 +414,7 @@ function agregarBurbuja(texto, tipo, markdown = false, archivos = []) {
     mostrarConversacion();
     input.focus();
   }
-
+  window.aivanaNuevoChat = nuevoChat;
   function eliminarConversacion(id) {
     conversaciones = conversaciones.filter(c => c.id !== id);
     if (actualId === id) actualId = null;
@@ -879,7 +892,7 @@ async function leerImagen(file) {
   const bitmap = await createImageBitmap(file);
   return {
     dataUrl: reducirImagen(bitmap, 1280), // para analizar
-    mini: reducirImagen(bitmap, 120),     // miniatura del chip
+    mini: reducirImagen(bitmap, 360),     // miniatura visible en el chat y sobre el compositor
     guardada: reducirImagen(bitmap, 768)  // versión que se guarda para Biblioteca
   };
 }
@@ -1198,7 +1211,32 @@ selectorArchivos.addEventListener("change", async e => {
   await agregarArchivos(e.target.files);
   e.target.value = "";
 });
+input.addEventListener("paste", e => {
+  const items = Array.from(e.clipboardData?.items || []);
 
+  const imagenes = items
+    .filter(item => item.kind === "file" && item.type.startsWith("image/"))
+    .map(item => item.getAsFile())
+    .filter(Boolean);
+
+  if (!imagenes.length) return;
+
+  e.preventDefault();
+
+  const marcaTiempo = Date.now();
+
+  const archivosPegados = imagenes.map((archivo, i) => {
+    const extension = (archivo.type.split("/")[1] || "png").replace("jpeg", "jpg");
+
+    return new File(
+      [archivo],
+      archivo.name || `imagen-pegada-${marcaTiempo}-${i + 1}.${extension}`,
+      { type: archivo.type }
+    );
+  });
+
+  agregarArchivos(archivosPegados);
+});
 // ===== BOTONES =====
 document.getElementById("menu").addEventListener("click", () => {
   document.body.classList.toggle("menu-abierto");
