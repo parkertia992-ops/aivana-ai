@@ -269,25 +269,23 @@ menu.style.right = "";
     menu.style.bottom = "";
   }
 
-  function crearFuncionActiva(id, nombre, icono) {
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = "funcion-activa";
-    chip.dataset.activeTool = id;
-    chip.innerHTML = `${icono}<span>${nombre}</span><span class="funcion-x">×</span>`;
+ function crearFuncionActiva(id) {
+  const boton = menu.querySelector(`[data-action="${id}"]`);
+  if (!boton) return;
 
-    chip.addEventListener("click", () => {
-      desactivarFuncion(id);
-    });
+  boton.classList.add("seleccionada");
+  boton.setAttribute("aria-pressed", "true");
 
-    funciones.appendChild(chip);
-    accionesActivas.set(id, chip);
-  }
-
+  accionesActivas.set(id, boton);
+}
 
 function desactivarFuncion(id) {
-  const chip = accionesActivas.get(id);
-  if (chip) chip.remove();
+  const boton = accionesActivas.get(id);
+
+  if (boton) {
+    boton.classList.remove("seleccionada");
+    boton.setAttribute("aria-pressed", "false");
+  }
 
   accionesActivas.delete(id);
 
@@ -322,7 +320,7 @@ window.aivanaDesactivarFuncion = desactivarFuncion;
 };
     if (!datos[id]) return;
 
-    crearFuncionActiva(id, datos[id][0], datos[id][1]);
+   crearFuncionActiva(id);
 
     if (id === "image") {
       window.aivanaImagenActiva = true;
