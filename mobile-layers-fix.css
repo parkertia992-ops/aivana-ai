@@ -46,3 +46,29 @@
     margin: 0 !important;
   }
 }
+
+@media (max-width: 768px) {
+  .entrada {
+    box-sizing: border-box !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+    border-radius: 26px !important;
+    min-height: 58px;
+  }
+
+  .entrada > button,
+  .entrada > #selector-modo {
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  .entrada #mensaje {
+    box-sizing: border-box;
+    min-height: 40px;
+    max-height: 112px;
+    margin: 0;
+    padding: 8px 12px;
+    align-self: center;
+  }
+}
