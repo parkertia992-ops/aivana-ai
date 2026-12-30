@@ -725,3 +725,27 @@ body.sidebar-oculta #av-reabrir-sidebar {
 #btn-cerrar-sidebar {
   display: flex !important;
 }
+
+/* Fuerza a ocultar el botón de reabrir cuando la barra está abierta */
+#av-reabrir-sidebar {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+}
+
+/* Solo se muestra cuando la barra está cerrada */
+body.sidebar-oculta #av-reabrir-sidebar {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 9500 !important;
+}
+
+/* El botón de cerrar siempre visible en estado abierto */
+#btn-cerrar-sidebar {
+  display: flex !important;
+  z-index: 10 !important;
+}
