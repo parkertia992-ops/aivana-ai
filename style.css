@@ -3023,3 +3023,15 @@ aside.sidebar button:not(.av-btn-icon):not(.av-btn-nuevo-destacado):not(.av-btn-
 #pl-grid .pl-card:nth-of-type(n + 7) {
   display: none !important;
 }
+
+@media (max-width: 768px) {
+  body.biblioteca-abierta .topbar {
+    display: none !important;
+  }
+
+  body.biblioteca-abierta #vista-biblioteca {
+    grid-row: 1 / -1 !important;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
