@@ -240,7 +240,7 @@ function agregarAcciones(burbuja) {
     vista.querySelector("strong").textContent =
       cita.role === "user"
         ? "Respondiendo a tu mensaje"
-        : "Respondiendo a Aivana";
+      : "Respondiendo a este mensaje";
 
     vista.querySelector("span").textContent =
       cita.content.slice(0, 220);
@@ -260,9 +260,7 @@ function agregarAcciones(burbuja) {
     if (!cita) return;
 
     const prefijo =
-      `[Responde específicamente a este mensaje anterior de ${
-        cita.role === "user" ? "el usuario" : "Aivana"
-      }: "${cita.content.slice(0, 5000)}"]\n\n`;
+`[Responde específicamente a este mensaje anterior: "${cita.content.slice(0, 5000)}"]\n\n`;
 
     INPUT.value = prefijo + INPUT.value;
     INPUT.dispatchEvent(new Event("input", { bubbles: true }));
@@ -297,7 +295,7 @@ function agregarAcciones(burbuja) {
 
   function editarMensaje(burbuja) {
     if (CHAT.querySelector(".burbuja.cargando")) {
-      alert("Espera a que Aivana termine de responder.");
+      alert("Espera a que termine la respuesta.");
       return;
     }
 
