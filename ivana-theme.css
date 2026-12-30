@@ -1773,6 +1773,7 @@ transition:
 }
 .entrada #boton-web-activo {
   grid-area: web;
+  margin-left: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1827,9 +1828,11 @@ transition:
   stroke-linecap: round;
   stroke-linejoin: round;
   transform-origin: center;
+  animation: none;
+}
+#boton-web-activo.activo svg {
   animation: planeta-giro 1.8s linear infinite;
 }
-
 #boton-web-activo span {
   display: inline-block;
   flex: 0 0 auto;
