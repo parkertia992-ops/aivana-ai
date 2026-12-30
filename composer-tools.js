@@ -256,19 +256,29 @@ function posicionarMenu() {
 }
   
   function cerrarMenu() {
-    menu.classList.remove("abierto");
-    botonMas.setAttribute("aria-expanded", "false");
-    menu.style.transform = "";
-menu.style.right = "";
+  menu.classList.remove("abierto");
+  botonMas.setAttribute("aria-expanded", "false");
+}
 
-    menu.style.top = "";
-    menu.style.left = "";
-    menu.style.width = "";
-    menu.style.maxHeight = "";
-    menu.style.position = "";
-    menu.style.bottom = "";
+menu.addEventListener("transitionend", event => {
+  if (
+    event.target !== menu ||
+    event.propertyName !== "opacity" ||
+    menu.classList.contains("abierto")
+  ) {
+    return;
   }
 
+  menu.style.transform = "";
+  menu.style.right = "";
+  menu.style.top = "";
+  menu.style.left = "";
+  menu.style.width = "";
+  menu.style.maxHeight = "";
+  menu.style.position = "";
+  menu.style.bottom = "";
+  menu.style.boxSizing = "";
+});
  function crearFuncionActiva(id) {
   const boton = menu.querySelector(`[data-action="${id}"]`);
   if (!boton) return;
