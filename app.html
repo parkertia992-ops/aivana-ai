@@ -1578,14 +1578,28 @@ function detenerDictado(accion = "enviar") {
 
 async function finalizarDictado() {
   cancelAnimationFrame(animacion);
+
   flujo.getTracks().forEach(t => t.stop());
   contextoAudio.close();
+
   entradaBarra.classList.remove("grabando");
   botonMic.classList.remove("grabando");
   botonMic.title = "Dictar";
 
-  // Grabaciones muy cortas se descartan
-  if (Date.now() - inicioGrab < 700 || fragmentos.length === 0) return;
+  const accion = accionGrabacion;
+  accionGrabacion = "enviar";
+
+  // Cancelar no transcribe ni envía.
+  if (accion === "cancelar") {
+    fragmentos = [];
+    return;
+  }
+
+  // Grabaciones cortas o vacías: silencio absoluto.
+  if (Date.now() - inicioGrab < 700 || fragmentos.length === 0) {
+    fragmentos = [];
+    return;
+  }
 
   const tipo = grabador.mimeType || "audio/webm";
   const archivo = new File(
@@ -1596,41 +1610,33 @@ async function finalizarDictado() {
 
   botonMic.disabled = true;
   input.placeholder = "Transcribiendo...";
+
   try {
     const texto = await transcribir(archivo);
-    if (!texto) {
-      alert("No se entendió el audio.");
-      return;
+
+    // Si Whisper no detecta voz, no se muestra ningún aviso.
+    if (!texto) return;
+
+    if (accion === "transcribir") {
+      input.value = [input.value.trim(), texto]
+        .filter(Boolean)
+        .join(" ");
+
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus();
+    } else {
+      enviarMensaje(texto);
     }
-      if (accionGrabacion === "cancelar") {
-  fragmentos = [];
-  accionGrabacion = "enviar";
-  return;
-}
-   if (accionGrabacion === "transcribir") {
-  input.value = [input.value.trim(), texto]
-    .filter(Boolean)
-    .join(" ");
 
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-} else {
-  enviarMensaje(texto);
-}
-
-accionGrabacion = "enviar";
   } catch (e) {
-    console.error(e);
+    console.error("Error al transcribir:", e);
     alert("No pude transcribir el audio: " + e.message);
   } finally {
+    fragmentos = [];
     botonMic.disabled = false;
     input.placeholder = "Escribe tu pregunta...";
   }
 }
-
-// ===== FILTRO DE SILENCIO / ALUCINACIONES DE WHISPER =====
-const UMBRAL_VOZ      = 0.02;  // RMS mínimo para enviar el audio a Groq
-const UMBRAL_LOGPROB  = -1.0;  // confianza mínima de Whisper (más alto = más seguro)
-const UMBRAL_NO_VOZ   = 0.4;   // probabilidad máxima de "no hay voz"
 
 function normalizarTexto(t) {
   return t
@@ -1724,6 +1730,13 @@ document.getElementById("voz-cancelar").addEventListener("click", () => {
 document.getElementById("voz-transcribir").addEventListener("click", () => {
   detenerDictado("transcribir");
 });
+    document.getElementById("enviar").addEventListener("click", event => {
+  if (grabador && grabador.state === "recording") {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    detenerDictado("enviar");
+  }
+}, true);
 // ===== GENERACIÓN DE IMÁGENES =====
 const IMG_URL     = "https://api.openai.com/v1/images/generations";
 const IMG_MODELO  = "gpt-image-2.5-sunburst"; // si OpenAI rechaza el id, cámbialo aquí
