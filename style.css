@@ -584,7 +584,35 @@ html {
   .burbuja.ia h1 { font-size: 18px; }
   .burbuja.ia h2 { font-size: 17px; }
   .burbuja.ia h3,
-  .burbuja.ia h4 { font-size: 15px; }
+  .burbuja.ia h4,
+  .burbuja.ia h5,
+  .burbuja.ia h6 { font-size: 15px; }
+
+  .burbuja.ia h1,
+  .burbuja.ia h2,
+  .burbuja.ia h3,
+  .burbuja.ia h4,
+  .burbuja.ia h5,
+  .burbuja.ia h6 {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .burbuja.ia h1::-webkit-scrollbar,
+  .burbuja.ia h2::-webkit-scrollbar,
+  .burbuja.ia h3::-webkit-scrollbar,
+  .burbuja.ia h4::-webkit-scrollbar,
+  .burbuja.ia h5::-webkit-scrollbar,
+  .burbuja.ia h6::-webkit-scrollbar {
+    display: none;
+  }
 
   .burbuja.ia pre,
   .bloque-codigo code { font-size: 12px; }
