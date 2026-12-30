@@ -1,0 +1,9 @@
+
+body:not(:has(#chat > *))::after {
+  top: var(--av-bienvenida-top, calc(50% - 90px)) !important;
+  transform: translate(-50%, -100%) !important;
+}
+
+.entrada.grabando #boton-web-activo {
+  display: none !important;
+}
