@@ -1497,6 +1497,67 @@ async function buscarSerper(consulta, env) {
   return respuesta.json();
 }
 
+
+async function buscarSerperVisuales(consulta, tipo, env) {
+  try {
+    const respuesta = await fetch(
+      `https://google.serper.dev/${tipo}`,
+      {
+        method: "POST",
+        headers: {
+          "X-API-KEY": env.SERPER_API_KEY.trim(),
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          q: consulta,
+          gl: "ec",
+          hl: "es",
+          num: 6
+        })
+      }
+    );
+
+    if (!respuesta.ok) return [];
+
+    const datos = await respuesta.json();
+
+    const lista = tipo === "images"
+      ? (datos.images || [])
+      : (datos.videos || datos.organic || []);
+
+    return lista.map(item => {
+      const imagen = item.imageUrl ||
+        item.thumbnailUrl ||
+        item.thumbnail ||
+        "";
+
+      const enlace = item.link || item.url || "";
+
+      if (
+        !imagen.startsWith("https://") &&
+        !imagen.startsWith("http://")
+      ) return null;
+
+      if (
+        !enlace.startsWith("https://") &&
+        !enlace.startsWith("http://")
+      ) return null;
+
+      return {
+        type: tipo === "images" ? "image" : "video",
+        title: String(item.title || "Contenido relacionado").slice(0, 180),
+        image: imagen,
+        link: enlace,
+        source: String(item.source || item.channel || "").slice(0, 100)
+      };
+    }).filter(Boolean).slice(0, 4);
+
+  } catch (error) {
+    console.warn(`[Aivana] No se pudieron obtener ${tipo}:`, error);
+    return [];
+  }
+}
+
 async function manejarBuscarWeb(req, env) {
   if (req.method !== "POST") {
     return json(405, { error: "Método no permitido" });
@@ -1505,11 +1566,23 @@ async function manejarBuscarWeb(req, env) {
   try {
     const { consulta } = await req.json();
 
-    if (!consulta || typeof consulta !== "string" || consulta.length > 500) {
+    if (
+      !consulta ||
+      typeof consulta !== "string" ||
+      consulta.length > 500
+    ) {
       return json(400, { error: "Consulta inválida." });
     }
 
-    const datos = await buscarSerper(consulta, env);
+    if (!env.SERPER_API_KEY) {
+      throw new Error("Falta configurar SERPER_API_KEY en Cloudflare.");
+    }
+
+    const [datos, imagenes, videos] = await Promise.all([
+      buscarSerper(consulta, env),
+      buscarSerperVisuales(consulta, "images", env),
+      buscarSerperVisuales(consulta, "videos", env)
+    ]);
 
     const resultados = (datos.organic || []).map(r => ({
       title: r.title || "",
@@ -1517,11 +1590,22 @@ async function manejarBuscarWeb(req, env) {
       snippet: r.snippet || ""
     }));
 
-    return json(200, { ok: true, results: resultados });
+    const visuales = [...imagenes, ...videos];
+
+    return json(200, {
+      ok: true,
+      results: resultados,
+      visuals: visuales
+    });
+
   } catch (error) {
-    return json(500, { ok: false, error: error.message });
+    return json(500, {
+      ok: false,
+      error: error.message
+    });
   }
 }
+
 
 async function manejarInvestigacionAvanzada(req, env) {
   if (req.method !== "POST") {
