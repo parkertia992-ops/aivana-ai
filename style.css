@@ -934,17 +934,6 @@ body.biblioteca-abierta .entrada { display: none; }
   display: block;
 }
 
-.barra-brillo {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%);
-  transform: translateX(-100%);
-  animation: brillo 1.1s linear infinite;
-}
-
-@keyframes brillo {
-  to { transform: translateX(100%); }
-}
 
 html, body {
   margin: 0;
