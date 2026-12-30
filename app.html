@@ -2011,10 +2011,13 @@ async function reducirDataUrl(src, max) {
 
 function crearCajaCargando() {
   const caja = document.createElement("div");
-  caja.className = "caja-imagen";
-  const brillo = document.createElement("div");
-  brillo.className = "barra-brillo";
-  caja.append(brillo);
+  caja.className = "caja-imagen caja-puntos";
+  for (let i = 0; i < 12; i++) {
+    const punto = document.createElement("span");
+    punto.className = "punto-carga";
+    punto.style.animationDelay = (i * 0.08) + "s";
+    caja.append(punto);
+  }
   return caja;
 }
 
