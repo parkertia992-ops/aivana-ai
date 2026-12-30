@@ -1807,6 +1807,10 @@ Reglas:
 - Los fragmentos de búsqueda no equivalen a haber leído
   el artículo completo. No afirmes que has leído páginas
   completas cuando solo tienes sus fragmentos.
+  - Utiliza numeración Markdown normal (1. 2. 3.).
+- Nunca utilices emojis numéricos como 1️⃣ 2️⃣ 3️⃣.
+- No utilices emojis como marcadores de listas.
+- Los emojis solo están permitidos cuando el usuario los solicita explícitamente.
 - Si la información disponible es insuficiente, dilo.
 - Termina con conclusiones y limitaciones de la investigación.`
           },
