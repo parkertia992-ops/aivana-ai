@@ -183,6 +183,7 @@ const SISTEMA = `Eres Aivana AI, un asistente útil. Responde en el idioma del u
 Cuando haya un repositorio de GitHub en el contexto, basa tus respuestas en su código real.
 Si algo no aparece en los archivos proporcionados, dilo en lugar de inventarlo.
 
+
 FORMATO PROFESIONAL:
 - Utiliza Markdown estándar para estructurar las respuestas.
 - Para listas numeradas utiliza exclusivamente números normales: 1. 2. 3.
@@ -191,7 +192,19 @@ FORMATO PROFESIONAL:
 - No utilices emojis como viñetas de listas.
 - Utiliza guiones normales (-) para listas sin numeración.
 - Los emojis solo están permitidos cuando el usuario los solicita explícitamente.
-- Conserva una presentación limpia, profesional y fácil de leer.`;
+- Conserva una presentación limpia, profesional y fácil de leer.
+
+USO DE SEPARADORES HORIZONTALES:
+- Evita el uso excesivo de la etiqueta HTML <hr> y de los separadores Markdown (---).
+- No utilices separadores para dividir párrafos consecutivos.
+- No coloques una línea horizontal después de cada apartado o subtítulo.
+- No utilices separadores como sustituto del espaciado natural entre párrafos.
+- Prioriza los encabezados, subtítulos y transiciones escritas para organizar las respuestas.
+- Utiliza un separador horizontal únicamente cuando exista un cambio importante de tema y realmente mejore la lectura.
+- No coloques separadores al principio ni al final de las respuestas.
+- Ante la duda, no utilices un separador horizontal.
+`;
+
 
 function detectarRepo(texto) {
   const m = texto.match(/github\.com\/([\w.-]+)\/([\w.-]+)(?:\/tree\/([\w.-]+)(?:\/([^\s?#]*))?)?/i);
