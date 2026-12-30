@@ -11,82 +11,87 @@
   if (!CHAT || !INPUT) return;
 
   const css = document.createElement("style");
-  css.textContent = `
-    #chat .aivana-acciones {
-      display:flex;
-      gap:5px;
-      margin-top:7px;
-      opacity:.75;
-    }
+css.textContent = `
+  #chat .burbuja {
+    position:relative;
+  }
 
-    #chat .aivana-accion {
-      width:27px;
-      height:25px;
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-      padding:0;
-      border:0;
-      border-radius:7px;
-      background:transparent;
-      color:inherit;
-      cursor:pointer;
-    }
+  #chat .aivana-acciones {
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:7px;
+    align-self:stretch;
+    margin-top:-2px;
+    margin-bottom:12px;
+    padding-right:5px;
+  }
 
-    #chat .aivana-accion:hover {
-      background:rgba(127,127,127,.16);
-      opacity:1;
-    }
+  #chat .aivana-accion {
+    width:27px;
+    height:25px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+    border:0;
+    border-radius:7px;
+    background:transparent;
+    color:#858585;
+    cursor:pointer;
+  }
 
-    #chat .aivana-accion svg {
-      width:15px;
-      height:15px;
-    }
+  #chat .aivana-accion:hover {
+    background:rgba(127,127,127,.15);
+    color:#444;
+  }
 
-    #aivana-cita {
-      display:flex;
-      align-items:center;
-      gap:10px;
-      margin-bottom:8px;
-      padding:9px 12px;
-      border-left:3px solid #888;
-      border-radius:7px;
-      background:rgba(127,127,127,.10);
-      font-size:12px;
-    }
+  #chat .aivana-accion svg {
+    width:15px;
+    height:15px;
+  }
 
-    #aivana-cita div {
-      flex:1;
-      min-width:0;
-    }
+  #chat .burbuja.aivana-citado {
+    background:#D1D5DB !important;
+    color:#202124 !important;
+    outline:2px solid rgba(100,100,100,.25);
+    outline-offset:2px;
+  }
 
-    #aivana-cita strong {
-      display:block;
-      opacity:.7;
-      font-size:11px;
-    }
+  #aivana-cita {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:8px;
+    padding:9px 12px;
+    border-left:3px solid #888;
+    border-radius:7px;
+    background:rgba(127,127,127,.12);
+    color:inherit;
+    font-size:12px;
+  }
 
-    #aivana-cita span {
-      display:block;
-      overflow:hidden;
-      white-space:nowrap;
-      text-overflow:ellipsis;
-    }
+  #aivana-cita div {
+    flex:1;
+    min-width:0;
+  }
 
-    #aivana-cita button {
-      border:0;
-      background:transparent;
-      color:inherit;
-      cursor:pointer;
-      font-size:18px;
-    }
+  #aivana-cita span {
+    display:block;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+  }
 
-    @media (hover:none) {
-      #chat .aivana-acciones { opacity:1; }
-    }
-  `;
-  document.head.appendChild(css);
-
+  #aivana-cita button {
+    border:0;
+    background:transparent;
+    color:inherit;
+    cursor:pointer;
+    font-size:18px;
+  }
+`;
+document.head.appendChild(css);
   const iconos = {
     editar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4"/><path d="M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg>',
     copiar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>',
@@ -138,37 +143,37 @@
     return boton;
   }
 
-  function agregarAcciones(burbuja) {
-    if (burbuja.dataset.aivanaAcciones) return;
+function agregarAcciones(burbuja) {
+  if (burbuja.dataset.aivanaAcciones) return;
 
-    const datos = obtenerDatos(burbuja);
-    if (!datos) return;
+  const datos = obtenerDatos(burbuja);
+  if (!datos) return;
 
-    burbuja.dataset.aivanaAcciones = "1";
+  burbuja.dataset.aivanaAcciones = "1";
 
-    const acciones = document.createElement("div");
-    acciones.className = "aivana-acciones";
+  const acciones = document.createElement("div");
+  acciones.className = "aivana-acciones";
 
-    if (
-      datos.mensaje.role === "user" &&
-      !(datos.mensaje.archivos || []).length
-    ) {
-      acciones.appendChild(
-        crearBoton("editar", "Editar mensaje")
-      );
-    }
-
+  if (
+    datos.mensaje.role === "user" &&
+    !(datos.mensaje.archivos || []).length
+  ) {
     acciones.appendChild(
-      crearBoton("copiar", "Copiar mensaje")
+      crearBoton("editar", "Editar mensaje")
     );
-
-    acciones.appendChild(
-      crearBoton("responder", "Responder")
-    );
-
-    burbuja.appendChild(acciones);
   }
 
+  acciones.appendChild(
+    crearBoton("copiar", "Copiar mensaje")
+  );
+
+  acciones.appendChild(
+    crearBoton("responder", "Responder")
+  );
+
+  // Las acciones quedan fuera de la burbuja.
+  burbuja.insertAdjacentElement("afterend", acciones);
+}
   function instalarAcciones() {
     CHAT.querySelectorAll(":scope > .burbuja")
       .forEach(agregarAcciones);
