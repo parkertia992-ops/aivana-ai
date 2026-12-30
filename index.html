@@ -1070,10 +1070,47 @@ function crearChip(a, alQuitar) {
 
   return chip;
 }
+const archivosOriginalesCorreo = new Map();
 
+window.aivanaObtenerArchivoParaCorreo = function(nombreArchivo) {
+  const nombre = String(nombreArchivo || "").trim();
+  const normalizar = v => String(v || "").replace(/\\/g, "/").split("/").pop().toLowerCase();
+
+  const buscado = normalizar(nombre);
+
+  for (const archivo of archivosOriginalesCorreo.values()) {
+    if (normalizar(archivo.name) === buscado) {
+      return archivo;
+    }
+  }
+
+  for (let i = conversaciones.length - 1; i >= 0; i--) {
+    const mensajes = conversaciones[i].mensajes || [];
+
+    for (const mensaje of mensajes) {
+      if (mensaje.role !== "assistant" || typeof mensaje.content !== "string") continue;
+
+      const generados = extraerArchivos(mensaje.content);
+      const encontrado = generados.find(a => normalizar(a.nombre) === buscado);
+
+      if (encontrado) {
+        return new File(
+          [encontrado.contenido],
+          encontrado.nombre,
+          { type: "text/plain;charset=utf-8" }
+        );
+      }
+    }
+  }
+
+  throw new Error(
+    `No encuentro el archivo original "${nombre}". Si lo adjuntaste en otra sesión, vuelve a adjuntarlo.`
+  );
+};
 async function agregarArchivos(nuevos) {
   for (const file of Array.from(nuevos)) {
     const nombre = file.name || "imagen";
+      archivosOriginalesCorreo.set(nombre, file);
     const ext = nombre.includes(".") ? nombre.split(".").pop().toLowerCase() : "";
     const esImagen = file.type.startsWith("image/") && ext !== "svg";
     const esPDF = ext === "pdf" || file.type === "application/pdf";
