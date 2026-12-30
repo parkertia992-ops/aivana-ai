@@ -1,41 +1,76 @@
-#voz-cancelar,
-#voz-transcribir {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
+.entrada.grabando {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 58px;
+  padding: 6px 8px 6px 12px !important;
+  background: #202123 !important;
   border: 1px solid #414246;
-  border-radius: 50%;
-  background: #303135;
-  color: #e5e5e5;
-  cursor: pointer;
+  border-radius: 999px;
+  overflow: hidden;
 }
 
 .entrada.grabando #voz-cancelar,
 .entrada.grabando #voz-transcribir {
-  display: flex;
+  display: flex !important;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #414246;
+  border-radius: 50%;
+  background: transparent;
+  color: #e5e5e5;
+  cursor: pointer;
 }
 
 .entrada.grabando #voz-cancelar {
-  order: 0;
+  order: 0 !important;
 }
 
 .entrada.grabando #ondas {
-  order: 1;
-  flex: 1;
-  min-width: 0;
+  display: block !important;
+  order: 1 !important;
+  flex: 1 1 0 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 44px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
 }
 
 .entrada.grabando #voz-transcribir {
-  order: 2;
+  order: 2 !important;
 }
 
 .entrada.grabando #enviar {
-  order: 3;
+  display: flex !important;
+  order: 3 !important;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: #2878e8;
+  color: white;
 }
 
 .entrada.grabando #microfono {
+  display: none !important;
+}
+
+.entrada.grabando #adjuntar,
+.entrada.grabando #selector-modo,
+.entrada.grabando #mensaje,
+.entrada.grabando #boton-pensar {
   display: none !important;
 }
