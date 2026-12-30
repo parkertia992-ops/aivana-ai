@@ -1,0 +1,121 @@
+
+.barra {
+  background: #111c29 !important;
+  border-right: 1px solid rgba(255,255,255,.055) !important;
+  padding: 20px 13px 14px !important;
+  gap: 0 !important;
+}
+
+#titulo-del-asidebar {
+  color: #f1f4f8 !important;
+  font-size: 19px !important;
+  font-weight: 650 !important;
+  letter-spacing: -.55px;
+  padding: 2px 9px 17px;
+  margin: 0 0 10px !important;
+}
+
+#abrir-biblioteca,
+#boton-proyectos,
+#abrir-plugins {
+  min-height: 39px !important;
+  padding: 9px 11px !important;
+  margin: 2px 0 !important;
+  gap: 11px !important;
+  border-radius: 8px !important;
+  color: #b8c4d1 !important;
+  transition: background .16s ease, color .16s ease !important;
+}
+
+#abrir-biblioteca:hover,
+#boton-proyectos:hover,
+#abrir-plugins:hover {
+  background: rgba(255,255,255,.065) !important;
+  color: #f5f7fa !important;
+}
+
+#abrir-biblioteca h4,
+#boton-proyectos h4,
+#abrir-plugins span {
+  color: inherit !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+}
+
+#abrir-biblioteca svg,
+#boton-proyectos svg,
+#abrir-plugins svg {
+  color: #91a2b5 !important;
+  width: 18px;
+  height: 18px;
+}
+
+.av-btn-recientes {
+  min-height: 35px !important;
+  margin: 15px 0 5px !important;
+  padding: 7px 10px !important;
+  color: #8798aa !important;
+  font-size: 11px !important;
+  font-weight: 650 !important;
+  letter-spacing: .075em !important;
+  text-transform: uppercase;
+  border-radius: 7px !important;
+}
+
+.av-btn-recientes:hover {
+  background: rgba(255,255,255,.045) !important;
+  color: #cbd5df !important;
+}
+
+#lista-conversaciones {
+  margin-top: 3px !important;
+  padding: 2px 0 8px;
+}
+
+#lista-conversaciones > div,
+#lista-conversaciones > button,
+.item-conv,
+.conv-item {
+  min-height: 37px !important;
+  padding: 9px 10px !important;
+  margin: 2px 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: #aebdcb !important;
+  font-size: 12.5px !important;
+  font-weight: 450 !important;
+  transition: background .15s ease, color .15s ease !important;
+}
+
+#lista-conversaciones > div:hover,
+#lista-conversaciones > button:hover,
+.item-conv:hover,
+.conv-item:hover {
+  background: rgba(255,255,255,.055) !important;
+  color: #f1f5f9 !important;
+  border-color: transparent !important;
+}
+
+#lista-conversaciones > .activa,
+.item-conv.activa,
+.conv-item.activa {
+  background: rgba(148,163,184,.13) !important;
+  color: #f4f7fb !important;
+  border-color: rgba(255,255,255,.035) !important;
+}
+
+#lista-conversaciones::-webkit-scrollbar {
+  width: 4px;
+}
+
+#lista-conversaciones::-webkit-scrollbar-thumb {
+  background: rgba(180,195,210,.18);
+  border-radius: 10px;
+}
+
+@media (max-width: 768px) {
+  .barra {
+    padding: 20px 13px 14px !important;
+  }
+}
