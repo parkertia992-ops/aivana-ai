@@ -993,7 +993,9 @@ async function pedirRespuesta(conv, avisar) {
 reasoning_effort: window.pensarActivo ? "high" : "medium",
 messages: mensajes,
         // en la última ronda no se ofrece la herramienta, para forzar una respuesta
-        ...(ronda < 3 ? { tools: HERRAMIENTAS } : {})
+        ...(forzarBusqueda && ronda < 3
+          ? { tools: HERRAMIENTAS }
+          : {})
       })
     });
 
