@@ -247,7 +247,11 @@ botonWebActivo.hidden = true;
 const botonEnviar = document.getElementById("enviar");
 
 if (botonEnviar) {
-  entrada.insertBefore(botonWebActivo, botonEnviar);
+  botonEnviar.insertAdjacentElement("beforebegin", botonWebActivo);
+}
+
+if (botonPensar && botonEnviar) {
+  botonEnviar.insertAdjacentElement("beforebegin", botonPensar);
 }
 
 if (botonPensar && botonEnviar) {
