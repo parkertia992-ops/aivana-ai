@@ -343,3 +343,61 @@ body.biblioteca-abierta::after {
   border-color: #52525b !important;
   color: #ffffff !important;
 }
+
+.burbuja.ia th {
+  background: #343539 !important;
+  color: #e4e4e7 !important;
+  border-color: #414246 !important;
+}
+
+.burbuja.ia td {
+  background: #292a2d !important;
+  color: #d4d4d8 !important;
+  border-color: #414246 !important;
+}
+
+.burbuja.ia tr:nth-child(even) td {
+  background: #242528 !important;
+}
+
+.bloque-codigo {
+  background: #252629 !important;
+  border: 1px solid #414246 !important;
+}
+
+.cabecera-codigo {
+  background: #303135 !important;
+  color: #d4d4d8 !important;
+  border-bottom: 1px solid #414246 !important;
+}
+
+.cabecera-codigo button {
+  color: #b4b4bc !important;
+}
+
+.cabecera-codigo button:hover {
+  background: #414246 !important;
+  color: #ffffff !important;
+}
+
+.bloque-codigo code {
+  color: #dedee2 !important;
+}
+
+.hljs-keyword,
+.hljs-literal,
+.hljs-selector-tag,
+.hljs-tag,
+.hljs-name,
+.hljs-string,
+.hljs-regexp,
+.hljs-number,
+.hljs-title,
+.hljs-section,
+.hljs-built_in,
+.hljs-type,
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable {
+  color: #c4c4ca !important;
+}
