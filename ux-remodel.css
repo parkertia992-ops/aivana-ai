@@ -154,3 +154,38 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #4a4b50;
 }
+
+/* Barra más estrecha, similar peso visual al composer */
+.barra {
+  width: 220px !important;
+  padding: 12px 8px !important;
+}
+
+/* Scroll mínimo, pegado al borde, solo una línea gris fina */
+#lista-conversaciones,
+.barra {
+  scrollbar-width: thin;
+  scrollbar-color: #4a4b50 transparent;
+}
+
+#lista-conversaciones::-webkit-scrollbar,
+.barra::-webkit-scrollbar {
+  width: 3px !important;
+}
+
+#lista-conversaciones::-webkit-scrollbar-track,
+.barra::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+#lista-conversaciones::-webkit-scrollbar-thumb,
+.barra::-webkit-scrollbar-thumb {
+  background: #4a4b50 !important;
+  border-radius: 0 !important;
+  border: none !important;
+}
+
+#lista-conversaciones::-webkit-scrollbar-thumb:hover,
+.barra::-webkit-scrollbar-thumb:hover {
+  background: #5a5b62 !important;
+}
