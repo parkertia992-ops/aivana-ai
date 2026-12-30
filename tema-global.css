@@ -1,7 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 :root {
-  --tema-fondo: white;
+  --tema-fondo: #202123;
   --tema-borde: #303134;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 /* Fondo general */
