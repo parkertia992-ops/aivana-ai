@@ -35,7 +35,7 @@ css.textContent = `
 
 #chat .burbuja.ia + .aivana-acciones {
   justify-content: flex-start;
-  padding-left: 23px;
+  padding-left: 30px;
 }
   #chat .aivana-accion {
     width: 27px;
@@ -69,17 +69,19 @@ css.textContent = `
   }
 
   #aivana-cita {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
-    padding: 9px 12px;
-    border-left: 3px solid #888;
-    border-radius: 7px;
-    background: rgba(127,127,127,.12);
-    color: inherit;
-    font-size: 12px;
-  }
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  padding: 9px 12px;
+  border-left: 3px solid #888;
+  border-radius: 7px;
+  background: rgba(127,127,127,.12);
+  color: inherit;
+  font-size: 12px;
+}
 
   #aivana-cita div {
     flex: 1;
