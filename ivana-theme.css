@@ -2034,3 +2034,18 @@ body:not(:has(#chat > *))::after {
 .menu-herramientas .herramientas-atajos button:hover {
   background: var(--gris-hover) !important;
 }
+
+.entrada #mensaje,
+.entrada #mensaje:focus,
+.entrada #mensaje:focus-visible {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.entrada {
+  border: 1px solid #414246 !important;
+  box-shadow: none !important;
+}
