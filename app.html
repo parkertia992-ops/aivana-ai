@@ -1908,11 +1908,18 @@ async function generarImagen(prompt) {
 
   const data = await res.json();
 
-  if (!res.ok) {
-    throw new Error(
-      data.error || `Error HTTP ${res.status}`
-    );
-  }
+ if (!res.ok) {
+  const error = new Error(
+    data.error || `Error HTTP ${res.status}`
+  );
+
+  error.status = res.status;
+  error.code = data.code || null;
+  error.type = data.type || null;
+  error.requestId = data.request_id || null;
+
+  throw error;
+}
 
   if (!data.image) {
     throw new Error("No se recibió ninguna imagen");
