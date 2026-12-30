@@ -15,7 +15,7 @@
       const terminar = resultado => {
         if (finalizado) return;
         finalizado = true;
-        clearTimeout temporizador;
+        clearTimeout(temporizador);
         resolve(resultado);
       };
 
