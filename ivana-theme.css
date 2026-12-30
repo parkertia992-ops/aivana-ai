@@ -1776,16 +1776,32 @@ grid-template-areas:
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
+  justify-self: end;
+  gap: 6px;
+  width: auto;
+  min-width: 0;
   height: 40px;
-  min-width: 40px;
-  min-height: 40px;
-  padding: 0;
-  color: #1677FF;
+  padding: 0 8px;
+  color: #A8B7C9;
   background: transparent !important;
   border: 0 !important;
   border-radius: 10px;
-  cursor: default;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .2s ease, background .2s ease;
+}
+
+.entrada #boton-web-activo.activo {
+  color: #1677FF;
+}
+
+.entrada #boton-web-activo span {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.entrada #boton-web-activo:hover {
+  background: #29445E !important;
 }
 
 .entrada #boton-web-activo[hidden] {
