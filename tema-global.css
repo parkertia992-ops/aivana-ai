@@ -1,4 +1,4 @@
-
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 :root {
   --tema-fondo: #202123;
   --tema-borde: #303134;
@@ -400,4 +400,22 @@ body.biblioteca-abierta::after {
 .hljs-attribute,
 .hljs-variable {
   color: #c4c4ca !important;
+}
+body,
+button,
+input,
+textarea,
+select {
+  font-family: 'Inter', sans-serif !important;
+}
+
+@media (max-width: 768px) {
+  .burbuja {
+    font-size: 16px !important;
+    line-height: 1.55 !important;
+  }
+
+  #mensaje {
+    font-size: 16px !important;
+  }
 }
