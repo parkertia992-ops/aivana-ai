@@ -827,8 +827,19 @@ function ajustarAltura() {
 }
 input.addEventListener("input", ajustarAltura); 
 
+
 function renderizarMarkdown(elemento, texto) {
   elemento.innerHTML = DOMPurify.sanitize(marked.parse(texto));
+
+  elemento.querySelectorAll("table").forEach(tabla => {
+    if (tabla.parentElement.classList.contains("tabla-scroll")) return;
+
+    const contenedor = document.createElement("div");
+    contenedor.className = "tabla-scroll";
+
+    tabla.parentNode.insertBefore(contenedor, tabla);
+    contenedor.appendChild(tabla);
+  });
       elemento.querySelectorAll("img").forEach(img => {
     img.style.visibility = "hidden";
 
