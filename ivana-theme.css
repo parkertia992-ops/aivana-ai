@@ -1900,3 +1900,18 @@ body:not(:has(#chat > *))::after {
     top: calc(50% - 90px) !important;
   }
 }
+
+.menu-herramientas .herramientas-cabecera {
+  background: var(--gris-superficie) !important;
+  background-image: none !important;
+}
+
+.menu-herramientas .herramientas-atajos button.seleccionada {
+  background: var(--gris-hover) !important;
+  border-color: var(--gris-borde) !important;
+  box-shadow: none !important;
+}
+
+.menu-herramientas .herramientas-atajos button:hover {
+  background: var(--gris-hover) !important;
+}
