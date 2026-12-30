@@ -2,11 +2,18 @@
 (function () {
   'use strict';
 
-  const SVG_PANEL = `
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3" y="3" width="18" height="18" rx="4"></rect>
-      <line x1="9" y1="3" x2="9" y2="21"></line>
-    </svg>`;
+const SVG_CERRAR = `
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="3" width="18" height="18" rx="3"/>
+    <path d="M9 3v18"/>
+  </svg>`;
+
+
+const SVG_ABRIR = `
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="3" width="18" height="18" rx="3"/>
+    <path d="M15 3v18"/>
+  </svg>`;
 
   const SVG_LAPIZ = `
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -34,22 +41,21 @@
       topRow.className = 'av-sidebar-top';
       titulo.parentNode.insertBefore(topRow, titulo);
       topRow.appendChild(titulo);
+// Botón para CERRAR (dentro de la barra, arriba)
+const btnCerrarBarra = document.createElement('button');
+btnCerrarBarra.type = 'button';
+btnCerrarBarra.className = 'av-btn-icon';
+btnCerrarBarra.title = 'Cerrar barra lateral';
+btnCerrarBarra.innerHTML = SVG_CERRAR;
+topRow.appendChild(btnCerrarBarra);
 
-      const btnCerrarBarra = document.createElement('button');
-      btnCerrarBarra.type = 'button';
-      btnCerrarBarra.className = 'av-btn-icon';
-      btnCerrarBarra.title = 'Cerrar barra lateral';
-      btnCerrarBarra.innerHTML = SVG_PANEL;
-      topRow.appendChild(btnCerrarBarra);
-
-      // Botón flotante para reabrir la barra cuando está plegada
-      const btnReabrir = document.createElement('button');
-      btnReabrir.type = 'button';
-      btnReabrir.id = 'av-reabrir-sidebar';
-      btnReabrir.title = 'Abrir barra lateral';
-      btnReabrir.innerHTML = SVG_PANEL;
-      document.body.appendChild(btnReabrir);
-
+// Botón flotante para ABRIR (cuando está cerrada)
+const btnReabrir = document.createElement('button');
+btnReabrir.type = 'button';
+btnReabrir.id = 'av-reabrir-sidebar';
+btnReabrir.title = 'Abrir barra lateral';
+btnReabrir.innerHTML = SVG_ABRIR;
+document.body.appendChild(btnReabrir);
       const alternarSidebar = () => {
         sidebar.classList.toggle('barra-plegada');
         btnReabrir.style.display = sidebar.classList.contains('barra-plegada') ? 'flex' : 'none';
