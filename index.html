@@ -1132,9 +1132,10 @@ window.aivanaObtenerArchivoParaCorreo = function(nombreArchivo) {
     }
   }
 
-  throw new Error(
+   throw new Error(
     `No encuentro el archivo original "${nombre}". Vuelve a adjuntarlo en esta conversación.`
   );
+};
 
 async function agregarArchivos(nuevos) {
   for (const file of Array.from(nuevos)) {
