@@ -3129,3 +3129,37 @@ aside.sidebar button:not(.av-btn-icon):not(.av-btn-nuevo-destacado):not(.av-btn-
     opacity: 0;
   }
 }
+
+.burbuja.ia .tabla-scroll {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin: 12px 0;
+}
+
+.burbuja.ia .tabla-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.burbuja.ia .tabla-scroll table {
+  display: table;
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+  border-collapse: collapse;
+  margin: 0;
+  table-layout: auto;
+}
+
+.burbuja.ia .tabla-scroll th,
+.burbuja.ia .tabla-scroll td {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
