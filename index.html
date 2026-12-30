@@ -685,10 +685,14 @@ mostrarRespuesta(burbujaIA, respuesta, modoRespuesta);
       conv.mensajes.push({ role: "assistant", content: respuesta, modo: modoRespuesta });
       guardar();
     } catch (error) {
-      console.error(error);
-   burbujaIA.classList.remove("cargando");
-burbujaIA.classList.add("respuesta-lista");
-burbujaIA.textContent = "Error: " + error.message;
+      const mensajeAmigable = window.AivanaErrores
+        ? window.AivanaErrores.registrar(error, "chat")
+        : "Algo no salió como esperábamos. Inténtalo de nuevo.";
+
+      burbujaIA.classList.remove("cargando");
+      burbujaIA.classList.add("respuesta-lista");
+      burbujaIA.textContent = mensajeAmigable;
+
       conv.mensajes.pop();
 
 
@@ -897,9 +901,10 @@ messages: mensajes,
 
         avisar(`Buscando en la web: ${consulta}…`);
         resultado = await buscarWeb(consulta);
-      } catch (e) {
-        console.error(e);
-        resultado = "Error en la búsqueda: " + e.message;
+           } catch (e) {
+        resultado = window.AivanaErrores
+          ? window.AivanaErrores.registrar(e, "busqueda")
+          : "No pude completar la búsqueda en este momento.";
       }
       mensajes.push({ role: "tool", tool_call_id: llamada.id, content: resultado });
     }
