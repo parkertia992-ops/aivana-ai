@@ -163,22 +163,3 @@ aside.barra,
   min-width: 200px !important;
 }
 
-/* Scroll ultra fino, pegado al borde */
-#lista-conversaciones {
-  overflow-y: auto !important;
-  scrollbar-width: thin !important;
-  scrollbar-color: #3a3b40 transparent !important;
-}
-
-#lista-conversaciones::-webkit-scrollbar {
-  width: 2px !important;
-}
-
-#lista-conversaciones::-webkit-scrollbar-track {
-  background: transparent !important;
-}
-
-#lista-conversaciones::-webkit-scrollbar-thumb {
-  background: #3a3b40 !important;
-  border-radius: 0 !important;
-}
