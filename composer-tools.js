@@ -251,10 +251,6 @@ if (botonEnviar) {
 }
 
 if (botonPensar && botonEnviar) {
-  botonEnviar.insertAdjacentElement("beforebegin", botonPensar);
-}
-
-if (botonPensar && botonEnviar) {
   botonEnviar.insertAdjacentElement("afterend", botonPensar);
 }
   const accionesActivas = new Map();
