@@ -796,10 +796,16 @@ const respuesta = await fetch(endpoint, {
     }
 
     if (!respuesta.ok) {
-      return json(respuesta.status, {
-        error: datos.error?.message || 'Error generando imagen en OpenAI',
-      });
-    }
+  return json(respuesta.status, {
+    error: datos.error?.message || 'Error generando imagen en OpenAI',
+    code: datos.error?.code || null,
+    type: datos.error?.type || null,
+    request_id:
+      respuesta.headers.get('x-request-id') ||
+      datos._request_id ||
+      null
+  });
+}
 
     const imagen = datos.data?.[0]?.b64_json;
     if (!imagen) throw new Error('OpenAI no devolvió datos de imagen');
