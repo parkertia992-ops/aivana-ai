@@ -1720,9 +1720,9 @@ transition:
 .entrada {
   display: grid !important;
    grid-template-columns: 40px 40px auto 40px minmax(0, 1fr) 40px 40px;
-  grid-template-areas:
-    "mensaje mensaje mensaje mensaje mensaje mensaje mensaje"
-    "mas micro modo web espacio enviar pensar";
+grid-template-areas:
+  "mensaje mensaje mensaje mensaje mensaje mensaje mensaje"
+  "mas micro modo web espacio pensar enviar";
   align-items: center !important;
   column-gap: 6px !important;
   row-gap: 3px !important;
@@ -1782,6 +1782,14 @@ transition:
   min-height: 40px;
   padding: 0;
   color: #1677FF;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 10px;
+  cursor: default;
+}
+
+.entrada #boton-web-activo[hidden] {
+  display: none !important;
 }
 
 .entrada #boton-web-activo[hidden] {
@@ -1872,6 +1880,7 @@ transition:
   .entrada .composer-plus-wrap,
   .entrada #microfono,
   .entrada #boton-pensar,
+  .entrada #boton-web-activo,
   .entrada #enviar {
     width: 38px;
     height: 38px;
