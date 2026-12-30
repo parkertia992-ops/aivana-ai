@@ -1772,7 +1772,7 @@ grid-template-areas:
   background: transparent !important;
 }
 .entrada #boton-web-activo {
-  grid-area: web;
+ grid-area: pensar;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1905,6 +1905,7 @@ grid-template-areas:
 .entrada .composer-plus-wrap,
 .entrada #microfono,
 .entrada #boton-pensar,
+.entrada #boton-web-activo,
 .entrada #enviar {
   width: 34px !important;
   height: 34px !important;
