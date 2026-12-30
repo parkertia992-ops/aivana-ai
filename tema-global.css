@@ -224,3 +224,80 @@ body,
 .menu-herramientas .herramientas-separador {
   background: var(--gris-borde) !important;
 }
+
+
+/* Panel Plugins: escala de grises */
+#pl-pantalla {
+  background: var(--gris-base) !important;
+  background-image: none !important;
+  color: #e5e5e5 !important;
+}
+
+#pl-pantalla .pl-cabecera,
+#pl-pantalla .pl-contenido {
+  background: var(--gris-base) !important;
+  background-image: none !important;
+  border-color: var(--gris-borde) !important;
+}
+
+#pl-pantalla .pl-volver,
+#pl-pantalla .pl-card,
+#pl-pantalla .pl-estado {
+  background: var(--gris-superficie) !important;
+  background-image: none !important;
+  border-color: var(--gris-borde) !important;
+  color: #e5e5e5 !important;
+  box-shadow: none !important;
+}
+
+#pl-pantalla .pl-card:hover,
+#pl-pantalla .pl-volver:hover {
+  background: var(--gris-hover) !important;
+}
+
+#pl-pantalla .pl-activo,
+#pl-pantalla .pl-boton {
+  background: var(--gris-boton) !important;
+  background-image: none !important;
+  border-color: var(--gris-borde) !important;
+  color: #e5e5e5 !important;
+  box-shadow: none !important;
+}
+
+#pl-pantalla .pl-boton:hover {
+  background: var(--gris-hover) !important;
+  border-color: var(--gris-scroll) !important;
+}
+
+#pl-pantalla .pl-titulo,
+#pl-pantalla .pl-nombre,
+#pl-pantalla .pl-aviso {
+  color: #e5e5e5 !important;
+}
+
+#pl-pantalla .pl-sub,
+#pl-pantalla .pl-seccion-titulo,
+#pl-pantalla .pl-desc {
+  color: #a1a1aa !important;
+}
+
+/* Biblioteca: ocultar la barra superior al abrirla */
+body.biblioteca-abierta .topbar {
+  display: none !important;
+}
+
+body.biblioteca-abierta #vista-biblioteca {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+
+/* Proyectos: contenedor del botón Nuevo */
+.pb-pie,
+#pb-bento .pb-pie,
+#pb-pantalla .pb-pie {
+  background: var(--gris-superficie) !important;
+  background-image: none !important;
+  border-top: 0 !important;
+  box-shadow: none !important;
+}
