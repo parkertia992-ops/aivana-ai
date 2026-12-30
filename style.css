@@ -16,7 +16,7 @@ body {
   width: 270px;
   height: 100vh;
   flex-shrink: 0;
-  padding: 20px 25px;
+  padding: 10px 10px !important;
 }
 
 #titulo-del-asidebar {
