@@ -2,8 +2,6 @@
 :root {
   --tema-fondo: #202123;
   --tema-borde: #303134;
-  border: none !important;
-  box-shadow: none !important;
 }
 
 /* Fondo general */
