@@ -56,7 +56,9 @@ let estado = {
     });
     let j = null;
     try { j = await r.json(); } catch (e) { /* respuesta sin JSON */ }
-    if (r.status === 401) throw new Error('Esta cuenta no tiene conectores.');
+    if (r.status === 401) {
+  throw new Error('Tu sesión de Aivana no es válida. Vuelve a iniciar sesión.');
+}
     if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || 'El conector respondió con error ' + r.status + '.');
     return j.resultado;
   }
