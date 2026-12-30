@@ -41,7 +41,9 @@ body {
   gap: 60px;
   padding: 20px 60px;
 }
-
+#chat > * {
+  flex-shrink: 0;
+}
 
 .burbuja {
   max-width: 70%;
@@ -882,6 +884,7 @@ body.biblioteca-abierta .entrada { display: none; }
 
 .caja-imagen {
   position: relative;
+  flex-shrink: 0;
   width: 100%;
   max-width: 320px;
   aspect-ratio: 1 / 1;
