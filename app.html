@@ -1472,7 +1472,7 @@ function ajustarLienzo() {
 
 function dibujarOndas() {
   const datos = new Uint8Array(analizador.fftSize);
-  const cantidad = 45;
+  const cantidad = 100;
 
   function frame() {
     animacion = requestAnimationFrame(frame);
@@ -1498,7 +1498,7 @@ function dibujarOndas() {
 
     ctxOndas.fillStyle = "#a1a1aa";
     ctxOndas.strokeStyle = "#a1a1aa";
-    ctxOndas.lineWidth = 2;
+    ctxOndas.lineWidth = 2.4;
     ctxOndas.lineCap = "round";
 
     if (volumen < 0.018) {
@@ -1710,18 +1710,19 @@ async function transcribir(archivo) {
 }
 // ===== BOTÓN DEL MICRÓFONO =====
 botonMic.addEventListener("click", () => {
-    document.getElementById("voz-cancelar").addEventListener("click", () => {
+  if (grabador && grabador.state === "recording") {
+    detenerDictado();
+  } else {
+    iniciarDictado();
+  }
+});
+
+document.getElementById("voz-cancelar").addEventListener("click", () => {
   detenerDictado("cancelar");
 });
 
 document.getElementById("voz-transcribir").addEventListener("click", () => {
   detenerDictado("transcribir");
-});
-  if (grabador && grabador.state === "recording") {
-    detenerDictado();   // segundo toque: detiene y envía
-  } else {
-    iniciarDictado();   // primer toque: empieza a grabar
-  }
 });
 // ===== GENERACIÓN DE IMÁGENES =====
 const IMG_URL     = "https://api.openai.com/v1/images/generations";
