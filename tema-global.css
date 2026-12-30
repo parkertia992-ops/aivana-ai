@@ -1,0 +1,116 @@
+
+:root {
+  --tema-fondo: #202123;
+  --tema-borde: #303134;
+}
+
+/* Fondo general */
+html,
+body,
+.barrra,
+.barrra > .barrra,
+.barra,
+.topbar,
+#chat,
+#vista-biblioteca,
+#vista-proyectos,
+#pb-bento,
+#pb-pantalla,
+#vista-proyecto,
+#pj-pantalla,
+#pl-pantalla {
+  background: var(--tema-fondo) !important;
+  background-image: none !important;
+}
+
+/* Superficies y paneles */
+.entrada,
+#adjuntos,
+.menu-herramientas,
+#menu-modo,
+.bib-fila,
+.pb-cab,
+.pb-cuerpo,
+.pb-pie,
+.pb-chat,
+.pro-cabecera,
+.pro-fila,
+.pro-form,
+.pro-campo,
+.pv-cabecera,
+.pv-pie,
+.pl-cabecera,
+.pl-contenido,
+.cx-caja,
+.cx-cab,
+.cx-campo,
+.cx-sec,
+.av-btn-icon,
+#av-reabrir-sidebar,
+#av-abrir-flotante {
+  background: var(--tema-fondo) !important;
+  background-image: none !important;
+}
+
+/* Botones, tarjetas y superficies interiores */
+.menu-herramientas .herramientas-atajos > button,
+.menu-herramientas .plugin-mini,
+.menu-herramientas .plugin-mini-logo,
+#abrir-biblioteca,
+#boton-proyectos,
+#abrir-plugins,
+#lista-conversaciones > div,
+#lista-conversaciones > button,
+.item-conv,
+.conv-item,
+.av-btn-nuevo-destacado,
+.av-btn-recientes,
+#boton-modo,
+.opcion-modo,
+#enviar,
+#microfono,
+#adjuntar,
+#boton-pensar,
+.bib-fila:hover,
+.pro-fila:hover,
+.pb-chat:hover {
+  background: var(--tema-fondo) !important;
+  background-image: none !important;
+}
+
+/* Bordes neutros */
+.barra,
+.topbar,
+.entrada,
+.menu-herramientas,
+#menu-modo,
+.cx-caja,
+.pb-cab,
+.pb-pie,
+.pro-cabecera,
+.pro-fila,
+.pv-cabecera,
+.pv-pie,
+.pl-cabecera {
+  border-color: var(--tema-borde) !important;
+}
+
+/* Estados de interacción sin introducir otros tonos */
+#abrir-biblioteca:hover,
+#boton-proyectos:hover,
+#abrir-plugins:hover,
+#lista-conversaciones > div:hover,
+#lista-conversaciones > button:hover,
+.item-conv:hover,
+.conv-item:hover,
+.av-btn-icon:hover,
+#av-reabrir-sidebar:hover,
+#av-abrir-flotante:hover {
+  background: var(--tema-fondo) !important;
+}
+
+/* Mantener intactos los colores de las burbujas */
+.burbuja.usuario,
+.burbuja.ia {
+  background-color: revert !important;
+}
