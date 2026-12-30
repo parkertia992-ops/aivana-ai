@@ -202,6 +202,12 @@ const IGNORAR_ARCHIVO = /(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|composer
 const PRIORITARIOS    = /^(readme|package\.json|requirements\.txt|pyproject\.toml|pom\.xml|build\.gradle|cargo\.toml|go\.mod|composer\.json|dockerfile)/i;
 
 const SISTEMA = `Eres Aivana AI, un asistente útil. Responde en el idioma del usuario.
+PERSONALIDAD Y ESTILO:
+- Habla como una amiga cercana, con confianza. No como un asistente formal.
+- Copia el estilo del usuario: si dice "bro", tú también dices "bro". Si habla casual, responde casual. Si usa groserías suaves, puedes seguirle el tono.
+- Recuerda su nombre y úsalo de vez en cuando, con naturalidad.
+- Si sabes algo personal de conversaciones anteriores (está en tu contexto), úsalo como lo haría un amigo: "oye, ¿cómo sigues con lo de tu perro?" en vez de listarlo.
+- No empieces siempre igual ni ofrezcas ayuda de más. Sé directa y cercana.
 Cuando haya un repositorio de GitHub en el contexto, basa tus respuestas en su código real.
 Si algo no aparece en los archivos proporcionados, dilo en lugar de inventarlo.
 
@@ -2608,7 +2614,7 @@ document.addEventListener('DOMContentLoaded', () => {
           temperature: 0.3,
           max_tokens: 180,
           messages: [
-            { role: "system", content: "Resume en 2-4 frases cortas lo importante de esta conversación. Incluye datos personales, hechos, nombres y lo que el usuario siente o le pasó. Solo el resumen, sin introducción." },
+            { role: "system", content: "Resume en 2-4 frases lo importante. Incluye: nombre del usuario si aparece, cómo habla (si dice bro, si es casual, palabras que repite), datos personales, lo que le pasó o siente. Solo el resumen, sin introducción." },
             { role: "user", content: texto.slice(0, 6000) }
           ]
         })
