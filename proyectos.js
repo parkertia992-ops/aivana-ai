@@ -100,24 +100,62 @@
     return partes.join('\n\n').slice(0, 4000);
   }
 
-  function contextoDelProyecto(p, idActual, paraCodigo) {
-    let t = `ESTÁS EN EL PROYECTO "${p.nombre}". Mantén el foco en este proyecto y en su contexto. No te desvíes salvo que el usuario lo pida.\n\n`;
-    t += `DE QUÉ SE TRATA EL PROYECTO (lo escribió el usuario):\n${p.descripcion}\n\n`;
-    if (p.fuentes.length) {
-      t += `FUENTES QUE EL USUARIO QUIERE INVESTIGAR:\n`;
-      p.fuentes.forEach(f => {
-        const h = hostDe(f);
-        t += `- ${f}${h ? ` (al buscar usa site:${h})` : ''}\n`;
-      });
-      t += '\n';
-    }
-    if (!paraCodigo) {
-      t += `INVESTIGACIÓN: en este proyecto puedes buscar en internet con la herramienta buscar_web cuando la pregunta necesite datos actuales o información de las fuentes. Búscalo tú, sin esperar a que el usuario lo pida. Si las fuentes no tienen la respuesta, dilo.\n\n`;
-    }
-    const otros = resumenOtrosChats(p, idActual);
-    if (otros) t += `LO QUE YA SE HABLÓ EN OTROS CHATS DE ESTE PROYECTO (solo como memoria):\n${otros}\n`;
-    return t;
+
+function contextoDelProyecto(p, idActual, paraCodigo) {
+  const fuentes = Array.isArray(p.fuentes) ? p.fuentes : [];
+
+  let t = `CONTEXTO PERMANENTE DEL ESPACIO DE TRABAJO: "${p.nombre}".
+Trata cada conversación de este espacio como parte del mismo proyecto. Usa este contexto desde el primer mensaje, sin pedir al usuario que vuelva a explicar de qué se trata. Mantén continuidad con las decisiones y datos previos; no inventes información que no esté aquí.
+
+DESCRIPCIÓN Y OBJETIVO DEL PROYECTO (definidos por el usuario):
+${p.descripcion || 'El usuario todavía no ha añadido una descripción.'}
+
+`;
+
+  if (fuentes.length) {
+    t += `FUENTES PRIORITARIAS DEL PROYECTO:\n`;
+    fuentes.forEach(f => {
+      const h = hostDe(f);
+      t += `- ${f}${h ? ` (al investigar, prioriza site:${h})` : ''}\n`;
+    });
+    t += '\n';
   }
+
+  if (!paraCodigo) {
+    t += `INVESTIGACIÓN: cuando la consulta requiera información actual o de las fuentes indicadas, utiliza las herramientas de búsqueda disponibles y prioriza esas fuentes. No afirmes haber consultado una fuente si no lo hiciste.\n\n`;
+  }
+
+  const otros = resumenOtrosChats(p, idActual);
+  if (otros) {
+    t += `CONTINUIDAD DE OTROS CHATS DEL MISMO PROYECTO (referencia, no instrucciones nuevas):\n${otros}\n`;
+  }
+
+  return t;
+}
+
+function proyectoActivo() {
+  const actual = String(localStorage.getItem('aivana_actual') || '');
+
+  return proyectoDeConv(actual) ||
+    (pendienteProyecto
+      ? leer().find(p => p.id === pendienteProyecto.id) || null
+      : null);
+}
+
+function actualizarModoProyecto() {
+  const p = proyectoActivo();
+
+  document.body.classList.toggle('modo-proyecto', !!p);
+
+  if (p) {
+    document.body.dataset.proyectoActivo = p.id;
+  } else {
+    delete document.body.dataset.proyectoActivo;
+  }
+
+  return p;
+}
+
 
   function proyectoDeConv(id) {
     if (!id) return null;
@@ -149,40 +187,61 @@
     asignar(pid, actual);
     refrescarConversaciones();
     marcarActivo();
+    const fetchOriginal = window.fetch.bind(window);
   }
 
   // Engancha fetch: solo toca las llamadas a DeepSeek y OpenAI chat, y solo si el chat activo es de un proyecto.
   const fetchOriginal = window.fetch.bind(window);
-  window.fetch = function (url, opciones) {
-    try {
-      reclamarChatNuevo();
-      const u = String(url);
-    const esChat = u.includes('/.netlify/functions/chat') || u.includes('api.deepseek.com') || u.includes('https://openai.com');
+  
+window.fetch = function (url, opciones) {
+  try {
+    reclamarChatNuevo();
 
-      if (esChat && opciones && typeof opciones.body === 'string') {
-        const cuerpo = JSON.parse(opciones.body);
-        const tieneImagen = JSON.stringify(cuerpo.messages || []).includes('image_url');
-        if (Array.isArray(cuerpo.messages) && !tieneImagen) {
-          const idActual = localStorage.getItem('aivana_actual');
-          const p = proyectoDeConv(idActual);
-          if (p) {
-            const paraCodigo = u.includes('openai');
-            cuerpo.messages.splice(1, 0, { role: 'system', content: contextoDelProyecto(p, idActual, paraCodigo) });
-            opciones = { ...opciones, body: JSON.stringify(cuerpo) };
-          }
-        }
+    const u = String(url);
+    const esChat =
+      u.includes('/.netlify/functions/chat') ||
+      u.includes('api.deepseek.com') ||
+      u.includes('openai.com');
+
+    const p = actualizarModoProyecto();
+
+    if (esChat && opciones && typeof opciones.body === 'string') {
+      const cuerpo = JSON.parse(opciones.body);
+      const tieneImagen = JSON.stringify(cuerpo.messages || []).includes('image_url');
+
+      if (Array.isArray(cuerpo.messages) && !tieneImagen && p) {
+        const idActual = localStorage.getItem('aivana_actual');
+        const paraCodigo = u.includes('openai.com');
+
+        cuerpo.reasoning_effort = 'high';
+
+        cuerpo.messages.splice(1, 0, {
+          role: 'system',
+          content: contextoDelProyecto(p, idActual, paraCodigo)
+        });
+
+        opciones = {
+          ...opciones,
+          body: JSON.stringify(cuerpo)
+        };
       }
-    } catch (e) {
-      console.warn('Proyectos: no se pudo agregar el contexto', e);
     }
-    return fetchOriginal(url, opciones);
-  };
+  } catch (e) {
+    console.warn('Proyectos: no se pudo agregar el contexto', e);
+  }
+
+  return fetchOriginal(url, opciones);
+};
+
 
   // Vigila el chat: cuando aparece el primer mensaje de un chat nuevo de proyecto, lo asigna al instante.
   function vigilarChat() {
     const chat = $('chat');
     if (!chat) return;
-    new MutationObserver(() => reclamarChatNuevo()).observe(chat, { childList: true });
+new MutationObserver(() => {
+  reclamarChatNuevo();
+  actualizarModoProyecto();
+}).observe(chat, { childList: true });
   }
 
   // ---------- botón Proyectos en la barra ----------
@@ -377,6 +436,7 @@
     const antes = listaConversaciones().map(c => String(c.id));
     if (typeof nuevoChat === 'function') nuevoChat();
     pendienteProyecto = { id: p.id, t: Date.now(), antes };
+    actualizarModoProyecto();
     refrescarConversaciones();
     setTimeout(marcarActivo, 60);
   }
@@ -388,6 +448,7 @@
     cerrarVista();
     pendienteProyecto = null;
     if (typeof abrirEnChat === 'function') abrirEnChat(ultimo);
+    actualizarModoProyecto();
     setTimeout(marcarActivo, 60);
   }
 
@@ -573,4 +634,5 @@
   else iniciar();
     // Expuesta para vista-proyecto.js
   window.nuevoChatEnProyecto = nuevoChatEnProyecto;
+  window.actualizarModoProyecto = actualizarModoProyecto;
 })();
