@@ -588,8 +588,14 @@ const esImagen = adjuntos.length === 0 &&
   (window.aivanaImagenActiva === true || PATRON_IMAGEN.test(texto));
 
 window.aivanaImagenActiva = false;
-     const esInvestigacion =
-  window.aivanaInvestigacionActiva === true;
+const permitirBusquedaWeb =
+  window.aivanaBuscarActivo === true;
+
+window.aivanaBuscarActivo = false;
+
+const esInvestigacion =
+  window.aivanaInvestigacionActiva === true &&
+  permitirBusquedaWeb;
 
 if (
   esInvestigacion &&
@@ -749,7 +755,11 @@ burbujaIA.classList.add("cargando");
     )
     : modo === "code"
       ? await pedirCodigo(conv, msg => (burbujaIA.textContent = msg))
-      : await pedirRespuesta(conv, msg => (burbujaIA.textContent = msg));
+      : await pedirRespuesta(
+    conv,
+    msg => (burbujaIA.textContent = msg),
+    permitirBusquedaWeb
+  );
 
 burbujaIA.classList.remove("cargando");
 burbujaIA.classList.add("respuesta-lista");
@@ -968,10 +978,14 @@ return (datos.results || []).map((r, i) =>
 ];
 
 // Pide la respuesta a la IA; si pide buscar, busca y vuelve a preguntar
-async function pedirRespuesta(conv, avisar) {
+async function pedirRespuesta(
+  conv,
+  avisar,
+  permitirBusqueda = window.aivanaBuscarActivo === true
+) {
   const mensajes = mensajesParaAPI(conv);
 
-  const forzarBusqueda = window.aivanaBuscarActivo === true;
+  const forzarBusqueda = permitirBusqueda === true;
   window.aivanaBuscarActivo = false;
 
   if (forzarBusqueda) {
