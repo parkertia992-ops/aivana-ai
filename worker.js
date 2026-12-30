@@ -1621,7 +1621,82 @@ async function buscarSerperVisuales(consulta, tipo, env) {
     return [];
   }
 }
+async function manejarImagenesProyectos(req, env) {
+  if (req.method !== "POST") {
+    return json(405, { error: "Método no permitido" });
+  }
 
+  try {
+    if (!env.SERPER_API_KEY) {
+      throw new Error("Falta configurar SERPER_API_KEY en Cloudflare.");
+    }
+
+    const { nombre, descripcion } = await req.json();
+
+    if (
+      typeof nombre !== "string" ||
+      !nombre.trim() ||
+      nombre.length > 150 ||
+      (descripcion && typeof descripcion !== "string")
+    ) {
+      return json(400, { error: "Datos del proyecto inválidos." });
+    }
+
+    const consulta = [
+      nombre.trim(),
+      (descripcion || "").trim().slice(0, 200),
+      "fotografía"
+    ].filter(Boolean).join(" ");
+
+    const respuesta = await fetch(
+      "https://google.serper.dev/images",
+      {
+        method: "POST",
+        headers: {
+          "X-API-KEY": env.SERPER_API_KEY.trim(),
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          q: consulta,
+          gl: "es",
+          hl: "es",
+          num: 20
+        })
+      }
+    );
+
+    if (!respuesta.ok) {
+      throw new Error("Serper respondió HTTP " + respuesta.status);
+    }
+
+    const datos = await respuesta.json();
+
+    const imagenes = (datos.images || [])
+      .filter(imagen =>
+        typeof imagen.imageUrl === "string" &&
+        imagen.imageUrl.startsWith("https://") &&
+        (imagen.imageWidth || 0) >= 700
+      )
+      .sort((a, b) =>
+        Math.abs((a.imageWidth || 0) - 1200) -
+        Math.abs((b.imageWidth || 0) - 1200)
+      )
+      .map(imagen => imagen.imageUrl);
+
+    return json(200, {
+      ok: true,
+      images: [...new Set(imagenes)].slice(0, 6)
+    });
+
+  } catch (error) {
+    console.error("[Imágenes de proyectos]", error);
+
+    return json(500, {
+      ok: false,
+      error: error.message || "No se pudieron buscar imágenes."
+    });
+  }
+}
 async function manejarBuscarWeb(req, env) {
   if (req.method !== "POST") {
     return json(405, { error: "Método no permitido" });
@@ -1974,6 +2049,10 @@ if (url.pathname === '/oauth/google/callback') {
 }
   if (url.pathname === '/.netlify/functions/buscar-web') {
   return manejarBuscarWeb(request, env);
+}
+
+  if (url.pathname === '/.netlify/functions/imagenes-proyectos') {
+  return manejarImagenesProyectos(request, env);
 }
 
 if (url.pathname === '/.netlify/functions/investigacion-avanzada') {
