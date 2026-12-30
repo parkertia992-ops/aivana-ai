@@ -320,10 +320,14 @@ function desactivarFuncion(id) {
   }
 
   if (id === "image") window.aivanaImagenActiva = false;
- if (id === "web") {
+if (id === "web") {
   window.aivanaBuscarActivo = false;
   botonWebActivo.hidden = true;
   botonWebActivo.classList.remove("buscando");
+
+  if (botonPensar) {
+    botonPensar.hidden = false;
+  }
 }
 
   if (
@@ -364,12 +368,16 @@ function activarFuncion(id) {
     mensaje.placeholder = "Describe la imagen que quieres crear...";
   }
 
- if (id === "web") {
+if (id === "web") {
   window.aivanaBuscarActivo = true;
   botonWebActivo.hidden = false;
+
+  if (botonPensar) {
+    botonPensar.hidden = true;
+  }
+
   mensaje.placeholder = "¿Qué quieres buscar en Internet?";
 }
-
   if (id === "research") {
     window.aivanaInvestigacionActiva = true;
     mensaje.placeholder = "¿Qué quieres investigar a fondo?";
