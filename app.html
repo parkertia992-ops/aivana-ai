@@ -2553,31 +2553,21 @@ if (!respuesta.ok) {
 <script src="bienvenida-dinamica.js"></script>
 
         <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const sidebar = document.querySelector('aside.barra');
-    const btnCerrar = document.getElementById('btn-cerrar-sidebar');
-    const btnAbrir = document.getElementById('av-reabrir-sidebar');
-
-    if (!sidebar || !btnCerrar) return;
-
-    const alternar = () => {
-  const cerrada = sidebar.classList.toggle('barra-plegada');
-  document.body.classList.toggle('sidebar-oculta', cerrada);
-
-  const btnAbrir = document.getElementById('av-reabrir-sidebar');
+ document.addEventListener('DOMContentLoaded', () => {
+  const sidebar = document.querySelector('aside.barra');
   const btnCerrar = document.getElementById('btn-cerrar-sidebar');
+  const btnAbrir = document.getElementById('av-reabrir-sidebar');
 
-  if (btnAbrir) {
-    btnAbrir.style.display = cerrada ? 'flex' : 'none';
-  }
-  if (btnCerrar) {
-    btnCerrar.style.display = cerrada ? 'none' : 'flex';
-  }
-};
+  if (!sidebar || !btnCerrar) return;
 
-    btnCerrar.addEventListener('click', alternar);
-    if (btnAbrir) btnAbrir.addEventListener('click', alternar);
-  });
+  const alternar = () => {
+    const cerrada = sidebar.classList.toggle('barra-plegada');
+    document.body.classList.toggle('sidebar-oculta', cerrada);
+  };
+
+  btnCerrar.addEventListener('click', alternar);
+  if (btnAbrir) btnAbrir.addEventListener('click', alternar);
+});
 </script>
 </body>
 </html>
