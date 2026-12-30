@@ -1471,34 +1471,66 @@ function ajustarLienzo() {
 }
 
 function dibujarOndas() {
-  const datos = new Uint8Array(analizador.frequencyBinCount);
-  const barras = 28;
+  const datos = new Uint8Array(analizador.fftSize);
+  const cantidad = 45;
 
   function frame() {
     animacion = requestAnimationFrame(frame);
-    analizador.getByteFrequencyData(datos);
+
+    analizador.getByteTimeDomainData(datos);
 
     const ancho = lienzoOndas.clientWidth;
-    const alto  = lienzoOndas.clientHeight;
-    const separacion = ancho / barras;
+    const alto = lienzoOndas.clientHeight;
 
     ctxOndas.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctxOndas.clearRect(0, 0, ancho, alto);
-    ctxOndas.fillStyle = "#333";
 
-    for (let i = 0; i < barras; i++) {
-      // frecuencias bajas: ahí está la voz
-      const indice = 1 + Math.floor(i * 40 / barras);
-      const v = Math.min(1, datos[indice] / 200);
-      const h = Math.max(3, v * alto);
-      const x = i * separacion + separacion * 0.2;
-      const y = (alto - h) / 2;
-      ctxOndas.fillRect(x, y, separacion * 0.6, h);
+    let energia = 0;
+
+    for (let i = 0; i < datos.length; i++) {
+      const valor = (datos[i] - 128) / 128;
+      energia += valor * valor;
+    }
+
+    const volumen = Math.sqrt(energia / datos.length);
+    const centro = alto / 2;
+    const separacion = ancho / cantidad;
+
+    ctxOndas.fillStyle = "#a1a1aa";
+    ctxOndas.strokeStyle = "#a1a1aa";
+    ctxOndas.lineWidth = 2;
+    ctxOndas.lineCap = "round";
+
+    if (volumen < 0.018) {
+      for (let i = 0; i < cantidad; i++) {
+        ctxOndas.beginPath();
+        ctxOndas.arc(
+          i * separacion + separacion / 2,
+          centro,
+          1.5,
+          0,
+          Math.PI * 2
+        );
+        ctxOndas.fill();
+      }
+      return;
+    }
+
+    for (let i = 0; i < cantidad; i++) {
+      const indice = Math.floor(i * datos.length / cantidad);
+      const amplitud = Math.abs(datos[indice] - 128) / 128;
+      const altura = Math.max(4, Math.min(alto * 0.85, amplitud * alto * 2.5));
+      const x = i * separacion + separacion / 2;
+
+      ctxOndas.beginPath();
+      ctxOndas.moveTo(x, centro - altura / 2);
+      ctxOndas.lineTo(x, centro + altura / 2);
+      ctxOndas.stroke();
     }
   }
+
   frame();
 }
-
 async function iniciarDictado() {
   if (!navigator.mediaDevices || !window.MediaRecorder) {
     alert("Este navegador no permite grabar audio en esta dirección. Usa 127.0.0.1 o HTTPS.");
