@@ -455,3 +455,21 @@ select {
   display: none !important;
   margin: 0 !important;
 }
+
+/* Restringir selección fuera de los mensajes */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Permitir seleccionar el contenido de los mensajes */
+.burbuja {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Permitir selección en los elementos de los mensajes */
+.burbuja * {
+  -webkit-user-select: text;
+  user-select: text;
+}
