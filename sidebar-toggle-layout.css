@@ -1,0 +1,104 @@
+.av-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  margin-bottom: 14px;
+  gap: 8px;
+}
+
+#av-ocultar-sidebar,
+#av-reabrir-sidebar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  padding: 0;
+  color: #a1a1aa;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease;
+}
+
+#av-ocultar-sidebar:hover,
+#av-reabrir-sidebar:hover {
+  background: #303135;
+  color: #f4f4f5;
+}
+
+#av-reabrir-sidebar {
+  display: none;
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 9500;
+}
+
+.barra {
+  flex: 0 0 260px;
+  min-width: 260px;
+  overflow: hidden;
+  transition:
+    width .25s ease,
+    min-width .25s ease,
+    flex-basis .25s ease,
+    opacity .18s ease,
+    padding .25s ease;
+}
+
+body.sidebar-oculta .barra {
+  width: 0 !important;
+  min-width: 0 !important;
+  flex-basis: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  border-right: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.sidebar-oculta #av-reabrir-sidebar {
+  display: flex;
+  animation: sidebar-boton-entrada .2s ease both;
+}
+
+@keyframes sidebar-boton-entrada {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Centrado de la barra de escritura en el área principal */
+@media (min-width: 769px) {
+  .barrra {
+    min-width: 0;
+  }
+
+  .entrada {
+    width: 100%;
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 768px) {
+  #av-ocultar-sidebar,
+  #av-reabrir-sidebar {
+    display: none !important;
+  }
+
+  .barra {
+    transition: transform .25s ease, opacity .2s ease;
+  }
+}
