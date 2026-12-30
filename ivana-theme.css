@@ -1719,10 +1719,10 @@ transition:
 /* Compositor unificado */
 .entrada {
   display: grid !important;
-  grid-template-columns: 40px 40px auto 40px minmax(0, 1fr) 40px;
+   grid-template-columns: 40px 40px auto 40px minmax(0, 1fr) 40px 40px;
   grid-template-areas:
-    "mensaje mensaje mensaje mensaje mensaje mensaje"
-    "mas micro modo pensar espacio enviar";
+    "mensaje mensaje mensaje mensaje mensaje mensaje mensaje"
+    "mas micro modo web espacio enviar pensar";
   align-items: center !important;
   column-gap: 6px !important;
   row-gap: 3px !important;
@@ -1771,7 +1771,51 @@ transition:
   border-radius: 10px;
   background: transparent !important;
 }
+.entrada #boton-web-activo {
+  grid-area: web;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  color: #1677FF;
+}
 
+.entrada #boton-web-activo[hidden] {
+  display: none !important;
+}
+
+#boton-web-activo svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: center;
+  animation: planeta-giro 1.8s linear infinite;
+}
+
+#boton-web-activo.buscando svg {
+  animation-duration: .55s;
+}
+
+@keyframes planeta-giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #boton-web-activo svg {
+    animation: none;
+  }
+}
 .entrada #mensaje {
   grid-area: mensaje;
   width: 100%;
@@ -1817,7 +1861,7 @@ transition:
 
 @media (max-width: 768px) {
   .entrada {
-    grid-template-columns: 38px 38px auto 38px minmax(0, 1fr) 38px;
+    grid-template-columns: 38px 38px auto 38px minmax(0, 1fr) 38px 38px;
     margin: 8px 10px calc(8px + env(safe-area-inset-bottom));
     padding: 8px 8px 6px !important;
     column-gap: 3px !important;
