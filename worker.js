@@ -729,7 +729,11 @@ async function manejarChat(req, env) {
 
 const endpoint = 'https://api.groq.com/openai/v1/chat/completions';
 
-body.model = 'openai/gpt-oss-120b';
+// Permite gpt-oss-20b solo para el saludo diario; el resto sigue en 120b
+const modeloPedido = body.model === 'openai/gpt-oss-20b'
+  ? 'openai/gpt-oss-20b'
+  : 'openai/gpt-oss-120b';
+body.model = modeloPedido;
 body.reasoning_effort =
   body.reasoning_effort === 'high' ? 'high' : 'medium';
 body.include_reasoning = false;
