@@ -127,3 +127,27 @@
   display: block;
   flex-shrink: 0;
 }
+
+
+@media (max-width: 768px) {
+  .entrada.grabando {
+    gap: 4px !important;
+    padding-left: 10px !important;
+    padding-right: 8px !important;
+  }
+
+  .entrada.grabando #voz-cancelar,
+  .entrada.grabando #voz-transcribir,
+  .entrada.grabando #enviar {
+    flex-basis: 34px !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+
+  .entrada.grabando #ondas {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+  }
+}
