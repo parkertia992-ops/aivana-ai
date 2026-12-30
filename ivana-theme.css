@@ -1791,7 +1791,9 @@ grid-template-areas:
 .entrada #boton-web-activo[hidden] {
   display: none !important;
 }
-
+.entrada #boton-pensar[hidden] {
+  display: none !important;
+}
 .entrada #boton-web-activo[hidden] {
   display: none !important;
 }
