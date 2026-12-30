@@ -40,3 +40,27 @@
 .barra button.av-btn-recientes svg {
   stroke: currentColor !important;
 }
+
+#lista-conversaciones > div,
+#lista-conversaciones > button,
+#historial-chats > div,
+#historial-chats > button,
+.conv-item,
+.item-conv {
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  box-sizing: border-box;
+}
+
+#lista-conversaciones > div:hover,
+#lista-conversaciones > button:hover,
+#historial-chats > div:hover,
+#historial-chats > button:hover,
+.conv-item:hover,
+.item-conv:hover {
+  background: rgba(185, 200, 216, 0.07) !important;
+  border: 1px solid rgba(185, 200, 216, 0.14) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
