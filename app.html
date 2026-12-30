@@ -1587,10 +1587,11 @@ function ajustarLienzo() {
   lienzoOndas.height = lienzoOndas.clientHeight * dpr;
 }
 
+
 function dibujarOndas() {
   const datos = new Uint8Array(analizador.fftSize);
-  const cantidad = 100;
-
+  const alturas = [];
+  
   function frame() {
     animacion = requestAnimationFrame(frame);
 
@@ -1602,42 +1603,40 @@ function dibujarOndas() {
     ctxOndas.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctxOndas.clearRect(0, 0, ancho, alto);
 
-    let energia = 0;
-
-    for (let i = 0; i < datos.length; i++) {
-      const valor = (datos[i] - 128) / 128;
-      energia += valor * valor;
-    }
-
-    const volumen = Math.sqrt(energia / datos.length);
-    const centro = alto / 2;
+    const cantidad = Math.max(24, Math.min(90, Math.floor(ancho / 5)));
     const separacion = ancho / cantidad;
+    const centro = alto / 2;
 
-    ctxOndas.fillStyle = "#a1a1aa";
     ctxOndas.strokeStyle = "#a1a1aa";
-    ctxOndas.lineWidth = 2.4;
+    ctxOndas.lineWidth = 2.2;
     ctxOndas.lineCap = "round";
 
-    if (volumen < 0.018) {
-      for (let i = 0; i < cantidad; i++) {
-        ctxOndas.beginPath();
-        ctxOndas.arc(
-          i * separacion + separacion / 2,
-          centro,
-          1.5,
-          0,
-          Math.PI * 2
-        );
-        ctxOndas.fill();
-      }
-      return;
-    }
-
     for (let i = 0; i < cantidad; i++) {
-      const indice = Math.floor(i * datos.length / cantidad);
-      const amplitud = Math.abs(datos[indice] - 128) / 128;
-      const altura = Math.max(4, Math.min(alto * 0.85, amplitud * alto * 2.5));
+      const inicio = Math.floor(i * datos.length / cantidad);
+      const fin = Math.max(
+        inicio + 1,
+        Math.floor((i + 1) * datos.length / cantidad)
+      );
+
+      let energia = 0;
+
+      for (let j = inicio; j < fin; j++) {
+        const valor = (datos[j] - 128) / 128;
+        energia += valor * valor;
+      }
+
+      const rms = Math.sqrt(energia / (fin - inicio));
+
+      const objetivo = Math.max(
+        3,
+        Math.min(alto * 0.85, rms * alto * 8)
+      );
+
+      alturas[i] = alturas[i] || 3;
+      alturas[i] += (objetivo - alturas[i]) * 0.35;
+
       const x = i * separacion + separacion / 2;
+      const altura = alturas[i];
 
       ctxOndas.beginPath();
       ctxOndas.moveTo(x, centro - altura / 2);
@@ -1648,6 +1647,7 @@ function dibujarOndas() {
 
   frame();
 }
+
 async function iniciarDictado() {
   if (!navigator.mediaDevices || !window.MediaRecorder) {
     alert("Este navegador no permite grabar audio en esta dirección. Usa 127.0.0.1 o HTTPS.");
