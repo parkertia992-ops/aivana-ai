@@ -797,10 +797,12 @@ mostrarRespuesta(
 });
       guardar();
     } catch (error) {
-      const mensajeAmigable = window.AivanaErrores
-        ? window.AivanaErrores.registrar(error, "chat")
-        : "Algo no salió como esperábamos. Inténtalo de nuevo.";
-
+   const mensajeAmigable = window.AivanaErrores
+  ? window.AivanaErrores.registrar(
+      error,
+      esImagen ? "imagen" : "chat"
+    )
+  : "Algo no salió como esperábamos. Inténtalo de nuevo.";
       burbujaIA.classList.remove("cargando");
       burbujaIA.classList.add("respuesta-lista");
       burbujaIA.textContent = mensajeAmigable;
@@ -1917,6 +1919,7 @@ async function generarImagen(prompt) {
   error.code = data.code || null;
   error.type = data.type || null;
   error.requestId = data.request_id || null;
+  error.moderationDetails = data.moderation_details || null;
 
   throw error;
 }
