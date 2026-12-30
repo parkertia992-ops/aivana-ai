@@ -2564,8 +2564,13 @@ if (!respuesta.ok) {
   document.body.classList.toggle('sidebar-oculta', cerrada);
 
   const btnAbrir = document.getElementById('av-reabrir-sidebar');
+  const btnCerrar = document.getElementById('btn-cerrar-sidebar');
+
   if (btnAbrir) {
     btnAbrir.style.display = cerrada ? 'flex' : 'none';
+  }
+  if (btnCerrar) {
+    btnCerrar.style.display = cerrada ? 'none' : 'flex';
   }
 };
 
