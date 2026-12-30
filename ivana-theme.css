@@ -2103,3 +2103,32 @@ body:not(:has(#chat > *))::after {
   background: #3a3b40 !important;
   height: 1px !important;
 }
+
+.av-btn-icon svg,
+#av-reabrir-sidebar svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+}
+
+#av-reabrir-sidebar {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 9500;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #1e1f23;
+  border: 1px solid #3a3b40;
+  color: #e8e8ea;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+body.sidebar-oculta #av-reabrir-sidebar,
+.barra.barra-plegada ~ #av-reabrir-sidebar {
+  display: flex;
+}
