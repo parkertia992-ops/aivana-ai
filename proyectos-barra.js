@@ -87,39 +87,81 @@
     return base + ' fotografía';
   }
 
-  async function buscarImagenes(p, clave) {
-    const r = await fetch('https://google.serper.dev/images', {
+  async function buscarImagenes(p) {
+  const respuesta = await fetch(
+    '/.netlify/functions/imagenes-proyectos',
+    {
       method: 'POST',
-      headers: { 'X-API-KEY': clave, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ q: consultaDe(p), gl: 'es', hl: 'es', num: 20 })
-    });
-    if (!r.ok) throw new Error('Serper respondió ' + r.status);
-    const json = await r.json();
-    const mapa = leerImagenes();
-    mapa[String(p.id)] = urlsDeImagen(json);
-    guardarImagenes(mapa);
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        nombre: p.nombre,
+        descripcion: p.descripcion || ''
+      })
+    }
+  );
+
+  const datos = await respuesta.json();
+
+  if (!respuesta.ok || !datos.ok) {
+    throw new Error(
+      datos.error || 'No se pudieron obtener imágenes del proyecto.'
+    );
   }
 
+  const mapa = leerImagenes();
+
+  mapa[String(p.id)] = Array.isArray(datos.images)
+    ? datos.images
+    : [];
+
+  guardarImagenes(mapa);
+}
+
   function revisarImagenes() {
-    const clave = typeof SERPER_KEY !== 'undefined' ? SERPER_KEY : '';
-    const mapa = leerImagenes();
-    leerProyectos().forEach(p => {
-      const id = String(p.id);
-      if (Array.isArray(mapa[id]) || buscando.has(id) || fallidos.has(id)) return;
-      if (!clave) {
+  const mapa = leerImagenes();
+
+  leerProyectos().forEach(p => {
+    const id = String(p.id);
+
+    if (
+      Array.isArray(mapa[id]) ||
+      buscando.has(id) ||
+      fallidos.has(id)
+    ) {
+      return;
+    }
+
+    buscando.add(id);
+
+    buscarImagenes(p)
+      .then(() => {
+        if (bento.classList.contains('abierta')) {
+          pintarBento();
+        }
+
+        if (String(proyectoAbierto) === id) {
+          const actualizado = proyectoPorId(id);
+
+          if (actualizado) {
+            ponerImagen(
+              document.getElementById('pb-p-banner'),
+              actualizado,
+              true
+            );
+          }
+        }
+      })
+      .catch(err => {
         fallidos.add(id);
-        console.error('Falta SERPER_KEY para buscar imágenes de proyectos');
-        return;
-      }
-      buscando.add(id);
-      buscarImagenes(p, clave)
-        .catch(err => {
-          fallidos.add(id);
-          console.error('Imagen del proyecto:', err);
-        })
-        .finally(() => buscando.delete(id));
-    });
-  }
+        console.error('[Aivana] Imagen del proyecto:', err);
+      })
+      .finally(() => {
+        buscando.delete(id);
+      });
+  });
+}
 
   // Pone la imagen en el contenedor. Si una URL falla, prueba la siguiente.
   // modoBanner: si no hay imagen, oculta el contenedor en vez de mostrar el icono.
