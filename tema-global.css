@@ -624,3 +624,77 @@ body.sidebar-oculta #av-reabrir-sidebar,
 body.sidebar-oculta #av-reabrir-sidebar {
   display: flex !important;
 }
+
+.av-sidebar-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  padding: 8px 12px 14px !important;
+  box-sizing: border-box !important;
+}
+
+#titulo-del-asidebar {
+  margin: 0 !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: #e8e8ea !important;
+  white-space: nowrap !important;
+}
+
+#btn-cerrar-sidebar {
+  background: transparent !important;
+  border: none !important;
+  color: #c0c0c8 !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+}
+
+#btn-cerrar-sidebar:hover {
+  background: #2a2b30 !important;
+  color: #fff !important;
+}
+
+/* Barra cerrada */
+.barra.barra-plegada {
+  width: 0 !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  border: none !important;
+}
+
+/* Botón de abrir (flotante) */
+#av-reabrir-sidebar {
+  display: none;
+  position: fixed !important;
+  top: 14px !important;
+  left: 14px !important;
+  z-index: 9500 !important;
+  width: 36px !important;
+  height: 36px !important;
+  background: #1e1f23 !important;
+  border: 1px solid #3a3b40 !important;
+  color: #e8e8ea !important;
+  border-radius: 10px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
+}
+
+body.sidebar-oculta #av-reabrir-sidebar {
+  display: flex !important;
+}
+
+#av-reabrir-sidebar:hover {
+  background: #2a2b30 !important;
+}
