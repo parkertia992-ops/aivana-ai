@@ -367,6 +367,9 @@
       actualId = id;
       guardar();
       mostrarConversacion();
+      if (typeof window.actualizarModoProyecto === 'function') {
+  window.actualizarModoProyecto();
+}
     } catch (e) {
       console.error('No se pudo abrir el chat:', e);
     }
