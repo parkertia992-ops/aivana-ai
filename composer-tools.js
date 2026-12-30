@@ -36,70 +36,53 @@
 
 menu.innerHTML = `
   <div class="herramientas-cabecera">
-    <div class="herramientas-titulo">Accesos rápidos</div>
-    <span>Herramientas de Aivana</span>
+    <div class="herramientas-titulo">¿Qué necesitas?</div>
+    <span>Tus herramientas de siempre</span>
   </div>
 
   <div class="herramientas-atajos">
     <button type="button" data-action="files">
       ${ICONOS.archivo}
-      <span><strong>Fotos y archivos</strong><small>Adjunta desde tu dispositivo</small></span>
+      <span><strong>Subir algo</strong><small>Fotos, archivos o documentos</small></span>
     </button>
     <button type="button" data-action="library">
       ${ICONOS.biblioteca}
-      <span><strong>Biblioteca</strong><small>Tus archivos e imágenes</small></span>
+      <span><strong>Tu biblioteca</strong><small>Lo que ya has guardado</small></span>
     </button>
     <button type="button" data-action="image">
       ${ICONOS.imagen}
-      <span><strong>Crear imagen</strong><small>Genera imágenes con IA</small></span>
+      <span><strong>Imagina algo</strong><small>Crear imágenes conmigo</small></span>
     </button>
     <button type="button" data-action="web">
       ${ICONOS.web}
-      <span><strong>Búsqueda web</strong><small>Busca información en Internet</small></span>
+      <span><strong>Buscar en internet</strong><small>Información actualizada</small></span>
     </button>
- <button type="button" data-action="research">
-  ${ICONOS.investigacion}
-  <span><strong>Investigación avanzada</strong><small>Investiga y contrasta varias fuentes</small></span>
-</button>
+    <button type="button" data-action="research">
+      ${ICONOS.investigacion}
+      <span><strong>Investiguemos a fondo</strong><small>Varias fuentes y contraste</small></span>
+    </button>
     <button type="button" data-action="draw" disabled>
       ${ICONOS.dibujo}
-      <span><strong>Dibujar</strong><small>Próximamente</small></span>
+      <span><strong>Dibujar</strong><small>Pronto disponible</small></span>
     </button>
     <button type="button" data-action="reasoning">
       ${ICONOS.cerebro}
-      <span><strong>Razonamiento</strong><small>Respuestas detalladas</small></span>
+      <span><strong>Pensemos con calma</strong><small>Respuestas más detalladas</small></span>
     </button>
     <button type="button" data-action="github">
       ${ICONOS.github}
-      <span><strong>GitHub</strong><small>Trabaja con repositorios</small></span>
+      <span><strong>Trabajar con código</strong><small>Repositorios de GitHub</small></span>
     </button>
     <button type="button" data-action="new-chat">
       <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-      <span><strong>Nuevo chat</strong><small>Empieza una conversación</small></span>
+      <span><strong>Empezar de cero</strong><small>Una conversación nueva</small></span>
     </button>
     <button type="button" data-action="plugins">
       <svg viewBox="0 0 24 24"><path d="M9 3v4M15 3v4M7 7h10v5a5 5 0 0 1-10 0zM12 17v4"/></svg>
-      <span><strong>Todos los plugins</strong><small>Explora tus aplicaciones</small></span>
+      <span><strong>Más herramientas</strong><small>Notas, tareas y más</small></span>
     </button>
   </div>
-
-  <div class="herramientas-separador"></div>
-
-  <div class="herramientas-cabecera">
-    <div class="herramientas-titulo">Plugins de Aivana</div>
-    <span>Herramientas disponibles</span>
-  </div>
-
-  <div class="plugins-categorias">
-    <section>
-      <h4>Herramientas integradas</h4>
-      <div class="plugins-mini-grid" id="plugins-internos"></div>
-    </section>
-    <section>
-      <h4>Aplicaciones y servicios</h4>
-      <div class="plugins-mini-grid" id="plugins-externos"></div>
-    </section>
-  </div>
+  ...
 `;
 
 const PLUGINS_INTERNOS = [
