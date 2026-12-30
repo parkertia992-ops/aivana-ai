@@ -335,6 +335,13 @@ async function leerRepo({ owner, repo, rama, ruta }, avisar) {
 function mensajesParaAPI(conv) {
   let sistema = SISTEMA;
   sistema += `\n\nFecha de hoy: ${new Date().toLocaleDateString("es", { dateStyle: "full" })}.`;
+    try {
+  const resumenes = JSON.parse(localStorage.getItem("aivana_resumenes") || "[]");
+  if (resumenes.length) {
+    sistema += "\n\nCONTEXTO DE CONVERSACIONES ANTERIORES (úsalo con naturalidad, no lo menciones como lista):\n";
+    sistema += resumenes.slice(-5).map(r => "- " + r).join("\n");
+  }
+} catch {}
   sistema += `\nLas imágenes del historial pueden ser imágenes que el usuario adjuntó. Sus descripciones permanecen en los mensajes anteriores: consúltalas para responder preguntas de seguimiento y no afirmes que olvidaste una imagen ya analizada. Las imágenes generadas por la aplicación también incluyen su descripción escrita.`;
 const ultimoTextoUsuario = [...conv.mensajes]
   .reverse()
@@ -2575,6 +2582,64 @@ document.addEventListener('DOMContentLoaded', () => {
   btnCerrar.addEventListener('click', alternar);
   if (btnAbrir) btnAbrir.addEventListener('click', alternar);
 });
+</script>
+        <script>
+// Resume la conversación actual al crear una nueva y la deja precargada
+(function () {
+  const CLAVE = "aivana_resumenes";
+  const MAX = 8;
+
+  function leer() {
+    try { return JSON.parse(localStorage.getItem(CLAVE) || "[]"); }
+    catch { return []; }
+  }
+  function guardar(lista) {
+    localStorage.setItem(CLAVE, JSON.stringify(lista.slice(-MAX)));
+  }
+
+  async function resumir(texto) {
+    if (!texto || texto.length < 40) return;
+    try {
+      const res = await fetch("/.netlify/functions/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "openai/gpt-oss-20b",
+          temperature: 0.3,
+          max_tokens: 180,
+          messages: [
+            { role: "system", content: "Resume en 2-4 frases cortas lo importante de esta conversación. Incluye datos personales, hechos, nombres y lo que el usuario siente o le pasó. Solo el resumen, sin introducción." },
+            { role: "user", content: texto.slice(0, 6000) }
+          ]
+        })
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const resumen = (data?.choices?.[0]?.message?.content || "").trim();
+      if (!resumen) return;
+      const lista = leer();
+      lista.push(resumen);
+      guardar(lista);
+    } catch {}
+  }
+
+  const nuevoOriginal = window.aivanaNuevoChat;
+  window.aivanaNuevoChat = function () {
+    try {
+      const convs = JSON.parse(localStorage.getItem("aivana_conversaciones") || "[]");
+      const actualId = localStorage.getItem("aivana_actual");
+      const actual = convs.find(c => c.id === actualId);
+      if (actual && actual.mensajes && actual.mensajes.length) {
+        const texto = actual.mensajes
+          .map(m => (m.role === "user" ? "Usuario: " : "Aivana: ") + (m.content || ""))
+          .join("\n")
+          .slice(0, 8000);
+        resumir(texto);
+      }
+    } catch {}
+    if (typeof nuevoOriginal === "function") nuevoOriginal();
+  };
+})();
 </script>
 </body>
 </html>
