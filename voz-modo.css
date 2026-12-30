@@ -105,13 +105,13 @@
   z-index: 2 !important;
 }
 
-/* Ocultar controles de grabación cuando está inactiva */
+
 #voz-cancelar,
 #voz-transcribir {
   display: none !important;
 }
 
-/* Mostrar controles únicamente durante la grabación */
+
 .entrada.grabando #voz-cancelar,
 .entrada.grabando #voz-transcribir {
   display: flex !important;
