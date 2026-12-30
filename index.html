@@ -1073,7 +1073,12 @@ function crearChip(a, alQuitar) {
 const archivosOriginalesCorreo = new Map();
 
 window.aivanaObtenerArchivoParaCorreo = function(nombreArchivo) {
-  const nombre = String(nombreArchivo || "").trim();
+const nombre = String(nombreArchivo || "").trim();
+
+if (!nombre) {
+  const ultimos = Array.from(archivosOriginalesCorreo.values());
+  if (ultimos.length) return ultimos[ultimos.length - 1];
+}
   const normalizar = v => String(v || "").replace(/\\/g, "/").split("/").pop().toLowerCase();
 
   const buscado = normalizar(nombre);
