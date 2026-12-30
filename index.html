@@ -2037,7 +2037,33 @@ async function editarFoto(dataUrl, instruccion) {
     }
   );
 
-  const datos = await respuesta.json();
+ const contenido = await respuesta.text();
+
+let datos = {};
+
+try {
+  datos = contenido ? JSON.parse(contenido) : {};
+} catch {
+  console.error(
+    "[Aivana edición] Respuesta no JSON:",
+    respuesta.status,
+    contenido
+  );
+
+  throw new Error(
+    "El servidor de edición devolvió una respuesta inválida (HTTP " +
+    respuesta.status + ")."
+  );
+}
+
+if (!respuesta.ok) {
+  console.error("[Aivana edición]", respuesta.status, datos);
+
+  throw new Error(
+    datos.error ||
+    "Error del servidor de edición (HTTP " + respuesta.status + ")"
+  );
+}
 
   if (!respuesta.ok) {
     throw new Error(
