@@ -777,3 +777,26 @@ body.sidebar-oculta #av-reabrir-sidebar {
 .av-sidebar-top .av-btn-icon:not(#btn-cerrar-sidebar) {
   display: none !important;
 }
+
+/* Mata cualquier botón que no sea el de cerrar dentro del header */
+.av-sidebar-top > button:not(#btn-cerrar-sidebar),
+.av-sidebar-top .av-btn-icon:not(#btn-cerrar-sidebar),
+#av-reabrir-sidebar,
+[id*="reabrir"],
+[id*="abrir-sidebar"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  position: absolute !important;
+  left: -9999px !important;
+}
+
+/* El único botón que debe verse cuando está abierto */
+#btn-cerrar-sidebar {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
