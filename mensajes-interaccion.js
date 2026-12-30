@@ -11,86 +11,104 @@
   if (!CHAT || !INPUT) return;
 
   const css = document.createElement("style");
+
 css.textContent = `
   #chat .burbuja {
-    position:relative;
+    position: relative;
   }
 
   #chat .aivana-acciones {
-    display:flex;
-    align-items:center;
-    justify-content:flex-end;
-    gap:7px;
-    align-self:stretch;
-    margin-top:-2px;
-    margin-bottom:12px;
-    padding-right:5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    align-self: stretch;
+    margin-top: -55px;
+    margin-bottom: -45px;
+    padding: 0 5px;
+    position: relative;
+    z-index: 2;
+  }
+
+  #chat .burbuja.usuario + .aivana-acciones {
+    justify-content: flex-end;
+  }
+
+  #chat .burbuja.ia + .aivana-acciones {
+    justify-content: flex-start;
   }
 
   #chat .aivana-accion {
-    width:27px;
-    height:25px;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    padding:0;
-    border:0;
-    border-radius:7px;
-    background:transparent;
-    color:#858585;
-    cursor:pointer;
+    width: 27px;
+    height: 25px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #858585;
+    cursor: pointer;
   }
 
   #chat .aivana-accion:hover {
-    background:rgba(127,127,127,.15);
-    color:#444;
+    background: rgba(127,127,127,.15);
+    color: #444;
   }
 
   #chat .aivana-accion svg {
-    width:15px;
-    height:15px;
+    width: 15px;
+    height: 15px;
   }
 
   #chat .burbuja.aivana-citado {
-    background:#D1D5DB !important;
-    color:#202124 !important;
-    outline:2px solid rgba(100,100,100,.25);
-    outline-offset:2px;
+    background: #D1D5DB !important;
+    color: #202124 !important;
+    outline: 2px solid rgba(100,100,100,.25);
+    outline-offset: 2px;
   }
 
   #aivana-cita {
-    display:flex;
-    align-items:center;
-    gap:10px;
-    margin-bottom:8px;
-    padding:9px 12px;
-    border-left:3px solid #888;
-    border-radius:7px;
-    background:rgba(127,127,127,.12);
-    color:inherit;
-    font-size:12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding: 9px 12px;
+    border-left: 3px solid #888;
+    border-radius: 7px;
+    background: rgba(127,127,127,.12);
+    color: inherit;
+    font-size: 12px;
   }
 
   #aivana-cita div {
-    flex:1;
-    min-width:0;
+    flex: 1;
+    min-width: 0;
   }
 
   #aivana-cita span {
-    display:block;
-    overflow:hidden;
-    white-space:nowrap;
-    text-overflow:ellipsis;
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   #aivana-cita button {
-    border:0;
-    background:transparent;
-    color:inherit;
-    cursor:pointer;
-    font-size:18px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-size: 18px;
+  }
+
+  @media (max-width: 768px) {
+    #chat .aivana-acciones {
+      margin-top: -11px;
+      margin-bottom: -1px;
+    }
   }
 `;
+
 document.head.appendChild(css);
   const iconos = {
     editar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4"/><path d="M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg>',
@@ -318,8 +336,10 @@ function agregarAcciones(burbuja) {
 
     if (!boton) return;
 
-    const burbuja = boton.closest(".burbuja");
-    if (!burbuja) return;
+const acciones = boton.closest(".aivana-acciones");
+const burbuja = acciones?.previousElementSibling;
+
+if (!burbuja?.classList.contains("burbuja")) return;
 
     switch (boton.dataset.accion) {
       case "editar":
