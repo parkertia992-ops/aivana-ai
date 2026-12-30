@@ -3035,3 +3035,64 @@ aside.sidebar button:not(.av-btn-icon):not(.av-btn-nuevo-destacado):not(.av-btn-
     overflow-y: auto;
   }
 }
+
+#boton-pensar svg .brain-flow {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 3.5 18;
+  stroke-dashoffset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#boton-pensar.activo svg .brain-flow {
+  opacity: 1;
+  animation: cerebro-flujo 0.58s linear infinite;
+}
+
+#boton-pensar.activo svg .flow-2 {
+  animation-delay: -0.17s;
+}
+
+#boton-pensar.activo svg .flow-3 {
+  animation-delay: -0.31s;
+}
+
+#boton-pensar.activo svg .flow-4 {
+  animation-delay: -0.43s;
+}
+
+#boton-pensar.activo svg .flow-5 {
+  animation-delay: -0.12s;
+}
+
+#boton-pensar.activo svg .flow-6 {
+  animation-delay: -0.37s;
+}
+
+#boton-pensar.activo svg .flow-7 {
+  animation-delay: -0.24s;
+}
+
+#boton-pensar.activo svg .flow-8 {
+  animation-delay: -0.49s;
+}
+
+@keyframes cerebro-flujo {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -21.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #boton-pensar.activo svg .brain-flow {
+    animation: none;
+    opacity: 0;
+  }
+}
