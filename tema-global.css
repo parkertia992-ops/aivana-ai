@@ -309,3 +309,8 @@ body.biblioteca-abierta #adjuntos {
 body.biblioteca-abierta #chat {
   display: none !important;
 }
+
+body.biblioteca-abierta::after {
+  display: none !important;
+  content: none !important;
+}
