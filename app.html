@@ -471,7 +471,12 @@ function agregarBurbuja(texto, tipo, markdown = false, archivos = []) {
           mostrarImagen(burbuja, m.imagen);
         } else {
           burbuja = agregarBurbuja(m.content, "ia", false);
-          mostrarRespuesta(burbuja, m.content, m.modo);
+          mostrarRespuesta(
+  burbuja,
+  m.content,
+  m.modo,
+  m.visuales || []
+);
         }
         burbuja.dataset.idx = i; // para bajar hasta este mensaje desde Biblioteca
       });
@@ -618,7 +623,7 @@ let conv = conversacionActual();
     input.value = "";
     ajustarAltura();
 
-
+window.aivanaVisualesTemporales = [];
    const burbujaIA = agregarBurbuja("", "ia");
 burbujaIA.classList.add("cargando");
 
@@ -723,9 +728,21 @@ burbujaIA.classList.add("cargando");
 
 burbujaIA.classList.remove("cargando");
 burbujaIA.classList.add("respuesta-lista");
-mostrarRespuesta(burbujaIA, respuesta, modoRespuesta);
+mostrarRespuesta(
+  burbujaIA,
+  respuesta,
+  modoRespuesta,
+  window.aivanaVisualesTemporales || []
+);
       if (esCambioRepo) agregarBotonGithub(burbujaIA, extraerArchivos(respuesta), conv, texto);
-      conv.mensajes.push({ role: "assistant", content: respuesta, modo: modoRespuesta });
+    conv.mensajes.push({
+  role: "assistant",
+  content: respuesta,
+  modo: modoRespuesta,
+  visuales: modoRespuesta === "code"
+    ? []
+    : (window.aivanaVisualesTemporales || [])
+});
       guardar();
     } catch (error) {
       const mensajeAmigable = window.AivanaErrores
@@ -865,9 +882,20 @@ async function buscarWeb(consulta) {
       throw new Error(datos.error || `Error de búsqueda HTTP ${res.status}`);
     }
 
-    return (datos.results || []).map((r, i) =>
-      `${i + 1}. ${r.title}\n${r.link}\n${r.snippet}\n`
-    ).join("\n") || "Sin resultados.";
+    const visuales = Array.isArray(datos.visuals)
+  ? datos.visuals
+  : [];
+
+window.aivanaVisualesTemporales = [
+  ...(window.aivanaVisualesTemporales || []),
+  ...visuales
+].filter((visual, indice, lista) =>
+  lista.findIndex(v => v.link === visual.link) === indice
+).slice(0, 8);
+
+return (datos.results || []).map((r, i) =>
+  `${i + 1}. ${r.title}\n${r.link}\n${r.snippet}\n`
+).join("\n") || "Sin resultados.";
 
   } finally {
     indicador?.classList.remove("buscando");
@@ -2054,17 +2082,28 @@ function renderizarArchivos(elemento, archivos) {
   });
 }
 
-function mostrarRespuesta(elemento, texto, modoRespuesta) {
+function mostrarRespuesta(elemento, texto, modoRespuesta, visuales = []) {
   if (modoRespuesta === "code") {
     const archivos = extraerArchivos(texto);
+
     if (archivos.length) {
       elemento.innerHTML = "";
       renderizarArchivos(elemento, archivos);
       return;
     }
   }
+
   renderizarMarkdown(elemento, texto);
   renderizarLogosFuentes(elemento);
+
+  if (
+    modoRespuesta !== "code" &&
+    window.AivanaContenidoVisual &&
+    Array.isArray(visuales) &&
+    visuales.length
+  ) {
+    window.AivanaContenidoVisual.render(elemento, visuales);
+  }
 }
 // ===== FIN MODO =====
 </script>
