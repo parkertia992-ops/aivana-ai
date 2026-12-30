@@ -301,3 +301,8 @@ body.biblioteca-abierta #vista-biblioteca {
   border-top: 0 !important;
   box-shadow: none !important;
 }
+
+body.biblioteca-abierta .entrada,
+body.biblioteca-abierta #adjuntos {
+  display: none !important;
+}
