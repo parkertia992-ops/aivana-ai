@@ -2240,14 +2240,51 @@ function mostrarRespuesta(elemento, texto, modoRespuesta, visuales = []) {
     }
   }
 
-  // Tocar una imagen del chat la expande
-  document.addEventListener("click", (e) => {
+  // Evita abrir imágenes cuando el usuario está deslizándolas.
+  let inicioDeslizamientoImagen = null;
+  let ultimoDeslizamientoImagen = 0;
+
+  document.addEventListener("touchstart", e => {
+    const img = e.target.closest("#chat img");
+    if (!img || !e.touches.length) return;
+
+    inicioDeslizamientoImagen = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY
+    };
+  }, { passive: true });
+
+  document.addEventListener("touchend", e => {
+    if (!inicioDeslizamientoImagen || !e.changedTouches.length) return;
+
+    const dx = e.changedTouches[0].clientX - inicioDeslizamientoImagen.x;
+    const dy = e.changedTouches[0].clientY - inicioDeslizamientoImagen.y;
+
+    if (Math.abs(dx) > 12 || Math.abs(dy) > 12) {
+      ultimoDeslizamientoImagen = Date.now();
+    }
+
+    inicioDeslizamientoImagen = null;
+  }, { passive: true });
+
+  document.addEventListener("touchcancel", () => {
+    inicioDeslizamientoImagen = null;
+  }, { passive: true });
+
+  // Tocar una imagen sin deslizarla la expande.
+  document.addEventListener("click", e => {
     const img = e.target.closest("#chat img");
     if (!img) return;
+
+    if (Date.now() - ultimoDeslizamientoImagen < 500) {
+      ultimoDeslizamientoImagen = 0;
+      e.preventDefault();
+      return;
+    }
+
     e.preventDefault();
     abrirVisor(img.src);
   });
-
   botonDescargar.addEventListener("click", descargarImagen);
   botonCerrar.addEventListener("click", cerrarVisor);
 
