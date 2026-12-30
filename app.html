@@ -988,13 +988,17 @@ async function pedirRespuesta(
   const forzarBusqueda = permitirBusqueda === true;
   window.aivanaBuscarActivo = false;
 
-  if (forzarBusqueda) {
+   if (forzarBusqueda) {
     mensajes.unshift({
       role: "system",
-      content: "El usuario activó explícitamente la búsqueda web. Antes de responder, utiliza la herramienta buscar_web para investigar su solicitud. Basa la respuesta en los resultados obtenidos y proporciona los enlaces de las fuentes."
+      content: "El usuario activó explícitamente la búsqueda web. Utiliza buscar_web para investigar su solicitud. Basa la respuesta en los resultados obtenidos y proporciona los enlaces de las fuentes."
+    });
+  } else {
+    mensajes.unshift({
+      role: "system",
+      content: "El usuario NO ha autorizado la búsqueda web. No tienes permiso para buscar, investigar en Internet ni utilizar herramientas externas. No generes llamadas a herramientas, ni siquiera con nombres alternativos. Responde exclusivamente con tus conocimientos disponibles. Si la pregunta requiere información reciente que no puedes verificar, dilo claramente y no inventes datos."
     });
   }
-
   for (let ronda = 0; ronda < 4; ronda++) {
     const res = await fetch(URL_API, {
       method: "POST",
