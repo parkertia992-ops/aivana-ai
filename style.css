@@ -14,7 +14,7 @@ body {
 .barra {
   background-color: rgb(211, 210, 210);
   width: 270px;
-  height: 100vh;
+  height: 120vh;
   flex-shrink: 0;
   padding: 10px 10px !important;
 }
