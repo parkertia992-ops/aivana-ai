@@ -1,0 +1,156 @@
+/* ux-remodel.css
+   Remodelación visual de Aivana.
+   No agrega botones ni cambia funciones.
+   Solo profundidad, ritmo y micro-interacciones sobre lo que ya existe.
+*/
+
+/* Fondo general con un poco más de vida */
+body {
+  background: #1a1b1e !important;
+}
+
+/* Barra lateral: más aire y separación suave */
+.barra {
+  background: #1e1f23 !important;
+  border-right: 1px solid #2e2f33 !important;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18) !important;
+}
+
+.av-sidebar-top {
+  padding: 16px 16px 12px !important;
+}
+
+#titulo-del-asidebar {
+  font-weight: 600 !important;
+  letter-spacing: -0.3px !important;
+}
+
+/* Botón Nueva conversación más presente */
+.av-btn-nuevo-destacado {
+  margin: 4px 12px 12px !important;
+  border-radius: 12px !important;
+  transition: background 0.15s ease, transform 0.1s ease !important;
+}
+
+.av-btn-nuevo-destacado:hover {
+  transform: translateY(-1px) !important;
+}
+
+/* Items de la barra: más aire y hover suave */
+.barra button,
+.barra a,
+#lista-conversaciones > * {
+  border-radius: 10px !important;
+  transition: background 0.15s ease !important;
+}
+
+/* Composer: se siente más sólido */
+.entrada {
+  background: #242528 !important;
+  border: 1px solid #3a3b40 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.03) inset !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.entrada:focus-within {
+  border-color: #5a5b62 !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(138, 180, 248, 0.15) inset !important;
+}
+
+/* Botones del composer: hover más claro */
+.entrada button {
+  border-radius: 10px !important;
+  transition: background 0.15s ease, transform 0.1s ease !important;
+}
+
+.entrada button:hover {
+  background: #303135 !important;
+}
+
+.entrada button:active {
+  transform: scale(0.96) !important;
+}
+
+/* Burbujas de chat: un poco más de profundidad */
+.burbuja {
+  border-radius: 16px !important;
+}
+
+.burbuja.ia {
+  background: #25262a !important;
+  border: 1px solid #2e2f33 !important;
+}
+
+.burbuja.usuario {
+  background: #2a2b30 !important;
+}
+
+/* Bienvenida: más presencia */
+#av-dia .av-dia-titulo {
+  font-weight: 600 !important;
+  letter-spacing: -0.4px !important;
+}
+
+#av-dia .av-dia-nota {
+  border-radius: 999px !important;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease !important;
+}
+
+#av-dia .av-dia-nota:hover {
+  transform: translateY(-1px) !important;
+}
+
+/* Menú de herramientas: más limpio */
+.menu-herramientas {
+  border-radius: 16px !important;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4) !important;
+  border: 1px solid #3a3b40 !important;
+}
+
+.herramientas-atajos button {
+  border-radius: 12px !important;
+  transition: background 0.15s ease, transform 0.1s ease !important;
+}
+
+.herramientas-atajos button:hover {
+  transform: translateY(-1px) !important;
+}
+
+/* Selector de razonamiento más integrado */
+#boton-razonamiento {
+  border-radius: 10px !important;
+  transition: background 0.15s ease !important;
+}
+
+#menu-razonamiento {
+  border-radius: 12px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Pantallas de proyectos: menos planas */
+#pb-pantalla,
+#pb-bento,
+#vista-proyectos {
+  background: #1a1b1e !important;
+}
+
+.pb-banner {
+  border-radius: 16px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Scroll más discreto */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3a3b40;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4a4b50;
+}
