@@ -3,7 +3,7 @@
   .entrada {
     box-sizing: border-box !important;
     display: grid !important;
-    grid-template-columns: 36px 36px minmax(48px, auto) minmax(36px, 1fr) 36px 36px !important;
+    grid-template-columns: 36px 36px minmax(48px, auto) 40px 36px 36px !important;
     grid-template-areas:
       "mensaje mensaje mensaje mensaje mensaje mensaje"
       "mas micro modo web pensar enviar" !important;
@@ -47,11 +47,11 @@
 
   .entrada #boton-web-activo {
     grid-area: web !important;
-    width: 36px !important;
-    min-width: 36px !important;
-    max-width: 36px !important;
-    height: 36px !important;
-    min-height: 36px !important;
+ width: 40px !important;
+min-width: 40px !important;
+max-width: 40px !important;
+height: 40px !important;
+min-height: 40px !important;
     margin: 0 !important;
     padding: 0 !important;
     justify-self: center !important;
@@ -63,12 +63,11 @@
     display: none !important;
   }
 
-  .entrada #boton-web-activo svg {
-    width: 21px !important;
-    height: 21px !important;
-    flex: 0 0 21px !important;
-  }
-
+.entrada #boton-web-activo svg {
+  width: 23px !important;
+  height: 23px !important;
+  flex: 0 0 23px !important;
+}
   .entrada #boton-pensar,
   .entrada #enviar {
     width: 36px !important;
@@ -98,7 +97,7 @@
 
 @media (max-width: 360px) {
   .entrada {
-    grid-template-columns: 32px 32px minmax(44px, auto) minmax(32px, 1fr) 32px 32px !important;
+grid-template-columns: 32px 32px minmax(44px, auto) 36px 32px 32px !important;
     column-gap: 2px !important;
     padding-left: 6px !important;
     padding-right: 6px !important;
@@ -109,9 +108,9 @@
   .entrada #boton-pensar,
   .entrada #enviar,
   .entrada #boton-web-activo {
-    width: 32px !important;
-    height: 32px !important;
-    min-width: 32px !important;
-    min-height: 32px !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
   }
 }
