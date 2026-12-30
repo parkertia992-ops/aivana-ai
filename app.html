@@ -2012,10 +2012,13 @@ async function reducirDataUrl(src, max) {
 function crearCajaCargando() {
   const caja = document.createElement("div");
   caja.className = "caja-imagen caja-puntos";
-  for (let i = 0; i < 12; i++) {
+  const total = 100;
+  const grupos = 10;
+  for (let i = 0; i < total; i++) {
     const punto = document.createElement("span");
     punto.className = "punto-carga";
-    punto.style.animationDelay = (i * 0.08) + "s";
+    const grupo = Math.floor(i / (total / grupos));
+    punto.style.animationDelay = (grupo * 0.12 + (i % 3) * 0.04) + "s";
     caja.append(punto);
   }
   return caja;
