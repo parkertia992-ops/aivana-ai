@@ -575,3 +575,56 @@ body.sidebar-oculta #av-reabrir-sidebar {
 #btn-cerrar-sidebar {
   display: flex !important;
 }
+
+/* Fuerza el orden correcto: título a la izquierda, botón a la derecha */
+.av-sidebar-top {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  padding: 8px 12px 14px !important;
+  box-sizing: border-box !important;
+}
+
+.av-sidebar-top #titulo-del-asidebar {
+  order: 1 !important;
+  margin: 0 !important;
+}
+
+.av-sidebar-top #btn-cerrar-sidebar {
+  order: 2 !important;
+  margin-left: auto !important;
+}
+
+/* El contenedor principal no se expande, se centra */
+body {
+  display: flex !important;
+  justify-content: flex-start !important;
+}
+
+.barra {
+  flex: 0 0 260px !important;
+}
+
+body.sidebar-oculta .barra,
+.barra.barra-plegada {
+  flex: 0 0 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+}
+
+.barrra {
+  flex: 0 1 860px !important;
+  max-width: 860px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  width: 100% !important;
+}
+
+body.sidebar-oculta .barrra {
+  flex: 0 1 860px !important;
+  max-width: 860px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
