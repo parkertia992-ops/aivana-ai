@@ -1719,10 +1719,10 @@ transition:
 /* Compositor unificado */
 .entrada {
   display: grid !important;
-   grid-template-columns: 40px 40px auto 40px minmax(0, 1fr) 40px 40px;
-grid-template-areas:
-  "mensaje mensaje mensaje mensaje mensaje mensaje mensaje"
-  "mas micro modo espacio web pensar enviar";
+    grid-template-columns: 40px 40px auto auto minmax(0, 1fr) 40px 40px;
+  grid-template-areas:
+    "mensaje mensaje mensaje mensaje mensaje mensaje mensaje"
+    "mas micro modo web espacio pensar enviar";
   align-items: center !important;
   column-gap: 6px !important;
   row-gap: 3px !important;
@@ -1816,8 +1816,11 @@ grid-template-areas:
 
 #boton-web-activo svg {
   display: block;
-  width: 20px;
-  height: 20px;
+  flex: 0 0 20px;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px;
+  min-height: 20px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -1825,6 +1828,11 @@ grid-template-areas:
   stroke-linejoin: round;
   transform-origin: center;
   animation: planeta-giro 1.8s linear infinite;
+}
+
+#boton-web-activo span {
+  display: inline-block;
+  flex: 0 0 auto;
 }
 
 #boton-web-activo.buscando svg {
@@ -1887,7 +1895,7 @@ grid-template-areas:
 
 @media (max-width: 768px) {
   .entrada {
-    grid-template-columns: 38px 38px auto 38px minmax(0, 1fr) 38px 38px;
+    grid-template-columns: 34px 34px auto auto minmax(0, 1fr) 34px 34px;
     margin: 8px 10px calc(8px + env(safe-area-inset-bottom));
     padding: 8px 8px 6px !important;
     column-gap: 3px !important;
@@ -1895,15 +1903,28 @@ grid-template-areas:
     border-radius: 18px !important;
   }
 
-  .entrada .composer-plus-wrap,
+   .entrada .composer-plus-wrap,
   .entrada #microfono,
   .entrada #boton-pensar,
-  .entrada #boton-web-activo,
   .entrada #enviar {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    min-height: 38px;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+  }
+
+  .entrada #boton-web-activo {
+    width: auto !important;
+    min-width: 88px !important;
+    max-width: 112px;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 2px;
+    gap: 4px;
+  }
+
+  .entrada #boton-web-activo span {
+    font-size: 9px;
   }
 
   .entrada #mensaje {
