@@ -459,7 +459,7 @@ async function driveCrearDocumentoDesdeArchivo(a) {
 
 herramienta(
   'gmail_enviar',
-  'Envía correos desde Gmail. Si el usuario solicita enviar un archivo adjunto y no especifica su nombre en los argumentos, recupera automáticamente el último archivo adjuntado en la conversación. Incluye siempre los archivos solicitados en el parámetro archivos. Antes de enviar, confirma destinatario, asunto, mensaje y archivos.'
+  'Envía correos desde Gmail. Si el usuario solicita enviar un archivo adjunto y no especifica su nombre en los argumentos, recupera automáticamente el último archivo adjuntado en la conversación. Incluye siempre los archivos solicitados en el parámetro archivos. Antes de enviar, confirma destinatario, asunto, mensaje y archivos.',
   {
     para: T('Correo del destinatario'),
     asunto: T('Asunto del correo'),
