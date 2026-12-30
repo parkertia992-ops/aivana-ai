@@ -1665,40 +1665,33 @@ transition:
 }
 
 .burbuja.ia.cargando {
-  width: 12px !important;
-  min-width: 12px !important;
-  max-width: 12px !important;
-  height: 12px !important;
-  min-height: 12px !important;
+  position: relative !important;
+  width: 90% !important;
+  height: 14px !important;
+  min-height: 14px !important;
   padding: 0 !important;
-  margin: 14px auto !important;
+  margin: 14px auto 0 !important;
   border: none !important;
-  border-radius: 50% !important;
-  background: #168BFF !important;
-  color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
   font-size: 0 !important;
   line-height: 0 !important;
-  box-shadow:
-    0 0 7px rgba(22, 139, 255, .85),
-    0 0 15px rgba(22, 139, 255, .45) !important;
-  animation: aivana-pulso 850ms ease-in-out infinite !important;
+  animation: none !important;
 }
 
-@keyframes aivana-pulso {
-  0%, 100% {
-    transform: scale(.72);
-    opacity: .75;
-  }
-
-  50% {
-    transform: scale(1.12);
-    opacity: 1;
-  }
+.burbuja.ia.cargando::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #168BFF;
+  box-shadow: none;
+  animation: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .burbuja.ia.cargando {
-    animation: none !important;
-    opacity: 1;
-  }
+.burbuja.ia.respuesta-lista {
+  margin-top: 19px !important;
 }
