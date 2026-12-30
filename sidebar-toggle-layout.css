@@ -104,35 +104,49 @@ body.sidebar-oculta #av-reabrir-sidebar {
 }
 
 
+
 .av-sidebar-header {
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
   justify-content: flex-start !important;
-  width: 100% !important;
-  min-width: 0;
+  width: 100%;
   min-height: 0 !important;
-  gap: 4px !important;
+  gap: 5px !important;
   margin-bottom: 14px !important;
-  box-sizing: border-box;
 }
 
 #titulo-del-asidebar {
   display: block !important;
   width: 100% !important;
-  flex: 0 0 auto !important;
-  min-width: 0;
+  flex: none !important;
   margin: 0 !important;
-  padding: 2px 9px 0 !important;
+  padding: 2px 9px !important;
   white-space: nowrap !important;
-  overflow: visible !important;
-  line-height: 1.3;
+  font-size: 19px !important;
 }
 
 #av-ocultar-sidebar {
+  display: flex !important;
   align-self: flex-end !important;
-  flex: 0 0 34px !important;
+  align-items: center !important;
+  justify-content: center !important;
   width: 34px !important;
   height: 34px !important;
+  flex: 0 0 34px !important;
   margin: 0 8px 0 0 !important;
+  padding: 0 !important;
+  color: #cbd5e1 !important;
+  background: #1B3045 !important;
+  border: 1px solid #30465D !important;
+  border-radius: 8px !important;
+  opacity: 1 !important;
+}
+
+#av-ocultar-sidebar svg {
+  display: block !important;
+  width: 19px !important;
+  height: 19px !important;
+  stroke: #cbd5e1 !important;
+  opacity: 1 !important;
 }
