@@ -518,320 +518,60 @@ body {
   }
 }
 
-/* Botón de cerrar visible en el header */
-.av-sidebar-top {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  width: 100%;
-  padding: 6px 8px 14px !important;
-}
+/* ===== SIDEBAR TOGGLE LIMPIO ===== */
 
-.btn-cerrar-sidebar,
-.av-btn-icon {
-  background: transparent !important;
-  border: none !important;
-  color: #c0c0c8 !important;
-  width: 32px !important;
-  height: 32px !important;
-  border-radius: 8px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  flex-shrink: 0 !important;
-}
-
-.btn-cerrar-sidebar:hover,
-.av-btn-icon:hover {
-  background: #2a2b30 !important;
-  color: #ffffff !important;
-}
-
-/* Botón de abrir (flotante) */
-#av-reabrir-sidebar {
-  position: fixed !important;
-  top: 14px !important;
-  left: 14px !important;
-  z-index: 9500 !important;
-  width: 36px !important;
-  height: 36px !important;
-  border-radius: 10px !important;
-  background: #1e1f23 !important;
-  border: 1px solid #3a3b40 !important;
-  color: #e8e8ea !important;
-  display: none;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
-}
-
-body.sidebar-oculta #av-reabrir-sidebar,
-.barra.barra-plegada ~ #av-reabrir-sidebar {
-  display: flex !important;
-}
-
-#av-reabrir-sidebar:hover {
-  background: #2a2b30 !important;
-}
-
-#btn-cerrar-sidebar {
-  background: transparent !important;
-  border: none !important;
-  color: #c0c0c8 !important;
-  width: 32px !important;
-  height: 32px !important;
-  border-radius: 8px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  flex-shrink: 0 !important;
-}
-
-#btn-cerrar-sidebar:hover {
-  background: #2a2b30 !important;
-  color: #fff !important;
-}
-
+/* Sidebar colapsada */
 .barra.barra-plegada {
   width: 0 !important;
   min-width: 0 !important;
+  flex-basis: 0 !important;
   padding: 0 !important;
-  overflow: hidden !important;
-  opacity: 0;
-  pointer-events: none;
-}
-
-#av-reabrir-sidebar {
-  display: none;
-  position: fixed !important;
-  top: 14px !important;
-  left: 14px !important;
-  z-index: 9500 !important;
-  width: 36px !important;
-  height: 36px !important;
-  background: #1e1f23 !important;
-  border: 1px solid #3a3b40 !important;
-  color: #e8e8ea !important;
-  border-radius: 10px !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-}
-
-body.sidebar-oculta #av-reabrir-sidebar {
-  display: flex !important;
-}
-
-.av-sidebar-top {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  width: 100% !important;
-  padding: 8px 12px 14px !important;
-  box-sizing: border-box !important;
-}
-
-#titulo-del-asidebar {
   margin: 0 !important;
-  font-size: 18px !important;
-  font-weight: 700 !important;
-  color: #e8e8ea !important;
-  white-space: nowrap !important;
-}
-
-#btn-cerrar-sidebar {
-  background: transparent !important;
-  border: none !important;
-  color: #c0c0c8 !important;
-  width: 32px !important;
-  height: 32px !important;
-  border-radius: 8px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  flex-shrink: 0 !important;
-}
-
-#btn-cerrar-sidebar:hover {
-  background: #2a2b30 !important;
-  color: #fff !important;
-}
-
-/* Barra cerrada */
-.barra.barra-plegada {
-  width: 0 !important;
-  min-width: 0 !important;
-  padding: 0 !important;
   overflow: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
   border: none !important;
 }
 
-/* Botón de abrir (flotante) */
-#av-reabrir-sidebar {
-  display: none;
-  position: fixed !important;
-  top: 14px !important;
-  left: 14px !important;
-  z-index: 9500 !important;
-  width: 36px !important;
-  height: 36px !important;
-  background: #1e1f23 !important;
-  border: 1px solid #3a3b40 !important;
-  color: #e8e8ea !important;
-  border-radius: 10px !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
-}
-
-body.sidebar-oculta #av-reabrir-sidebar {
-  display: flex !important;
-}
-
-#av-reabrir-sidebar:hover {
-  background: #2a2b30 !important;
-}
-
-/* Por defecto el botón de abrir está oculto */
-#av-reabrir-sidebar {
-  display: none !important;
-}
-
-/* Solo se muestra cuando la barra está cerrada */
-body.sidebar-oculta #av-reabrir-sidebar,
-.barra.barra-plegada ~ #av-reabrir-sidebar {
-  display: flex !important;
-}
-
-/* Oculta cualquier botón de reabrir cuando la barra está abierta */
-#av-reabrir-sidebar,
-.av-btn-icon:not(#btn-cerrar-sidebar) {
-  display: none !important;
-}
-
-/* Solo muestra el de abrir cuando la barra está cerrada */
-body.sidebar-oculta #av-reabrir-sidebar {
-  display: flex !important;
-}
-
-/* El botón de cerrar siempre visible cuando la barra está abierta */
-#btn-cerrar-sidebar {
-  display: flex !important;
-}
-
-/* Fuerza a ocultar el botón de reabrir cuando la barra está abierta */
-#av-reabrir-sidebar {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  z-index: -1 !important;
-}
-
-/* Solo se muestra cuando la barra está cerrada */
-body.sidebar-oculta #av-reabrir-sidebar {
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  z-index: 9500 !important;
-}
-
-/* El botón de cerrar siempre visible en estado abierto */
-#btn-cerrar-sidebar {
-  display: flex !important;
-  z-index: 10 !important;
-}
-
-/* Oculta el botón de reabrir SIEMPRE por defecto */
-#av-reabrir-sidebar {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  z-index: -9999 !important;
-  position: fixed !important;
-  left: -9999px !important;
-}
-
-/* Solo aparece cuando la barra está cerrada */
-body.sidebar-oculta #av-reabrir-sidebar {
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  z-index: 9500 !important;
-  left: 14px !important;
-  top: 14px !important;
-}
-
-/* Cualquier botón extra que cree barra-moderna.js dentro del header, fuera */
-.av-sidebar-top > button:not(#btn-cerrar-sidebar),
-.av-sidebar-top .av-btn-icon:not(#btn-cerrar-sidebar) {
-  display: none !important;
-}
-
-/* Mata cualquier botón que no sea el de cerrar dentro del header */
-.av-sidebar-top > button:not(#btn-cerrar-sidebar),
-.av-sidebar-top .av-btn-icon:not(#btn-cerrar-sidebar),
-#av-reabrir-sidebar,
-[id*="reabrir"],
-[id*="abrir-sidebar"] {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  position: absolute !important;
-  left: -9999px !important;
-}
-
-/* El único botón que debe verse cuando está abierto */
-#btn-cerrar-sidebar {
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-}
-/* Barra principal: se centra, no se estira */
+/* Barra principal: se centra, no se expande */
 .barrra {
-  transition: margin 0.25s ease;
-  max-width: 960px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-/* Cuando la sidebar está cerrada, el contenido se mantiene centrado */
-body.sidebar-oculta .barrra,
-.barra.barra-plegada ~ .barrra {
+  max-width: 860px !important;
   margin-left: auto !important;
   margin-right: auto !important;
-  max-width: 960px !important;
+  width: 100% !important;
+  transition: margin 0.25s ease !important;
 }
 
-/* Sidebar colapsada: solo desaparece, no afecta el ancho del resto */
-.barra.barra-plegada {
-  width: 0 !important;
-  min-width: 0 !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-  opacity: 0;
-  pointer-events: none;
-  border: none !important;
+body.sidebar-oculta .barrra {
+  max-width: 860px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
 }
 
-/* Botón de abrir: solo visible cuando está cerrada */
+/* Botón de abrir: oculto por defecto */
 #av-reabrir-sidebar {
-  display: none;
+  display: none !important;
+  position: fixed !important;
+  top: 14px !important;
+  left: 14px !important;
+  z-index: 9500 !important;
+  width: 36px !important;
+  height: 36px !important;
+  background: #1e1f23 !important;
+  border: 1px solid #3a3b40 !important;
+  color: #e8e8ea !important;
+  border-radius: 10px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
 }
 
+/* Solo se muestra cuando la sidebar está cerrada */
 body.sidebar-oculta #av-reabrir-sidebar {
+  display: flex !important;
+}
+
+/* Botón de cerrar siempre visible cuando está abierto */
+#btn-cerrar-sidebar {
   display: flex !important;
 }
