@@ -1,37 +1,117 @@
 
 @media (max-width: 768px) {
   .entrada {
-    min-height: 56px !important;
-    padding: 8px 10px !important;
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-columns: 36px 36px minmax(48px, auto) minmax(36px, 1fr) 36px 36px !important;
+    grid-template-areas:
+      "mensaje mensaje mensaje mensaje mensaje mensaje"
+      "mas micro modo web pensar enviar" !important;
+    align-items: center !important;
+    justify-content: stretch !important;
+    column-gap: 3px !important;
     row-gap: 4px !important;
-    margin-bottom: max(14px, env(safe-area-inset-bottom)) !important;
+    width: calc(100% - 16px) !important;
+    max-width: none !important;
+    margin: 8px auto max(10px, env(safe-area-inset-bottom)) !important;
+    padding: 6px 8px !important;
+    overflow: visible !important;
   }
 
-  .entrada #mensaje {
+  .entrada .composer-plus-wrap {
+    grid-area: mas !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
     min-height: 36px !important;
   }
 
-  /* Botones con íconos animados: tamaño suficiente para que el
-     trazo del cerebro y el giro del planeta se aprecien bien. */
-  .entrada .composer-plus-wrap,
-  .entrada #microfono,
-  .entrada #boton-pensar,
-  .entrada #enviar {
-    width: 38px !important;
-    height: 38px !important;
-    min-width: 38px !important;
-    min-height: 38px !important;
-    overflow: visible !important;
+  .entrada #microfono {
+    grid-area: micro !important;
   }
 
-  .entrada #boton-pensar svg,
-  .entrada #boton-web-activo svg {
-    width: 22px !important;
-    height: 22px !important;
-    overflow: visible !important;
+  .entrada #selector-modo {
+    grid-area: modo !important;
+    min-width: 0 !important;
+    width: max-content !important;
+    max-width: 100% !important;
+    justify-self: center !important;
+  }
+
+  .entrada #boton-modo {
+    max-width: 100% !important;
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+    white-space: nowrap !important;
   }
 
   .entrada #boton-web-activo {
+    grid-area: web !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    justify-self: center !important;
+    justify-content: center !important;
     overflow: visible !important;
+  }
+
+  .entrada #boton-web-activo span {
+    display: none !important;
+  }
+
+  .entrada #boton-web-activo svg {
+    width: 21px !important;
+    height: 21px !important;
+    flex: 0 0 21px !important;
+  }
+
+  .entrada #boton-pensar,
+  .entrada #enviar {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    justify-self: center !important;
+  }
+
+  .entrada #mensaje {
+    grid-area: mensaje !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    max-height: 35vh !important;
+    font-size: 16px !important;
+    padding: 5px 4px !important;
+    box-sizing: border-box !important;
+  }
+
+  .entrada #ondas {
+    grid-area: mensaje !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .entrada {
+    grid-template-columns: 32px 32px minmax(44px, auto) minmax(32px, 1fr) 32px 32px !important;
+    column-gap: 2px !important;
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+
+  .entrada .composer-plus-wrap,
+  .entrada #microfono,
+  .entrada #boton-pensar,
+  .entrada #enviar,
+  .entrada #boton-web-activo {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
   }
 }
