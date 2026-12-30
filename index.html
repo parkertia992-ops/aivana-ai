@@ -533,12 +533,9 @@ if (
     renderAdjuntos();
 
 
-    // Si hay una foto adjunta y el texto pide cambiarla, se edita con OpenAI
-    const fotoAEditar = archivos.find(a => a.fuente);
-    const esEdicion = !esImagen && !!fotoAEditar && PATRON_EDITAR.test(texto);
+const fotoAEditar = archivos.find(a => a.fuente);
 
-
-    let conv = conversacionActual();
+let conv = conversacionActual();
     if (!conv) {
       const base = (texto || archivos[0].nombre).replace(/\s+/g, " ");
       conv = {
@@ -547,9 +544,24 @@ if (
         mensajes: []
       };
       conversaciones.unshift(conv);
-      actualId = conv.id;
+          actualId = conv.id;
     }
 
+    const ultimaImagenGenerada = [...conv.mensajes].reverse().find(m =>
+      m.role === "assistant" &&
+      typeof m.imagen === "string" &&
+      m.imagen.startsWith("data:image/")
+    );
+
+    const imagenBaseEdicion =
+      fotoAEditar?.fuente ||
+      ultimaImagenGenerada?.imagen ||
+      null;
+
+    const esEdicion =
+      !esImagen &&
+      !!imagenBaseEdicion &&
+      PATRON_EDITAR.test(texto);
 
     agregarBurbuja(texto, "usuario", false, archivos);
     // "fuente" es la foto completa: solo vive en memoria, no se guarda en localStorage
@@ -609,7 +621,7 @@ if (
         burbujaIA.append(crearCajaCargando());
 
 
-        const src = await editarFoto(fotoAEditar.fuente, texto);
+       const src = await editarFoto(imagenBaseEdicion, texto);
         const reducida = await reducirDataUrl(src, 768);
 
 
@@ -2009,47 +2021,36 @@ function mostrarRespuesta(elemento, texto, modoRespuesta) {
 </script>
 <script>
 // ===== EDITOR DE FOTOS (gpt-image edits) =====
-const PATRON_EDITAR = /\b(edita|editar|edítame|editame|quita|quitar|quítale|quitale|cambia|cambiar|pon|ponle|ponme|agrega|agregale|agrégale|elimina|eliminar|borra|borrar|colorea|colorear|hazle|convierte|transforma|remueve|aplica)\b/i;
-
+const PATRON_EDITAR = /\b(edita|editar|edítame|editame|quita|quitar|quítale|quitale|quítame|quitame|cambia|cambiar|pon|ponle|ponme|agrega|agregale|agrégale|agregame|agrégame|añade|añádele|elimina|eliminar|borra|borrar|colorea|colorear|hazle|convierte|transforma|remueve|aplica|retoca|modifica)\b/i;
 async function editarFoto(dataUrl, instruccion) {
-  const blob = await fetch(dataUrl).then(r => r.blob());
-  const ext = blob.type.includes("png") ? "png" : "jpg";
-
-  const form = new FormData();
-  form.append("model", IMG_MODELO);
-  form.append("image", blob, "foto." + ext);
-  form.append("prompt", instruccion);
-  form.append("quality", IMG_CALIDAD);
-  form.append("size", IMG_TAMANO);
-  form.append("n", "1");
-
-  const respuesta = await fetch("https://api.openai.com/v1/images/edits", {
-    method: "POST",
-    headers: { "Authorization": "Bearer " + VISION_KEY },
-    body: form
-  });
-
-  if (!respuesta.ok) {
-    const texto = await respuesta.text();
-    console.error("OpenAI edits respondió HTTP " + respuesta.status + ": " + texto);
-    if (texto.includes("moderation_blocked")) {
-      throw new Error("OpenAI bloqueó la edición por sus reglas de seguridad. Cambia la instrucción e intenta de nuevo.");
+  const respuesta = await fetch(
+    "/.netlify/functions/editar-imagen",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        image: dataUrl,
+        prompt: instruccion
+      })
     }
-    throw new Error("No se pudo editar la imagen (HTTP " + respuesta.status + "). Revisa la consola (F12).");
-  }
+  );
 
   const datos = await respuesta.json();
-  const item = datos.data && datos.data[0];
-  if (!item) throw new Error("no llegó ninguna imagen editada");
-  if (item.b64_json) return "data:image/png;base64," + item.b64_json;
 
-  // Si la API devuelve URL en vez de base64
-  const imgBlob = await fetch(item.url).then(r => r.blob());
-  return await new Promise(resolve => {
-    const lector = new FileReader();
-    lector.onload = () => resolve(lector.result);
-    lector.readAsDataURL(imgBlob);
-  });
+  if (!respuesta.ok) {
+    throw new Error(
+      datos.error ||
+      "No se pudo editar la imagen (HTTP " + respuesta.status + ")"
+    );
+  }
+
+  if (!datos.image) {
+    throw new Error("OpenAI no devolvió la imagen editada");
+  }
+
+  return "data:image/png;base64," + datos.image;
 }
 </script>
 <script>
