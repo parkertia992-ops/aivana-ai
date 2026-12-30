@@ -1,0 +1,41 @@
+#voz-cancelar,
+#voz-transcribir {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border: 1px solid #414246;
+  border-radius: 50%;
+  background: #303135;
+  color: #e5e5e5;
+  cursor: pointer;
+}
+
+.entrada.grabando #voz-cancelar,
+.entrada.grabando #voz-transcribir {
+  display: flex;
+}
+
+.entrada.grabando #voz-cancelar {
+  order: 0;
+}
+
+.entrada.grabando #ondas {
+  order: 1;
+  flex: 1;
+  min-width: 0;
+}
+
+.entrada.grabando #voz-transcribir {
+  order: 2;
+}
+
+.entrada.grabando #enviar {
+  order: 3;
+}
+
+.entrada.grabando #microfono {
+  display: none !important;
+}
