@@ -1967,7 +1967,6 @@ html, body {
   width: 100%;
   background: none;
   border: none;
-  border-bottom: 1px solid #eee;
   padding: 12px 4px;
   font-family: inherit;
   font-size: 15px;
@@ -2150,7 +2149,7 @@ body.pb-bento-on #vista-proyectos { display: none !important; }
   align-items: center;
   gap: 12px;
   padding: 18px 24px;
-  border-bottom: 1px solid #dcdce0;
+ 
 }
 #pb-pantalla .pb-cab { border-bottom-color: #e5e5e5; }
 .pb-cab h2 {
@@ -2274,7 +2273,6 @@ body.pb-bento-on #vista-proyectos { display: none !important; }
 
 .pb-pie {
   padding: 14px 24px 20px;
-  border-top: 1px solid #dcdce0;
   background: #ececef;
 }
 #pb-pantalla .pb-pie {
@@ -3162,4 +3160,16 @@ aside.sidebar button:not(.av-btn-icon):not(.av-btn-nuevo-destacado):not(.av-btn-
   white-space: nowrap;
   overflow-wrap: normal;
   word-break: normal;
+}
+
+
+body.modo-proyecto #chat {
+  background: #f7f7f8;
+  border-radius: 16px;
+  transition: background-color 180ms ease;
+}
+
+body.modo-proyecto .entrada {
+  background-color: #fff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.04);
 }
