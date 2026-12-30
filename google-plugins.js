@@ -142,23 +142,110 @@
     return { total: correos.length, correos };
   }
 
-  async function gmailEnviar(a) {
-    const correo = [
-      `To: ${limpiar(a.para, 200)}`,
-      `Subject: =?UTF-8?B?${base64Utf8(limpiar(a.asunto, 200))}?=`,
-      'MIME-Version: 1.0',
-      'Content-Type: text/plain; charset="UTF-8"',
-      'Content-Transfer-Encoding: 8bit',
-      '',
-      limpiar(a.mensaje, 20000)
-    ].join('\r\n');
-    await gfetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ raw: base64Url(correo) })
-    });
-    return { enviado: true, para: a.para };
+
+async function gmailEnviar(a) {
+  const para = limpiar(a.para, 200).trim();
+  const asunto = limpiar(a.asunto, 200);
+  const mensaje = limpiar(a.mensaje, 20000);
+
+  if (!para || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) {
+    throw new Error("El correo del destinatario no es válido.");
   }
+
+  const nombres = Array.isArray(a.archivos)
+    ? [...new Set(a.archivos.map(x => String(x).trim()).filter(Boolean))]
+    : [];
+
+  if (nombres.length > 5) {
+    throw new Error("Puedes adjuntar un máximo de 5 archivos.");
+  }
+
+  const codificarBytes = bytes => {
+    let binario = "";
+    const bloque = 0x8000;
+
+    for (let i = 0; i < bytes.length; i += bloque) {
+      binario += String.fromCharCode(...bytes.subarray(i, i + bloque));
+    }
+
+    return btoa(binario);
+  };
+
+  const codificarNombre = nombre =>
+    encodeURIComponent(nombre).replace(/'/g, "%27");
+
+  const limite = "aivana_" + Date.now();
+
+  const partes = [
+    `To: ${para}`,
+    `Subject: =?UTF-8?B?${base64Utf8(asunto)}?=`,
+    "MIME-Version: 1.0",
+    `Content-Type: multipart/mixed; boundary="${limite}"`,
+    "",
+    `--${limite}`,
+    'Content-Type: text/plain; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    base64Utf8(mensaje)
+  ];
+
+  let total = 0;
+
+  for (const nombre of nombres) {
+    if (typeof window.aivanaObtenerArchivoParaCorreo !== "function") {
+      throw new Error("No está disponible el sistema de recuperación de archivos.");
+    }
+
+    const archivo = window.aivanaObtenerArchivoParaCorreo(nombre);
+
+    if (!(archivo instanceof File)) {
+      throw new Error(`No pude recuperar el archivo "${nombre}".`);
+    }
+
+    if (archivo.size > 10 * 1024 * 1024) {
+      throw new Error(`"${archivo.name}" supera el máximo de 10 MB.`);
+    }
+
+    total += archivo.size;
+
+    if (total > 20 * 1024 * 1024) {
+      throw new Error("Los adjuntos superan el máximo conjunto de 20 MB.");
+    }
+
+    const bytes = new Uint8Array(await archivo.arrayBuffer());
+    const contenido = codificarBytes(bytes);
+
+    partes.push(
+      `--${limite}`,
+      `Content-Type: ${archivo.type || "application/octet-stream"}; name*=UTF-8''${codificarNombre(archivo.name)}`,
+      "Content-Transfer-Encoding: base64",
+      `Content-Disposition: attachment; filename*=UTF-8''${codificarNombre(archivo.name)}`,
+      "",
+      contenido
+    );
+  }
+
+  partes.push(`--${limite}--`);
+
+  const correo = partes.join("\r\n");
+
+  await gfetch(
+    "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ raw: base64Url(correo) })
+    }
+  );
+
+  return {
+    enviado: true,
+    para,
+    asunto,
+    adjuntos: nombres
+  };
+}
+
 
   async function driveBuscar(a) {
     const termino = limpiar(a.consulta, 200).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
@@ -363,10 +450,26 @@ async function driveCrearDocumentoDesdeArchivo(a) {
     { consulta: T('Texto de búsqueda. Puede ir vacío para ver los más recientes.'), cantidad: N('Cuántos correos mostrar, de 1 a 10. Por defecto 5.') },
     [], gmailBuscar);
 
-  herramienta('gmail_enviar',
-    'Envía un correo desde la cuenta del usuario. Úsala SOLO después de que el usuario confirme explícitamente el destinatario y el texto. Nunca la uses por iniciativa propia.',
-    { para: T('Correo del destinatario'), asunto: T('Asunto del correo'), mensaje: T('Texto del correo') },
-    ['para', 'asunto', 'mensaje'], gmailEnviar);
+
+herramienta(
+  'gmail_enviar',
+  'Envía correos desde Gmail. Puede adjuntar archivos originales que el usuario haya adjuntado a la conversación o archivos de texto generados por Aivana. Antes de enviar, confirma explícitamente destinatario, asunto, mensaje y archivos. Nunca envíes sin confirmación del usuario.',
+  {
+    para: T('Correo del destinatario'),
+    asunto: T('Asunto del correo'),
+    mensaje: T('Contenido del correo'),
+    archivos: {
+      type: 'array',
+      items: {
+        type: 'string'
+      },
+      description: 'Nombres exactos de los archivos que se adjuntarán. Opcional.'
+    }
+  },
+  ['para', 'asunto', 'mensaje'],
+  gmailEnviar
+);
+
 
   herramienta('drive_buscar',
     'Busca archivos en Google Drive del usuario por nombre.',
