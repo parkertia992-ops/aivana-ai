@@ -2049,3 +2049,57 @@ body:not(:has(#chat > *))::after {
   border: 1px solid #414246 !important;
   box-shadow: none !important;
 }
+
+/* Menú más humano */
+.menu-herramientas {
+  background: #1e1f23 !important;
+  border: 1px solid #3a3b40 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35) !important;
+  padding: 14px !important;
+}
+
+.herramientas-titulo {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: #e8e8ea !important;
+  padding: 4px 8px 8px !important;
+}
+
+.menu-herramientas .herramientas-atajos {
+  gap: 8px !important;
+}
+
+.menu-herramientas .herramientas-atajos button {
+  background: #2a2b30 !important;
+  border: 1px solid transparent !important;
+  border-radius: 14px !important;
+  padding: 12px 10px !important;
+  transition: all 0.2s ease !important;
+}
+
+.menu-herramientas .herramientas-atajos button:hover {
+  background: #35363c !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.menu-herramientas button strong {
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: #f0f0f2 !important;
+}
+
+.menu-herramientas button small {
+  font-size: 11.5px !important;
+  color: #a0a0a8 !important;
+  line-height: 1.35 !important;
+}
+
+.menu-herramientas .herramientas-separador {
+  margin: 16px 8px !important;
+  background: #3a3b40 !important;
+  height: 1px !important;
+}
