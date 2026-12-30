@@ -1554,7 +1554,9 @@ document.getElementById("fondo-menu").addEventListener("click", cerrarMenu);
 const GROQ_KEY    = "";
 const GROQ_URL    = "https://api.groq.com/openai/v1/audio/transcriptions";
 const GROQ_MODELO = "whisper-large-v3-turbo";
-
+const UMBRAL_VOZ = 0.008;
+const UMBRAL_NO_VOZ = 0.6;
+const UMBRAL_LOGPROB = -1.0;
 const botonMic     = document.getElementById("microfono");
 const lienzoOndas  = document.getElementById("ondas");
 const ctxOndas     = lienzoOndas.getContext("2d");
