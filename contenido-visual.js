@@ -56,19 +56,21 @@ tarjeta.appendChild(portada);
     return tarjeta;
   }
 
-  function render(elemento, visuales) {
-    if (!elemento || !Array.isArray(visuales)) return;
 
-    const validos = visuales
-      .filter(v =>
-        v &&
-        (v.type === "image" || v.type === "video") &&
-        urlSegura(v.link) &&
-        urlSegura(v.image)
-      )
-      .slice(0, 8);
 
-    if (!validos.length) return;
+  async function render(elemento, visuales) {
+    if (
+      !elemento ||
+      !Array.isArray(visuales) ||
+      !window.AivanaFiltroVisual
+    ) return;
+
+    // Comprobar las imágenes antes de crear cualquier tarjeta.
+    const validos = await window.AivanaFiltroVisual.filtrar(visuales);
+
+    // Si el usuario cambió de conversación durante la comprobación,
+    // no insertar imágenes en un mensaje que ya no está visible.
+    if (!elemento.isConnected || !validos.length) return;
 
     const bloque = document.createElement("section");
     bloque.className = "av-visual-section";
@@ -82,15 +84,16 @@ tarjeta.appendChild(portada);
 
     validos.forEach(visual => {
       const tarjeta = crearTarjeta(visual);
-      if (tarjeta) lista.appendChild(tarjeta);
+
+      if (tarjeta) {
+        lista.appendChild(tarjeta);
+      }
     });
 
     if (!lista.children.length) return;
 
     bloque.append(encabezado, lista);
 
-    // Insertar después del segundo párrafo para que no quede
-    // necesariamente al final de toda la respuesta.
     const parrafos = Array.from(elemento.children)
       .filter(n => n.tagName === "P");
 
