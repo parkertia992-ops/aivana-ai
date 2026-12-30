@@ -82,7 +82,24 @@ menu.innerHTML = `
       <span><strong>Más herramientas</strong><small>Notas, tareas y más</small></span>
     </button>
   </div>
-  ...
+
+  <div class="herramientas-separador"></div>
+
+  <div class="herramientas-cabecera">
+    <div class="herramientas-titulo">Más herramientas</div>
+    <span>Lo que ya tienes integrado</span>
+  </div>
+
+  <div class="plugins-categorias">
+    <section>
+      <h4>Herramientas integradas</h4>
+      <div class="plugins-mini-grid" id="plugins-internos"></div>
+    </section>
+    <section>
+      <h4>Aplicaciones y servicios</h4>
+      <div class="plugins-mini-grid" id="plugins-externos"></div>
+    </section>
+  </div>
 `;
 
 const PLUGINS_INTERNOS = [
