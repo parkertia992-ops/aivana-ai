@@ -1,0 +1,23 @@
+@media (max-width: 768px) {
+  #vista-biblioteca .biblioteca-cabecera {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  #vista-biblioteca .biblioteca-cabecera::before,
+  #vista-biblioteca .biblioteca-cabecera::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  #vista-biblioteca .biblioteca-cabecera h3 {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+}
