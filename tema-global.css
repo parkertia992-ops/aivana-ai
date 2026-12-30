@@ -698,3 +698,14 @@ body.sidebar-oculta #av-reabrir-sidebar {
 #av-reabrir-sidebar:hover {
   background: #2a2b30 !important;
 }
+
+/* Por defecto el botón de abrir está oculto */
+#av-reabrir-sidebar {
+  display: none !important;
+}
+
+/* Solo se muestra cuando la barra está cerrada */
+body.sidebar-oculta #av-reabrir-sidebar,
+.barra.barra-plegada ~ #av-reabrir-sidebar {
+  display: flex !important;
+}
