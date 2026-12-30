@@ -1551,8 +1551,6 @@ document.getElementById("menu").addEventListener("click", () => {
 document.getElementById("fondo-menu").addEventListener("click", cerrarMenu);
    
 // ===== DICTADO (audio a texto con Groq) =====
-const GROQ_KEY    = "";
-const GROQ_URL    = "https://api.groq.com/openai/v1/audio/transcriptions";
 const GROQ_MODELO = "whisper-large-v3-turbo";
 const UMBRAL_VOZ = 0.008;
 const UMBRAL_NO_VOZ = 0.6;
@@ -1806,14 +1804,24 @@ async function transcribir(archivo) {
   form.append("response_format", "verbose_json");
   form.append("temperature", "0");
 
-  const res = await fetch(GROQ_URL, {
-    method: "POST",
-    headers: { Authorization: "Bearer " + GROQ_KEY },
-    body: form
-  });
-  if (!res.ok) throw new Error("Groq respondió " + res.status);
+const res = await fetch("/.netlify/functions/transcribir-audio", {
+  method: "POST",
+  body: form
+});
 
-  const data = await res.json();
+const data = await res.json().catch(() => ({}));
+
+if (!res.ok) {
+  const detalle =
+    data?.error?.message ||
+    data?.error ||
+    data?.message ||
+    "Error desconocido";
+
+  throw new Error(
+    "Error de transcripción (" + res.status + "): " + detalle
+  );
+}
   const texto = (data.text || "").trim();
   const segs = data.segments || [];
 
