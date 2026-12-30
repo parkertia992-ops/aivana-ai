@@ -576,7 +576,8 @@ let conv = conversacionActual();
     ajustarAltura();
 
 
-    const burbujaIA = agregarBurbuja("Pensando...", "ia");
+   const burbujaIA = agregarBurbuja("", "ia");
+burbujaIA.classList.add("cargando");
 
 
     try {
@@ -677,13 +678,15 @@ let conv = conversacionActual();
       ? await pedirCodigo(conv, msg => (burbujaIA.textContent = msg))
       : await pedirRespuesta(conv, msg => (burbujaIA.textContent = msg));
 
-      mostrarRespuesta(burbujaIA, respuesta, modoRespuesta);
+burbujaIA.classList.remove("cargando");
+mostrarRespuesta(burbujaIA, respuesta, modoRespuesta);
       if (esCambioRepo) agregarBotonGithub(burbujaIA, extraerArchivos(respuesta), conv, texto);
       conv.mensajes.push({ role: "assistant", content: respuesta, modo: modoRespuesta });
       guardar();
     } catch (error) {
       console.error(error);
-      burbujaIA.textContent = "Error: " + error.message;
+     burbujaIA.classList.remove("cargando");
+     burbujaIA.textContent = "Error: " + error.message;
       conv.mensajes.pop();
 
 
