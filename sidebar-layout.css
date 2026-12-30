@@ -1,1 +1,76 @@
 
+@media (min-width: 769px) {
+  body {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .barra {
+    flex: 0 0 260px;
+    width: 260px;
+    min-width: 260px;
+    max-width: 260px;
+    height: 100vh;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .barrra {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 0;
+    max-width: 100%;
+    height: 100vh;
+    box-sizing: border-box;
+  }
+
+  .barrra > .barrra {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .entrada {
+    position: relative;
+    left: auto !important;
+    right: auto !important;
+    transform: none !important;
+    width: calc(100% - 48px) !important;
+    max-width: 960px !important;
+    margin: 12px auto 20px !important;
+    box-sizing: border-box;
+  }
+
+  body.sidebar-oculta .barra {
+    flex: 0 0 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    border-right: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.sidebar-oculta .barrra {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .barra {
+    box-sizing: border-box;
+  }
+
+  .barrra {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
