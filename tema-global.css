@@ -645,3 +645,31 @@ body.sidebar-oculta .barrra {
   position: absolute !important;
   left: -9999px !important;
 }
+
+
+.pb-pie,
+#pb-bento .pb-pie,
+#pb-pantalla .pb-pie {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.pb-nuevo,
+#pb-bento .pb-nuevo,
+#pb-pantalla .pb-nuevo,
+#vista-proyecto .pv-nuevo {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #e5e5e5 !important;
+}
+
+.pb-nuevo:hover,
+#pb-bento .pb-nuevo:hover,
+#pb-pantalla .pb-nuevo:hover {
+  background: transparent !important;
+  border: none !important;
+}
