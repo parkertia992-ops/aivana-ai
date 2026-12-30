@@ -388,15 +388,24 @@ if (!burbuja?.classList.contains("burbuja")) return;
     }
   }, true);
 
-  // Responder deslizando hacia la derecha en móviles.
+    // Responder mediante un deslizamiento rápido y marcado hacia la derecha.
   CHAT.addEventListener("touchstart", event => {
-    const burbuja = event.target.closest(".burbuja");
+    const objetivo = event.target;
+    const burbuja = objetivo.closest(".burbuja");
 
-    if (!burbuja || event.target.closest("button")) return;
+    if (
+      !burbuja ||
+      objetivo.closest("button") ||
+      objetivo.closest("img, picture, figure, .caja-imagen")
+    ) {
+      toque = null;
+      return;
+    }
 
     toque = {
       x: event.touches[0].clientX,
       y: event.touches[0].clientY,
+      inicio: performance.now(),
       burbuja
     };
   }, { passive: true });
@@ -406,14 +415,24 @@ if (!burbuja?.classList.contains("burbuja")) return;
 
     const dx = event.changedTouches[0].clientX - toque.x;
     const dy = event.changedTouches[0].clientY - toque.y;
+    const duracion = performance.now() - toque.inicio;
+    const velocidad = dx / Math.max(duracion, 1);
 
-    if (dx > 65 && Math.abs(dy) < 45) {
+    if (
+      dx >= 90 &&
+      Math.abs(dy) < 40 &&
+      duracion <= 350 &&
+      velocidad >= 0.55
+    ) {
       mostrarCita(toque.burbuja);
     }
 
     toque = null;
   }, { passive: true });
 
+  CHAT.addEventListener("touchcancel", () => {
+    toque = null;
+  }, { passive: true });
   // Observa las burbujas nuevas y vuelve a comprobar los mensajes
   // cuando Aivana termina de generar una respuesta.
   new MutationObserver(instalarAcciones).observe(CHAT, {
