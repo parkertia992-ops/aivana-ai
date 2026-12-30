@@ -749,3 +749,31 @@ body.sidebar-oculta #av-reabrir-sidebar {
   display: flex !important;
   z-index: 10 !important;
 }
+
+/* Oculta el botón de reabrir SIEMPRE por defecto */
+#av-reabrir-sidebar {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  z-index: -9999 !important;
+  position: fixed !important;
+  left: -9999px !important;
+}
+
+/* Solo aparece cuando la barra está cerrada */
+body.sidebar-oculta #av-reabrir-sidebar {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 9500 !important;
+  left: 14px !important;
+  top: 14px !important;
+}
+
+/* Cualquier botón extra que cree barra-moderna.js dentro del header, fuera */
+.av-sidebar-top > button:not(#btn-cerrar-sidebar),
+.av-sidebar-top .av-btn-icon:not(#btn-cerrar-sidebar) {
+  display: none !important;
+}
