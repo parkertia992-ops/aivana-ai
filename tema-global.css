@@ -575,3 +575,52 @@ body.sidebar-oculta #av-reabrir-sidebar,
 #av-reabrir-sidebar:hover {
   background: #2a2b30 !important;
 }
+
+#btn-cerrar-sidebar {
+  background: transparent !important;
+  border: none !important;
+  color: #c0c0c8 !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+}
+
+#btn-cerrar-sidebar:hover {
+  background: #2a2b30 !important;
+  color: #fff !important;
+}
+
+.barra.barra-plegada {
+  width: 0 !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#av-reabrir-sidebar {
+  display: none;
+  position: fixed !important;
+  top: 14px !important;
+  left: 14px !important;
+  z-index: 9500 !important;
+  width: 36px !important;
+  height: 36px !important;
+  background: #1e1f23 !important;
+  border: 1px solid #3a3b40 !important;
+  color: #e8e8ea !important;
+  border-radius: 10px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+}
+
+body.sidebar-oculta #av-reabrir-sidebar {
+  display: flex !important;
+}
