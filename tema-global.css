@@ -628,3 +628,20 @@ body.sidebar-oculta .barrra {
   margin-left: auto !important;
   margin-right: auto !important;
 }
+
+/* Oculta los botones de abrir/cerrar sidebar */
+#btn-cerrar-sidebar,
+#av-reabrir-sidebar,
+.av-sidebar-top button,
+.av-btn-icon,
+[id*="reabrir"],
+[id*="cerrar-sidebar"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  position: absolute !important;
+  left: -9999px !important;
+}
