@@ -51,23 +51,7 @@
       portada.appendChild(reproduccion);
     }
 
-    const informacion = document.createElement("div");
-    informacion.className = "av-visual-info";
-
-    const titulo = document.createElement("span");
-    titulo.className = "av-visual-title";
-    titulo.textContent = String(
-      visual.title || "Contenido relacionado"
-    );
-
-    const fuente = document.createElement("span");
-    fuente.className = "av-visual-source";
-    fuente.textContent = visual.type === "video"
-      ? `Vídeo${visual.source ? " · " + visual.source : ""}`
-      : `Imagen${visual.source ? " · " + visual.source : ""}`;
-
-    informacion.append(titulo, fuente);
-    tarjeta.append(portada, informacion);
+tarjeta.appendChild(portada);
 
     return tarjeta;
   }
