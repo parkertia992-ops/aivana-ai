@@ -1,14 +1,21 @@
-// netlify/functions/conectores.js
-const CORREO = (process.env.MI_CORREO || '').toLowerCase();
 async function esUsuarioPermitido(req) {
   const auth = req.headers.get('authorization') || '';
+
   if (!auth.startsWith('Bearer ')) return false;
-  const r = await fetch(process.env.SUPABASE_URL + '/auth/v1/user', {
-    headers: { Authorization: auth, apikey: process.env.SUPABASE_ANON_KEY },
+
+  const supabaseUrl = String(process.env.SUPABASE_URL || '').replace(/\/$/, '');
+  const anonKey = process.env.SUPABASE_ANON_KEY || '';
+
+  if (!supabaseUrl || !anonKey) return false;
+
+  const respuesta = await fetch(supabaseUrl + '/auth/v1/user', {
+    headers: {
+      Authorization: auth,
+      apikey: anonKey
+    }
   });
-  if (!r.ok) return false;
-  const u = await r.json();
-  return (u.email || '').toLowerCase() === CORREO;
+
+  return respuesta.ok;
 }
 const json = (codigo, datos) =>
   new Response(JSON.stringify(datos), {
