@@ -33,10 +33,10 @@ css.textContent = `
     justify-content: flex-end;
   }
 
-  #chat .burbuja.ia + .aivana-acciones {
-    justify-content: flex-start;
-  }
-
+#chat .burbuja.ia + .aivana-acciones {
+  justify-content: flex-start;
+  padding-left: 12px;
+}
   #chat .aivana-accion {
     width: 27px;
     height: 25px;
