@@ -153,18 +153,42 @@ async function gmailEnviar(a) {
   }
 
 let nombres = Array.isArray(a.archivos)
-  ? [...new Set(a.archivos.map(x => String(x).trim()).filter(Boolean))]
+  ? [...new Set(
+      a.archivos
+        .map(x => String(x).trim())
+        .filter(Boolean)
+    )]
   : [];
 
-if (nombres.length === 0) {
-  if (typeof window.aivanaObtenerArchivoParaCorreo === "function") {
-    const ultimo = window.aivanaObtenerArchivoParaCorreo("");
-    if (ultimo instanceof File) nombres = [ultimo.name];
-  }
+if (
+  nombres.length === 0 &&
+  typeof window.aivanaListarArchivosParaCorreo === "function"
+) {
+  nombres = window.aivanaListarArchivosParaCorreo();
 }
 
 if (nombres.length > 5) {
   throw new Error("Puedes adjuntar un máximo de 5 archivos.");
+}
+
+const archivosAdjuntos = [];
+
+for (const nombre of nombres) {
+  if (typeof window.aivanaObtenerArchivoParaCorreo !== "function") {
+    throw new Error("No está disponible el recuperador de archivos.");
+  }
+
+  const archivo = window.aivanaObtenerArchivoParaCorreo(nombre);
+
+  if (!(archivo instanceof File)) {
+    throw new Error(`No pude recuperar el archivo original "${nombre}".`);
+  }
+
+  if (archivo.size > 10 * 1024 * 1024) {
+    throw new Error(`"${archivo.name}" supera el máximo de 10 MB.`);
+  }
+
+  archivosAdjuntos.push(archivo);
 }
   const codificarBytes = bytes => {
     let binario = "";
@@ -197,16 +221,8 @@ if (nombres.length > 5) {
 
   let total = 0;
 
-  for (const nombre of nombres) {
-    if (typeof window.aivanaObtenerArchivoParaCorreo !== "function") {
-      throw new Error("No está disponible el sistema de recuperación de archivos.");
-    }
+for (const archivo of archivosAdjuntos) {
 
-    const archivo = window.aivanaObtenerArchivoParaCorreo(nombre);
-
-    if (!(archivo instanceof File)) {
-      throw new Error(`No pude recuperar el archivo "${nombre}".`);
-    }
 
     if (archivo.size > 10 * 1024 * 1024) {
       throw new Error(`"${archivo.name}" supera el máximo de 10 MB.`);
