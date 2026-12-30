@@ -1772,7 +1772,7 @@ grid-template-areas:
   background: transparent !important;
 }
 .entrada #boton-web-activo {
- grid-area: pensar;
+  grid-area: web;
   display: flex;
   align-items: center;
   justify-content: center;
