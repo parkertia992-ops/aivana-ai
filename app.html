@@ -1057,6 +1057,7 @@ async function describirImagen(dataUrl) {
   return data.choices[0].message.content || "";
 }
 
+
 function crearChip(a, alQuitar) {
   const chip = document.createElement("div");
   chip.className = "chip-archivo archivo-preview";
@@ -1065,53 +1066,22 @@ function crearChip(a, alQuitar) {
     ? a.nombre.split(".").pop().toLowerCase()
     : "archivo";
 
-  let tipo = "archivo";
+  const esImagen = !!a.mini;
 
-  if (extension === "pdf") tipo = "pdf";
-  else if (["doc", "docx", "txt", "md"].includes(extension)) tipo = "documento";
-  else if (["xls", "xlsx", "csv"].includes(extension)) tipo = "hoja";
-  else if (["ppt", "pptx"].includes(extension)) tipo = "presentacion";
-  else if (["js", "jsx", "ts", "tsx", "py", "html", "css", "json"].includes(extension)) tipo = "codigo";
-  else if (a.mini) tipo = "imagen";
+  chip.dataset.tipo = esImagen ? "imagen" : extension === "pdf" ? "pdf" : "archivo";
 
-  chip.dataset.tipo = tipo;
-  chip.title = a.cargando
-    ? a.nombre
-    : `${a.nombre} (${(a.texto || "").length.toLocaleString()} caracteres)`;
-
-  const visual = document.createElement("div");
-  visual.className = "archivo-preview-visual";
-
-  if (a.mini) {
+  if (esImagen) {
     const img = document.createElement("img");
     img.className = "archivo-miniatura";
     img.src = a.mini;
-    img.alt = a.nombre;
-    visual.appendChild(img);
+    img.alt = "";
+    chip.appendChild(img);
   } else {
     const icono = document.createElement("div");
     icono.className = "archivo-icono";
-    icono.textContent = extension.toUpperCase().slice(0, 5);
-    visual.appendChild(icono);
+    icono.textContent = extension === "pdf" ? "PDF" : extension.toUpperCase().slice(0, 4);
+    chip.appendChild(icono);
   }
-
-  const info = document.createElement("div");
-  info.className = "archivo-preview-info";
-
-  const nombre = document.createElement("span");
-  nombre.className = "archivo-preview-nombre";
-  nombre.textContent = a.cargando
-    ? "Analizando " + a.nombre + "…"
-    : a.nombre;
-
-  const detalle = document.createElement("small");
-  detalle.className = "archivo-preview-detalle";
-  detalle.textContent = a.cargando
-    ? "Procesando archivo"
-    : `${extension.toUpperCase()} · ${(a.texto || "").length.toLocaleString()} caracteres`;
-
-  info.append(nombre, detalle);
-  chip.append(visual, info);
 
   if (alQuitar) {
     const quitar = document.createElement("button");
@@ -1119,13 +1089,14 @@ function crearChip(a, alQuitar) {
     quitar.className = "archivo-quitar";
     quitar.textContent = "×";
     quitar.title = "Quitar archivo";
-    quitar.setAttribute("aria-label", "Quitar " + a.nombre);
+    quitar.setAttribute("aria-label", "Quitar archivo");
     quitar.addEventListener("click", alQuitar);
     chip.appendChild(quitar);
   }
 
   return chip;
 }
+
 const archivosOriginalesCorreo = new Map();
 
 const normalizarNombreCorreo = nombre =>
