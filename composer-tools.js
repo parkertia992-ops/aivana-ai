@@ -239,10 +239,10 @@ document.body.appendChild(menu);
 const botonWebActivo = document.createElement("button");
 botonWebActivo.type = "button";
 botonWebActivo.id = "boton-web-activo";
-botonWebActivo.setAttribute("aria-label", "Búsqueda web activada");
-botonWebActivo.title = "Búsqueda web";
-botonWebActivo.innerHTML = ICONOS.web;
-botonWebActivo.hidden = true;
+botonWebActivo.setAttribute("aria-label", "Buscar en la web");
+botonWebActivo.title = "Buscar en la web";
+botonWebActivo.innerHTML = `${ICONOS.web}<span>Buscar en la web</span>`;
+botonWebActivo.hidden = false;
 
 const botonEnviar = document.getElementById("enviar");
 
@@ -322,12 +322,7 @@ function desactivarFuncion(id) {
   if (id === "image") window.aivanaImagenActiva = false;
 if (id === "web") {
   window.aivanaBuscarActivo = false;
-  botonWebActivo.hidden = true;
-  botonWebActivo.classList.remove("buscando");
-
-  if (botonPensar) {
-    botonPensar.hidden = false;
-  }
+  botonWebActivo.classList.remove("activo", "buscando");
 }
 
   if (
@@ -370,12 +365,7 @@ function activarFuncion(id) {
 
 if (id === "web") {
   window.aivanaBuscarActivo = true;
-  botonWebActivo.hidden = false;
-
-  if (botonPensar) {
-    botonPensar.hidden = true;
-  }
-
+  botonWebActivo.classList.add("activo");
   mensaje.placeholder = "¿Qué quieres buscar en Internet?";
 }
   if (id === "research") {
@@ -389,7 +379,9 @@ if (id === "web") {
 
   mensaje.focus();
 }
-
+botonWebActivo.addEventListener("click", () => {
+  activarFuncion("web");
+});
   menu.addEventListener("click", event => {
     const boton = event.target.closest("[data-action]");
     if (!boton || boton.disabled) return;
