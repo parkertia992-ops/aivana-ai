@@ -2265,6 +2265,7 @@ function renderizarArchivos(elemento, archivos) {
   });
 }
 
+
 function mostrarRespuesta(elemento, texto, modoRespuesta, visuales = []) {
   if (modoRespuesta === "code") {
     const archivos = extraerArchivos(texto);
@@ -2287,7 +2288,40 @@ function mostrarRespuesta(elemento, texto, modoRespuesta, visuales = []) {
   ) {
     window.AivanaContenidoVisual.render(elemento, visuales);
   }
+
+  const bloques = Array.from(elemento.children);
+
+  if (
+    bloques.length < 2 ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return;
+  }
+
+  bloques.forEach(bloque => {
+    bloque.style.opacity = "0";
+    bloque.style.transform = "translateY(5px)";
+    bloque.style.transition =
+      "opacity 240ms ease, transform 240ms ease";
+  });
+
+  let indice = 0;
+
+  const revelarSiguiente = () => {
+    if (indice >= bloques.length) return;
+
+    const bloque = bloques[indice++];
+    bloque.style.opacity = "1";
+    bloque.style.transform = "translateY(0)";
+
+    if (indice < bloques.length) {
+      window.setTimeout(revelarSiguiente, 85);
+    }
+  };
+
+  revelarSiguiente();
 }
+
 // ===== FIN MODO =====
 </script>
 <script>
