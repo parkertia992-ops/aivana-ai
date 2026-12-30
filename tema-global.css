@@ -800,3 +800,38 @@ body.sidebar-oculta #av-reabrir-sidebar {
   visibility: visible !important;
   opacity: 1 !important;
 }
+/* Barra principal: se centra, no se estira */
+.barrra {
+  transition: margin 0.25s ease;
+  max-width: 960px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Cuando la sidebar está cerrada, el contenido se mantiene centrado */
+body.sidebar-oculta .barrra,
+.barra.barra-plegada ~ .barrra {
+  margin-left: auto !important;
+  margin-right: auto !important;
+  max-width: 960px !important;
+}
+
+/* Sidebar colapsada: solo desaparece, no afecta el ancho del resto */
+.barra.barra-plegada {
+  width: 0 !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  opacity: 0;
+  pointer-events: none;
+  border: none !important;
+}
+
+/* Botón de abrir: solo visible cuando está cerrada */
+#av-reabrir-sidebar {
+  display: none;
+}
+
+body.sidebar-oculta #av-reabrir-sidebar {
+  display: flex !important;
+}
