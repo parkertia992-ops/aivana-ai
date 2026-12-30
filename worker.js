@@ -746,7 +746,128 @@ const respuesta = await fetch(endpoint, {
   }
 }
 
-// 3. CONECTORES (GitHub, Slack, HubSpot, Figma, Zapier, Make)
+// 3. EDICIÓN DE IMÁGENES CON OPENAI
+async function manejarEditarImagen(req, env) {
+  if (req.method !== 'POST') {
+    return json(405, { error: 'Método no permitido' });
+  }
+
+  try {
+    if (!env.OPENAI_API_KEY) {
+      return json(500, { error: 'Falta OPENAI_API_KEY en Cloudflare' });
+    }
+
+    const { image, prompt } = await req.json();
+
+    if (typeof prompt !== 'string' || !prompt.trim()) {
+      return json(400, { error: 'Falta la instrucción para editar la imagen' });
+    }
+
+    if (prompt.length > 2000) {
+      return json(400, { error: 'La instrucción es demasiado larga' });
+    }
+
+    if (typeof image !== 'string' || image.length > 12000000) {
+      return json(400, { error: 'La imagen de referencia no es válida o es demasiado grande' });
+    }
+
+    const coincidencia = image.match(
+      /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+=*)$/
+    );
+
+    if (!coincidencia) {
+      return json(400, {
+        error: 'La imagen debe ser PNG, JPEG o WebP en formato base64'
+      });
+    }
+
+    const mime = coincidencia[1];
+    const base64 = coincidencia[2];
+
+    let binario;
+
+    try {
+      binario = atob(base64);
+    } catch {
+      return json(400, {
+        error: 'La imagen de referencia contiene datos base64 inválidos'
+      });
+    }
+
+    const bytes = new Uint8Array(binario.length);
+
+    for (let i = 0; i < binario.length; i++) {
+      bytes[i] = binario.charCodeAt(i);
+    }
+
+    const extension =
+      mime === 'image/png' ? 'png' :
+      mime === 'image/webp' ? 'webp' : 'jpg';
+
+    const formulario = new FormData();
+
+    formulario.append('model', 'gpt-image-2.5-sunburst');
+
+    formulario.append(
+      'image',
+      new Blob([bytes], { type: mime }),
+      'referencia.' + extension
+    );
+
+    formulario.append('prompt', prompt.trim());
+    formulario.append('quality', 'medium');
+    formulario.append('size', '1024x1024');
+    formulario.append('n', '1');
+
+    const respuesta = await fetch(
+      construirUrl('api', 'openai.com', '/v1/images/edits'),
+      {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + env.OPENAI_API_KEY.trim()
+        },
+        body: formulario
+      }
+    );
+
+    const texto = await respuesta.text();
+
+    let datos;
+
+    try {
+      datos = JSON.parse(texto);
+    } catch {
+      throw new Error(
+        'OpenAI devolvió una respuesta no JSON (' + respuesta.status + ')'
+      );
+    }
+
+    if (!respuesta.ok) {
+      return json(respuesta.status, {
+        error: datos.error?.message ||
+          'Error editando la imagen en OpenAI'
+      });
+    }
+
+    const imagenEditada = datos.data?.[0]?.b64_json;
+
+    if (!imagenEditada) {
+      throw new Error('OpenAI no devolvió la imagen editada');
+    }
+
+    return json(200, { image: imagenEditada });
+
+  } catch (error) {
+    console.error('[Edición de imagen]', error);
+
+    return json(500, {
+      error: error.message || 'No se pudo editar la imagen'
+    });
+  }
+}
+
+// 4. CONECTORES (GitHub, Slack, HubSpot, Figma, Zapier, Make)
+
 async function github(accion, datos, env) {
   if (!env.GITHUB_TOKEN) throw new Error('Falta GITHUB_TOKEN en Cloudflare');
   const h = {
@@ -1690,8 +1811,8 @@ return manejarChat(request, env);
   if (url.pathname === '/.netlify/functions/conectores') {
   return manejarConectores(request, env);
 }
-if (url.pathname === '/.netlify/functions/generar-imagen') {
-return manejarGenerarImagen(request, env);
+if (url.pathname === '/.netlify/functions/editar-imagen') {
+return manejarEditarImagen(request, env);
 }
 if (url.pathname === '/.netlify/functions/navegador-nube') {
 return manejarNavegadorNube(request, env);
