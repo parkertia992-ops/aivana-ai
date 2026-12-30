@@ -450,3 +450,8 @@ select {
     font-size: 16px !important;
   }
 }
+
+#abrir-use-computer {
+  display: none !important;
+  margin: 0 !important;
+}
