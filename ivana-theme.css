@@ -1623,3 +1623,45 @@ padding: 10px;
   width: 17px;
   height: 17px;
 }
+
+
+/* Animación del botón + y apertura del menú de herramientas */
+#adjuntar.composer-plus svg {
+  transform: rotate(0deg);
+  transform-origin: 50% 50%;
+  transition: transform 240ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+#adjuntar.composer-plus[aria-expanded="true"] svg {
+  transform: rotate(45deg);
+}
+
+.menu-herramientas {
+  display: flex;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  translate: 0 8px;
+  scale: .98;
+  transition:
+    opacity 200ms ease,
+    translate 220ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    scale 220ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    visibility 200ms ease;
+}
+
+.menu-herramientas.abierto {
+  display: flex;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  translate: 0 0;
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #adjuntar.composer-plus svg,
+  .menu-herramientas {
+    transition: none;
+  }
+}
