@@ -120,6 +120,13 @@
   <input type="file" id="selector-archivos" multiple hidden>
   <textarea id="mensaje" rows="1" placeholder="Escribe tu pregunta..."></textarea>
   <canvas id="ondas"></canvas>
+    <button id="voz-cancelar" type="button" title="Cancelar">
+  ✕
+</button>
+
+<button id="voz-transcribir" type="button" title="Transcribir sin enviar">
+  ▤
+</button>
 
   <button id="enviar" title="Enviar" aria-label="Enviar">
     <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1527,8 +1534,13 @@ async function iniciarDictado() {
   dibujarOndas();
 }
 
-function detenerDictado() {
-  if (grabador && grabador.state === "recording") grabador.stop();
+let accionGrabacion = "enviar";
+
+function detenerDictado(accion = "enviar") {
+  if (grabador && grabador.state === "recording") {
+    accionGrabacion = accion;
+    grabador.stop();
+  }
 }
 
 async function finalizarDictado() {
@@ -1557,7 +1569,22 @@ async function finalizarDictado() {
       alert("No se entendió el audio.");
       return;
     }
-    enviarMensaje(texto); // envío directo, sin pasar por el cuadro de texto
+      if (accionGrabacion === "cancelar") {
+  fragmentos = [];
+  accionGrabacion = "enviar";
+  return;
+}
+   if (accionGrabacion === "transcribir") {
+  input.value = [input.value.trim(), texto]
+    .filter(Boolean)
+    .join(" ");
+
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+} else {
+  enviarMensaje(texto);
+}
+
+accionGrabacion = "enviar";
   } catch (e) {
     console.error(e);
     alert("No pude transcribir el audio: " + e.message);
@@ -1650,6 +1677,13 @@ async function transcribir(archivo) {
 }
 // ===== BOTÓN DEL MICRÓFONO =====
 botonMic.addEventListener("click", () => {
+    document.getElementById("voz-cancelar").addEventListener("click", () => {
+  detenerDictado("cancelar");
+});
+
+document.getElementById("voz-transcribir").addEventListener("click", () => {
+  detenerDictado("transcribir");
+});
   if (grabador && grabador.state === "recording") {
     detenerDictado();   // segundo toque: detiene y envía
   } else {
