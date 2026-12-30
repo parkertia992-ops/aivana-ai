@@ -173,15 +173,20 @@ body {
 
 #mensaje {
   flex: 1;
+  min-width: 0;
   min-height: 40px;
   max-height: 200px;
   padding: 10px 20px;
   font-size: 14px;
   font-family: inherit;
   line-height: 1.4;
-  border-radius: 12px;
-  border: 2px solid #222;
-  resize: none;       /* quita el tirador de la esquina */
+  border: none;
+  outline: none;
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  resize: none;
   overflow-y: auto;
 }
 
