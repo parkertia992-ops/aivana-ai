@@ -183,13 +183,26 @@ function agregarAcciones(burbuja) {
     );
   }
 
-  acciones.appendChild(
-    crearBoton("copiar", "Copiar mensaje")
+  const esImagen = Boolean(
+    (datos.mensaje.archivos || []).some(archivo =>
+      String(archivo.type || archivo.mimeType || "")
+        .startsWith("image/")
+    )
+  ) || Boolean(
+    datos.mensaje.image ||
+    datos.mensaje.imageUrl ||
+    datos.mensaje.imagen
   );
 
-  acciones.appendChild(
-    crearBoton("responder", "Responder")
-  );
+  if (!esImagen) {
+    acciones.appendChild(
+      crearBoton("copiar", "Copiar mensaje")
+    );
+
+    acciones.appendChild(
+      crearBoton("responder", "Responder")
+    );
+  }
 
   // Las acciones quedan fuera de la burbuja.
   burbuja.insertAdjacentElement("afterend", acciones);
