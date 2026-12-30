@@ -1039,8 +1039,16 @@ async function pedirRespuesta(
 reasoning_effort: window.pensarActivo ? "high" : "medium",
 messages: mensajes,
         // en la última ronda no se ofrece la herramienta, para forzar una respuesta
-        ...(forzarBusqueda && ronda < 3
-          ? { tools: HERRAMIENTAS }
+              ...(forzarBusqueda && ronda < 3
+          ? {
+              tools: HERRAMIENTAS,
+              tool_choice: ronda === 0
+                ? {
+                    type: "function",
+                    function: { name: "buscar_web" }
+                  }
+                : "auto"
+            }
           : {})
       })
     });
