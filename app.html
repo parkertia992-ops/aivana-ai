@@ -594,7 +594,20 @@ function agregarBurbuja(texto, tipo, markdown = false, archivos = []) {
 
    // Pedidos de imagen en cualquier modo: "genera una imagen de...", "dibuja un...", etc.
 const PATRON_IMAGEN = /\b(genera|genérame|generame|crea|crear|haz|hazme|dibuja|dibujame|dibújame)\b.{0,25}\b(imagen|foto|fotografía|dibujo|ilustraci[oó]n)\b/i;
+function esSolicitudPersonaNombrada(texto) {
+  const coincidencia = texto.match(
+    /\b(?:imagen|foto|fotografía|retrato|dibujo|ilustración)\s+(?:de|del)\s+(.+)$/i
+  );
 
+  if (!coincidencia) return false;
+
+  const primerNombre = coincidencia[1]
+    .trim()
+    .replace(/[.,!?].*$/, "")
+    .split(/\s+/)[0];
+
+  return /^[A-ZÁÉÍÓÚÑ][\p{L}'’-]*$/u.test(primerNombre);
+}
    async function enviarMensaje(textoDictado) {
     if (adjuntos.some(a => a.cargando)) { alert("Espera a que termine de analizar la imagen."); return; }
     const texto = (typeof textoDictado === "string" ? textoDictado : input.value).trim();
@@ -676,9 +689,26 @@ window.aivanaVisualesTemporales = [];
 burbujaIA.classList.add("cargando");
 
 
-    try {
-      if (esImagen) {
-        burbujaIA.textContent = "Generando imagen…";
+ try {
+  if (esImagen && esSolicitudPersonaNombrada(texto)) {
+    const aviso = "⚠️ Tu solicitud parece referirse a una persona identificada por su nombre. Los nombres de personas reales pueden activar restricciones de generación. Si se trata de un personaje ficticio, acláralo en la descripción, por ejemplo: «Crea un personaje ficticio llamado Tom».";
+
+    burbujaIA.classList.remove("cargando");
+    burbujaIA.classList.add("respuesta-lista");
+    burbujaIA.textContent = aviso;
+
+    conv.mensajes.push({
+      role: "assistant",
+      content: aviso
+    });
+
+    guardar();
+    renderLista();
+    return;
+  }
+
+  if (esImagen) {
+    burbujaIA.textContent = "Generando imagen…";
         burbujaIA.append(crearCajaCargando());
 
 
