@@ -109,12 +109,15 @@ body,
   background: var(--tema-fondo) !important;
 }
 
-/* Mantener intactos los colores de las burbujas */
-.burbuja.usuario,
-.burbuja.ia {
-  background-color: revert !important;
+.burbuja.usuario {
+  background-color: #3a3b3f !important;
+  color: #f4f4f5 !important;
+  border: 1px solid #414246;
 }
 
+.burbuja.ia {
+  background-color: #192A3D !important;
+}
 
 /* Nueva escala de grises */
 :root {
