@@ -1722,7 +1722,7 @@ transition:
    grid-template-columns: 40px 40px auto 40px minmax(0, 1fr) 40px 40px;
 grid-template-areas:
   "mensaje mensaje mensaje mensaje mensaje mensaje mensaje"
-  "mas micro modo web espacio pensar enviar";
+  "mas micro modo espacio web pensar enviar";
   align-items: center !important;
   column-gap: 6px !important;
   row-gap: 3px !important;
