@@ -126,3 +126,59 @@ document.body.appendChild(btnReabrir);
     aplicarEstiloBarra();
   }
 })();
+
+// Asegura que el botón de CERRAR exista y se vea
+(function () {
+  const sidebar = document.querySelector('aside.barra') || document.getElementById('sidebar');
+  if (!sidebar) return;
+
+  // Evita duplicados
+  if (sidebar.querySelector('.btn-cerrar-sidebar')) return;
+
+  const titulo = sidebar.querySelector('#titulo-del-asidebar') || sidebar.querySelector('h2');
+  if (!titulo) return;
+
+  // Contenedor del header
+  let top = sidebar.querySelector('.av-sidebar-top');
+  if (!top) {
+    top = document.createElement('div');
+    top.className = 'av-sidebar-top';
+    top.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:8px 10px 12px;';
+    titulo.parentNode.insertBefore(top, titulo);
+    top.appendChild(titulo);
+  }
+
+  // Botón CERRAR
+  const btnCerrar = document.createElement('button');
+  btnCerrar.type = 'button';
+  btnCerrar.className = 'av-btn-icon btn-cerrar-sidebar';
+  btnCerrar.title = 'Cerrar barra';
+  btnCerrar.innerHTML = `
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="3"/>
+      <path d="M9 3v18"/>
+    </svg>`;
+  top.appendChild(btnCerrar);
+
+  // Botón ABRIR (el flotante que ya existe)
+  const btnAbrir = document.getElementById('av-reabrir-sidebar');
+  if (btnAbrir) {
+    btnAbrir.innerHTML = `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="3"/>
+        <path d="M15 3v18"/>
+      </svg>`;
+  }
+
+  // Lógica de abrir/cerrar
+  const alternar = () => {
+    sidebar.classList.toggle('barra-plegada');
+    document.body.classList.toggle('sidebar-oculta');
+    if (btnAbrir) {
+      btnAbrir.style.display = sidebar.classList.contains('barra-plegada') ? 'flex' : 'none';
+    }
+  };
+
+  btnCerrar.addEventListener('click', alternar);
+  if (btnAbrir) btnAbrir.addEventListener('click', alternar);
+})();
