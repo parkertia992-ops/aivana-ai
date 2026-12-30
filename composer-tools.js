@@ -235,7 +235,21 @@ document.body.appendChild(menu);
   envoltura.insertAdjacentElement("afterend", funciones);
 
   if (selectorModo) funciones.appendChild(selectorModo);
-  if (botonPensar) funciones.appendChild(botonPensar);
+
+const botonWebActivo = document.createElement("span");
+botonWebActivo.id = "boton-web-activo";
+botonWebActivo.setAttribute("aria-label", "Búsqueda web activada");
+botonWebActivo.title = "Búsqueda web";
+botonWebActivo.innerHTML = ICONOS.web;
+botonWebActivo.hidden = true;
+
+funciones.appendChild(botonWebActivo);
+
+const botonEnviar = document.getElementById("enviar");
+
+if (botonPensar && botonEnviar) {
+  botonEnviar.insertAdjacentElement("afterend", botonPensar);
+}
 
   const accionesActivas = new Map();
 
@@ -304,7 +318,11 @@ function desactivarFuncion(id) {
   }
 
   if (id === "image") window.aivanaImagenActiva = false;
-  if (id === "web") window.aivanaBuscarActivo = false;
+ if (id === "web") {
+  window.aivanaBuscarActivo = false;
+  botonWebActivo.hidden = true;
+  botonWebActivo.classList.remove("buscando");
+}
 
   if (
     id === "github" ||
@@ -344,10 +362,11 @@ function activarFuncion(id) {
     mensaje.placeholder = "Describe la imagen que quieres crear...";
   }
 
-  if (id === "web") {
-    window.aivanaBuscarActivo = true;
-    mensaje.placeholder = "¿Qué quieres buscar en Internet?";
-  }
+ if (id === "web") {
+  window.aivanaBuscarActivo = true;
+  botonWebActivo.hidden = false;
+  mensaje.placeholder = "¿Qué quieres buscar en Internet?";
+}
 
   if (id === "research") {
     window.aivanaInvestigacionActiva = true;
