@@ -1072,23 +1072,70 @@ function crearChip(a, alQuitar) {
 }
 const archivosOriginalesCorreo = new Map();
 
+const normalizarNombreCorreo = nombre =>
+  String(nombre || "")
+    .replace(/\\/g, "/")
+    .split("/")
+    .pop()
+    .trim()
+    .toLowerCase();
+
+window.aivanaListarArchivosParaCorreo = function() {
+  const conv = conversacionActual();
+  if (!conv) return [];
+
+  const ultimoUsuario = [...conv.mensajes]
+    .reverse()
+    .find(m => m.role === "user");
+
+  const solicitud = String(ultimoUsuario?.content || "");
+
+  const pideArchivo =
+    /\b(archivo|adjunto|pdf|documento|presentación|presentacion|excel|word)\b/i.test(solicitud) ||
+    /\b(envíalo|enviala|envíala|mándalo|mandalo|adjúntalo|adjuntalo)\b/i.test(solicitud);
+
+  if (!pideArchivo) return [];
+
+  for (let i = conv.mensajes.length - 1; i >= 0; i--) {
+    const mensaje = conv.mensajes[i];
+
+    if (mensaje.role !== "user" || !Array.isArray(mensaje.archivos)) {
+      continue;
+    }
+
+    const disponibles = mensaje.archivos
+      .map(a => a.nombre)
+      .filter(nombre => {
+        const buscado = normalizarNombreCorreo(nombre);
+
+        return Array.from(archivosOriginalesCorreo.values())
+          .some(file => normalizarNombreCorreo(file.name) === buscado);
+      });
+
+    if (disponibles.length) return [...new Set(disponibles)];
+  }
+
+  return [];
+};
+
 window.aivanaObtenerArchivoParaCorreo = function(nombreArchivo) {
-const nombre = String(nombreArchivo || "").trim();
+  const nombre = String(nombreArchivo || "").trim();
+  const buscado = normalizarNombreCorreo(nombre);
 
-if (!nombre) {
-  const ultimos = Array.from(archivosOriginalesCorreo.values());
-  if (ultimos.length) return ultimos[ultimos.length - 1];
-}
-  const normalizar = v => String(v || "").replace(/\\/g, "/").split("/").pop().toLowerCase();
-
-  const buscado = normalizar(nombre);
+  if (!buscado) {
+    throw new Error("No se indicó qué archivo recuperar.");
+  }
 
   for (const archivo of archivosOriginalesCorreo.values()) {
-    if (normalizar(archivo.name) === buscado) {
+    if (normalizarNombreCorreo(archivo.name) === buscado) {
       return archivo;
     }
   }
 
+  throw new Error(
+    `No encuentro el archivo original "${nombre}". Vuelve a adjuntarlo en esta conversación.`
+  );
+};
   for (let i = conversaciones.length - 1; i >= 0; i--) {
     const mensajes = conversaciones[i].mensajes || [];
 
