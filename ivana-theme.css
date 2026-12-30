@@ -1947,12 +1947,35 @@ transition:
 .entrada .composer-plus-wrap,
 .entrada #microfono,
 .entrada #boton-pensar,
-.entrada #boton-web-activo,
 .entrada #enviar {
   width: 34px !important;
   height: 34px !important;
   min-width: 34px !important;
   min-height: 34px !important;
+}
+
+.entrada #boton-web-activo {
+  display: flex !important;
+  width: max-content !important;
+  min-width: 120px !important;
+  max-width: none !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  margin-left: 16px !important;
+  padding: 0 6px !important;
+  gap: 6px !important;
+  justify-self: start !important;
+  align-items: center !important;
+  overflow: visible !important;
+}
+
+.entrada #boton-web-activo svg {
+  display: block !important;
+  flex: 0 0 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
 
 .entrada #mensaje {
