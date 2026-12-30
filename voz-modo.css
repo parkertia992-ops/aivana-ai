@@ -116,3 +116,14 @@
 .entrada.grabando #voz-transcribir {
   display: flex !important;
 }
+
+.entrada #adjuntar {
+  align-self: center !important;
+  transform: translateY(-3px) !important;
+  margin: 0 !important;
+}
+
+.entrada #adjuntar svg {
+  display: block;
+  flex-shrink: 0;
+}
