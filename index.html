@@ -679,14 +679,16 @@ burbujaIA.classList.add("cargando");
       : await pedirRespuesta(conv, msg => (burbujaIA.textContent = msg));
 
 burbujaIA.classList.remove("cargando");
+burbujaIA.classList.add("respuesta-lista");
 mostrarRespuesta(burbujaIA, respuesta, modoRespuesta);
       if (esCambioRepo) agregarBotonGithub(burbujaIA, extraerArchivos(respuesta), conv, texto);
       conv.mensajes.push({ role: "assistant", content: respuesta, modo: modoRespuesta });
       guardar();
     } catch (error) {
       console.error(error);
-     burbujaIA.classList.remove("cargando");
-     burbujaIA.textContent = "Error: " + error.message;
+   burbujaIA.classList.remove("cargando");
+burbujaIA.classList.add("respuesta-lista");
+burbujaIA.textContent = "Error: " + error.message;
       conv.mensajes.pop();
 
 
