@@ -612,6 +612,70 @@ async function completarOAuthGoogle(req, env) {
     return redirigirGoogle(req, 'error');
   }
 }
+// TRANSCRIPCIÓN DE AUDIO CON GROQ WHISPER
+async function manejarTranscribirAudio(req, env) {
+  if (req.method !== 'POST') {
+    return json(405, {
+      error: { message: 'Método no permitido.' }
+    });
+  }
+
+  if (!env.GROQ_API_KEY || !env.GROQ_API_KEY.trim()) {
+    return json(500, {
+      error: { message: 'Falta GROQ_API_KEY en Cloudflare.' }
+    });
+  }
+
+  const contentType = req.headers.get('Content-Type') || '';
+
+  if (!contentType.toLowerCase().startsWith('multipart/form-data;')) {
+    return json(415, {
+      error: { message: 'El audio debe enviarse como multipart/form-data.' }
+    });
+  }
+
+  const contentLength = Number(req.headers.get('Content-Length') || 0);
+
+  if (contentLength > 25 * 1024 * 1024) {
+    return json(413, {
+      error: { message: 'El archivo de audio supera el límite permitido.' }
+    });
+  }
+
+  try {
+    const respuesta = await fetch(
+      'https://api.groq.com/openai/v1/audio/transcriptions',
+      {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + env.GROQ_API_KEY.trim(),
+          'Content-Type': contentType
+        },
+        body: req.body
+      }
+    );
+
+    const resultado = await respuesta.text();
+
+    return new Response(resultado, {
+      status: respuesta.status,
+      headers: {
+        'Content-Type':
+          respuesta.headers.get('Content-Type') ||
+          'application/json; charset=utf-8'
+      }
+    });
+
+  } catch (error) {
+    console.error('[Transcripción Groq]', error);
+
+    return json(502, {
+      error: {
+        message: 'No se pudo conectar con el servicio de transcripción.'
+      }
+    });
+  }
+}
 // 1. CHAT INTELIGENTE (DeepSeek para texto + OpenAI GPT-4o-mini automático para imágenes)
 async function manejarChat(req, env) {
   if (req.method !== 'POST') return json(405, { error: 'Método no permitido' });
@@ -1921,6 +1985,9 @@ if (url.pathname === '/.netlify/functions/investigacion-avanzada') {
 
 if (url.pathname === '/.netlify/functions/chat') {
 return manejarChat(request, env);
+}
+  if (url.pathname === '/.netlify/functions/transcribir-audio') {
+  return manejarTranscribirAudio(request, env);
 }
   if (url.pathname === '/.netlify/functions/conectores') {
   return manejarConectores(request, env);
