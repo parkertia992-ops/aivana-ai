@@ -236,21 +236,23 @@ document.body.appendChild(menu);
 
   if (selectorModo) funciones.appendChild(selectorModo);
 
-const botonWebActivo = document.createElement("span");
+const botonWebActivo = document.createElement("button");
+botonWebActivo.type = "button";
 botonWebActivo.id = "boton-web-activo";
 botonWebActivo.setAttribute("aria-label", "Búsqueda web activada");
 botonWebActivo.title = "Búsqueda web";
 botonWebActivo.innerHTML = ICONOS.web;
 botonWebActivo.hidden = true;
 
-funciones.appendChild(botonWebActivo);
-
 const botonEnviar = document.getElementById("enviar");
+
+if (botonEnviar) {
+  entrada.insertBefore(botonWebActivo, botonEnviar);
+}
 
 if (botonPensar && botonEnviar) {
   botonEnviar.insertAdjacentElement("afterend", botonPensar);
 }
-
   const accionesActivas = new Map();
 
 function posicionarMenu() {
