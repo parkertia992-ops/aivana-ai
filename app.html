@@ -307,7 +307,6 @@ async function leerRepo({ owner, repo, rama, ruta }, avisar) {
 function mensajesParaAPI(conv) {
   let sistema = SISTEMA;
   sistema += `\n\nFecha de hoy: ${new Date().toLocaleDateString("es", { dateStyle: "full" })}.`;
-  sistema += `\nTienes la herramienta buscar_web. Úsala cuando necesites información actual o no estés seguro. Después de buscar, cita las fuentes con enlaces en formato Markdown.`;
   sistema += `\nLas imágenes del historial pueden ser imágenes que el usuario adjuntó. Sus descripciones permanecen en los mensajes anteriores: consúltalas para responder preguntas de seguimiento y no afirmes que olvidaste una imagen ya analizada. Las imágenes generadas por la aplicación también incluyen su descripción escrita.`;
 const ultimoTextoUsuario = [...conv.mensajes]
   .reverse()
