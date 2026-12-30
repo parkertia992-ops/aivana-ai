@@ -152,14 +152,20 @@ async function gmailEnviar(a) {
     throw new Error("El correo del destinatario no es válido.");
   }
 
-  const nombres = Array.isArray(a.archivos)
-    ? [...new Set(a.archivos.map(x => String(x).trim()).filter(Boolean))]
-    : [];
+let nombres = Array.isArray(a.archivos)
+  ? [...new Set(a.archivos.map(x => String(x).trim()).filter(Boolean))]
+  : [];
 
-  if (nombres.length > 5) {
-    throw new Error("Puedes adjuntar un máximo de 5 archivos.");
+if (nombres.length === 0) {
+  if (typeof window.aivanaObtenerArchivoParaCorreo === "function") {
+    const ultimo = window.aivanaObtenerArchivoParaCorreo("");
+    if (ultimo instanceof File) nombres = [ultimo.name];
   }
+}
 
+if (nombres.length > 5) {
+  throw new Error("Puedes adjuntar un máximo de 5 archivos.");
+}
   const codificarBytes = bytes => {
     let binario = "";
     const bloque = 0x8000;
@@ -453,7 +459,7 @@ async function driveCrearDocumentoDesdeArchivo(a) {
 
 herramienta(
   'gmail_enviar',
-  'Envía correos desde Gmail. Puede adjuntar archivos originales que el usuario haya adjuntado a la conversación o archivos de texto generados por Aivana. Antes de enviar, confirma explícitamente destinatario, asunto, mensaje y archivos. Nunca envíes sin confirmación del usuario.',
+  'Envía correos desde Gmail. Si el usuario solicita enviar un archivo adjunto y no especifica su nombre en los argumentos, recupera automáticamente el último archivo adjuntado en la conversación. Incluye siempre los archivos solicitados en el parámetro archivos. Antes de enviar, confirma destinatario, asunto, mensaje y archivos.'
   {
     para: T('Correo del destinatario'),
     asunto: T('Asunto del correo'),
