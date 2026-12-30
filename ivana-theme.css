@@ -1872,23 +1872,29 @@ body:not(:has(#chat > *))::after {
 /* Ajustes para móviles */
 @media (max-width: 768px) {
   .entrada {
-    padding: 4px 8px !important;
-    row-gap: 0 !important;
-  }
+  padding: 3px 12px 3px !important;
+  row-gap: 0 !important;
+  min-height: 0 !important;
+  border-radius: 16px !important;
+}
 
-  .entrada .composer-plus-wrap,
-  .entrada #microfono,
-  .entrada #boton-pensar,
-  .entrada #enviar {
-    width: 34px !important;
-    height: 34px !important;
-    min-width: 34px !important;
-    min-height: 34px !important;
+.entrada #mensaje {
+  min-height: 25px !important;
+  max-height: 140px !important;
+  padding: 2px 4px !important;
+  line-height: 1.4 !important;
+}
+
+@media (max-width: 768px) {
+  .entrada {
+    padding: 3px 8px !important;
   }
 
   .entrada #mensaje {
-    min-height: 32px !important;
+    min-height: 25px !important;
+    max-height: 35vh !important;
   }
+}
 
   body:not(:has(#chat > *))::after {
     top: calc(50% - 90px) !important;
