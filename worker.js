@@ -1787,6 +1787,32 @@ const report = informeDatos.choices?.[0]?.message?.content;
 export default {
 async fetch(request, env) {
 const url = new URL(request.url);
+
+const rutaPrivada =
+  url.pathname.startsWith('/.netlify/functions/');
+
+if (rutaPrivada) {
+  try {
+    const usuario = await esUsuarioPermitido(request, env);
+
+    if (!usuario) {
+      return json(401, {
+        ok: false,
+        autenticado: false,
+        error: 'Debes iniciar sesión para utilizar Aivana.'
+      });
+    }
+
+  } catch (error) {
+    console.error('[Autenticación Worker]', error);
+
+    return json(500, {
+      ok: false,
+      autenticado: false,
+      error: 'No se pudo verificar tu sesión.'
+    });
+  }
+}
   if (url.pathname === '/oauth/google/start') {
   return iniciarOAuthGoogle(request, env);
 }
