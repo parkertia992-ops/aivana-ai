@@ -2560,10 +2560,14 @@ if (!respuesta.ok) {
     if (!sidebar || !btnCerrar) return;
 
     const alternar = () => {
-      const cerrada = sidebar.classList.toggle('barra-plegada');
-      document.body.classList.toggle('sidebar-oculta', cerrada);
-      if (btnAbrir) btnAbrir.style.display = cerrada ? 'flex' : 'none';
-    };
+  const cerrada = sidebar.classList.toggle('barra-plegada');
+  document.body.classList.toggle('sidebar-oculta', cerrada);
+
+  const btnAbrir = document.getElementById('av-reabrir-sidebar');
+  if (btnAbrir) {
+    btnAbrir.style.display = cerrada ? 'flex' : 'none';
+  }
+};
 
     btnCerrar.addEventListener('click', alternar);
     if (btnAbrir) btnAbrir.addEventListener('click', alternar);
