@@ -1695,3 +1695,22 @@ transition:
 .burbuja.ia.respuesta-lista {
   margin-top: 19px !important;
 }
+
+#boton-pensar.activo,
+#boton-pensar.activo:hover {
+  color: #1677FF !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+#boton-pensar.activo svg {
+  stroke: #1677FF !important;
+}
+
+#boton-pensar:focus,
+#boton-pensar:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
