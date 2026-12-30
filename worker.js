@@ -444,7 +444,7 @@ async function iniciarOAuthGoogle(req, env) {
 
     autorizacion.searchParams.set('access_type', 'offline');
     autorizacion.searchParams.set('include_granted_scopes', 'true');
-    autorizacion.searchParams.set('prompt', 'consent');
+    autorizacion.searchParams.set('prompt', 'select_account consent');
 
     autorizacion.searchParams.set('state', state);
     autorizacion.searchParams.set('code_challenge', challenge);
