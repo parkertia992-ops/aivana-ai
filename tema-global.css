@@ -114,3 +114,113 @@ body,
 .burbuja.ia {
   background-color: revert !important;
 }
+
+
+/* Nueva escala de grises */
+:root {
+  --gris-base: #202123;
+  --gris-superficie: #292a2d;
+  --gris-boton: #303135;
+  --gris-hover: #3a3b3f;
+  --gris-borde: #414246;
+  --gris-scroll: #626368;
+}
+
+/* Botón de nuevo chat y su contorno */
+#nuevo-chat {
+  background: var(--gris-superficie) !important;
+  border: 1px solid var(--gris-borde) !important;
+  border-radius: 8px !important;
+}
+
+#nuevo-chat:hover {
+  background: var(--gris-boton) !important;
+  border-color: var(--gris-scroll) !important;
+}
+
+/* Botón Nuevo de la interfaz y de proyectos */
+.av-btn-nuevo-destacado,
+.pb-nuevo,
+#pb-bento .pb-nuevo,
+#pb-pantalla .pb-nuevo,
+#vista-proyecto .pv-nuevo {
+  background: var(--gris-boton) !important;
+  background-image: none !important;
+  border: 1px solid var(--gris-borde) !important;
+  color: #e5e5e5 !important;
+  box-shadow: none !important;
+}
+
+.av-btn-nuevo-destacado:hover,
+.pb-nuevo:hover,
+#pb-bento .pb-nuevo:hover,
+#pb-pantalla .pb-nuevo:hover,
+#vista-proyecto .pv-nuevo:hover {
+  background: var(--gris-hover) !important;
+  border-color: var(--gris-scroll) !important;
+}
+
+/* Menú del botón + */
+.menu-herramientas {
+  background: var(--gris-superficie) !important;
+  background-image: none !important;
+  border: 1px solid var(--gris-borde) !important;
+  scrollbar-color: var(--gris-scroll) var(--gris-superficie) !important;
+}
+
+.menu-herramientas .herramientas-atajos button,
+.menu-herramientas .plugin-mini {
+  background: var(--gris-boton) !important;
+  border-color: var(--gris-borde) !important;
+}
+
+.menu-herramientas .herramientas-atajos button:hover,
+.menu-herramientas .plugin-mini:hover {
+  background: var(--gris-hover) !important;
+  border-color: var(--gris-scroll) !important;
+}
+
+/* Herramienta seleccionada: gris, no azul */
+.menu-herramientas .herramientas-atajos button.seleccionada {
+  background: var(--gris-hover) !important;
+  border-color: var(--gris-scroll) !important;
+  box-shadow: none !important;
+}
+
+/* Scroll de conversaciones, chat y menú + */
+#lista-conversaciones,
+#chat,
+.menu-herramientas {
+  scrollbar-color: var(--gris-scroll) var(--gris-superficie) !important;
+  scrollbar-width: thin;
+}
+
+#lista-conversaciones::-webkit-scrollbar,
+#chat::-webkit-scrollbar,
+.menu-herramientas::-webkit-scrollbar {
+  width: 6px;
+}
+
+#lista-conversaciones::-webkit-scrollbar-track,
+#chat::-webkit-scrollbar-track,
+.menu-herramientas::-webkit-scrollbar-track {
+  background: var(--gris-superficie) !important;
+}
+
+#lista-conversaciones::-webkit-scrollbar-thumb,
+#chat::-webkit-scrollbar-thumb,
+.menu-herramientas::-webkit-scrollbar-thumb {
+  background: var(--gris-scroll) !important;
+  border-radius: 10px;
+}
+
+#lista-conversaciones::-webkit-scrollbar-thumb:hover,
+#chat::-webkit-scrollbar-thumb:hover,
+.menu-herramientas::-webkit-scrollbar-thumb:hover {
+  background: #77787d !important;
+}
+
+/* Separadores y bordes del menú + */
+.menu-herramientas .herramientas-separador {
+  background: var(--gris-borde) !important;
+}
