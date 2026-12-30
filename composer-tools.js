@@ -175,17 +175,21 @@ function crearPluginMini(nombre, descripcion, logo, tipo, prompt) {
 const internos = menu.querySelector("#plugins-internos");
 const externos = menu.querySelector("#plugins-externos");
 
-PLUGINS_INTERNOS.forEach(p => {
-  internos.appendChild(
-    crearPluginMini(p[0], p[1], p[2], "interno", p[3])
-  );
-});
+if (internos) {
+  PLUGINS_INTERNOS.forEach(p => {
+    internos.appendChild(
+      crearPluginMini(p[0], p[1], p[2], "interno", p[3])
+    );
+  });
+}
 
-PLUGINS_EXTERNOS.forEach(p => {
-  externos.appendChild(
-    crearPluginMini(p[0], p[2], p[1], "externo")
-  );
-});
+if (externos) {
+  PLUGINS_EXTERNOS.forEach(p => {
+    externos.appendChild(
+      crearPluginMini(p[0], p[2], p[1], "externo")
+    );
+  });
+}
 
  
 document.body.appendChild(menu);
