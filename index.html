@@ -1,0 +1,28 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <title>Iniciar sesión · Aivana AI</title>
+  <link rel="stylesheet" href="acceso.css">
+</head>
+<body>
+  <main id="login-pantalla">
+    <div class="login-caja">
+      <div class="login-marca">Aivana AI</div>
+      <p class="login-texto">Inicia sesión para continuar.</p>
+
+      <button id="login-google" class="login-boton" type="button" disabled>
+        Continuar con Google
+      </button>
+
+      <p id="login-msg" class="login-msg">Comprobando sesión...</p>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="inicio-sesion.js"></script>
+</body>
+</html>
