@@ -709,3 +709,19 @@ body.sidebar-oculta #av-reabrir-sidebar,
 .barra.barra-plegada ~ #av-reabrir-sidebar {
   display: flex !important;
 }
+
+/* Oculta cualquier botón de reabrir cuando la barra está abierta */
+#av-reabrir-sidebar,
+.av-btn-icon:not(#btn-cerrar-sidebar) {
+  display: none !important;
+}
+
+/* Solo muestra el de abrir cuando la barra está cerrada */
+body.sidebar-oculta #av-reabrir-sidebar {
+  display: flex !important;
+}
+
+/* El botón de cerrar siempre visible cuando la barra está abierta */
+#btn-cerrar-sidebar {
+  display: flex !important;
+}
