@@ -70,11 +70,12 @@
 
 .entrada.grabando #adjuntar,
 .entrada.grabando #selector-modo,
+.entrada.grabando #selector-razonamiento,
 .entrada.grabando #mensaje,
-.entrada.grabando #boton-pensar {
+.entrada.grabando #boton-pensar,
+.entrada.grabando #boton-web-activo {
   display: none !important;
 }
-
 .entrada.grabando #microfono {
   position: static !important;
   inset: auto !important;
