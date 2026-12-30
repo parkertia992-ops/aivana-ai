@@ -788,6 +788,24 @@ input.addEventListener("input", ajustarAltura);
 
 function renderizarMarkdown(elemento, texto) {
   elemento.innerHTML = DOMPurify.sanitize(marked.parse(texto));
+      elemento.querySelectorAll("img").forEach(img => {
+    img.style.visibility = "hidden";
+
+    const mostrarSiCarga = () => {
+      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+        img.style.visibility = "visible";
+      } else {
+        img.remove();
+      }
+    };
+
+    img.addEventListener("load", mostrarSiCarga, { once: true });
+    img.addEventListener("error", () => img.remove(), { once: true });
+
+    if (img.complete) {
+      mostrarSiCarga();
+    }
+  });
 
   elemento.querySelectorAll("pre").forEach(pre => {
     const code = pre.querySelector("code");
