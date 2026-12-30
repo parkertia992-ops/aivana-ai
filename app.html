@@ -47,7 +47,15 @@
 </head>
 <body>
 <aside class="barra">
-  <h2 id="titulo-del-asidebar">Aivana AI</h2>
+  <div class="av-sidebar-top" style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px 14px;width:100%;">
+    <h2 id="titulo-del-asidebar" style="margin:0;">Aivana AI</h2>
+    <button id="btn-cerrar-sidebar" type="button" title="Cerrar barra" style="background:transparent;border:none;color:#c0c0c8;width:32px;height:32px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="3"/>
+        <path d="M9 3v18"/>
+      </svg>
+    </button>
+  </div>
 <div id="abrir-biblioteca" title="Biblioteca">
   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>
@@ -2541,6 +2549,25 @@ if (!respuesta.ok) {
 <script src="contenido-visual.js"></script>
 <script src="contenido-visual.js"></script>
 <script src="bienvenida-dinamica.js"></script>
+
+        <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const sidebar = document.querySelector('aside.barra');
+    const btnCerrar = document.getElementById('btn-cerrar-sidebar');
+    const btnAbrir = document.getElementById('av-reabrir-sidebar');
+
+    if (!sidebar || !btnCerrar) return;
+
+    const alternar = () => {
+      const cerrada = sidebar.classList.toggle('barra-plegada');
+      document.body.classList.toggle('sidebar-oculta', cerrada);
+      if (btnAbrir) btnAbrir.style.display = cerrada ? 'flex' : 'none';
+    };
+
+    btnCerrar.addEventListener('click', alternar);
+    if (btnAbrir) btnAbrir.addEventListener('click', alternar);
+  });
+</script>
 </body>
 </html>
 </body>
