@@ -102,3 +102,26 @@ body.sidebar-oculta #av-reabrir-sidebar {
     transition: transform .25s ease, opacity .2s ease;
   }
 }
+
+.av-sidebar-header {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+#titulo-del-asidebar {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 !important;
+}
+
+#av-ocultar-sidebar {
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  height: 34px !important;
+  margin-left: 8px;
+}
