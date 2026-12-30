@@ -846,25 +846,33 @@ function renderizarUsuario(elemento, texto) {
 
  
 async function buscarWeb(consulta) {
-  const res = await fetch("/.netlify/functions/buscar-web", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ consulta })
-  });
+  const indicador = document.getElementById("boton-web-activo");
 
-  const datos = await res.json();
+  indicador?.classList.add("buscando");
 
-  if (!res.ok || !datos.ok) {
-    throw new Error(datos.error || `Error de búsqueda HTTP ${res.status}`);
+  try {
+    const res = await fetch("/.netlify/functions/buscar-web", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ consulta })
+    });
+
+    const datos = await res.json();
+
+    if (!res.ok || !datos.ok) {
+      throw new Error(datos.error || `Error de búsqueda HTTP ${res.status}`);
+    }
+
+    return (datos.results || []).map((r, i) =>
+      `${i + 1}. ${r.title}\n${r.link}\n${r.snippet}\n`
+    ).join("\n") || "Sin resultados.";
+
+  } finally {
+    indicador?.classList.remove("buscando");
   }
-
-  return (datos.results || []).map((r, i) =>
-    `${i + 1}. ${r.title}\n${r.link}\n${r.snippet}\n`
-  ).join("\n") || "Sin resultados.";
 }
-
 
 
    const HERRAMIENTAS = [
