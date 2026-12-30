@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="recientes-fix.css">
     <link rel="stylesheet" href="sidebar-refined.css">
     <link rel="stylesheet" href="tema-global.css">
+    <link rel="stylesheet" href="adjuntos-cuadrados.css">
     <link rel="stylesheet" href="voz-modo.css">
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
@@ -1405,32 +1406,46 @@ selectorArchivos.addEventListener("change", async e => {
   await agregarArchivos(e.target.files);
   e.target.value = "";
 });
+
 input.addEventListener("paste", e => {
   const items = Array.from(e.clipboardData?.items || []);
 
-  const imagenes = items
-    .filter(item => item.kind === "file" && item.type.startsWith("image/"))
+  const archivos = items
+    .filter(item =>
+      item.kind === "file" &&
+      (
+        item.type.startsWith("image/") ||
+        item.type === "application/pdf"
+      )
+    )
     .map(item => item.getAsFile())
     .filter(Boolean);
 
-  if (!imagenes.length) return;
+  if (!archivos.length) return;
 
   e.preventDefault();
 
   const marcaTiempo = Date.now();
 
-  const archivosPegados = imagenes.map((archivo, i) => {
-    const extension = (archivo.type.split("/")[1] || "png").replace("jpeg", "jpg");
+  const archivosPegados = archivos.map((archivo, i) => {
+    const esPDF = archivo.type === "application/pdf";
+    const extension = esPDF
+      ? "pdf"
+      : (archivo.type.split("/")[1] || "png").replace("jpeg", "jpg");
+
+    const nombre = archivo.name ||
+      `${esPDF ? "documento" : "imagen"}-pegado-${marcaTiempo}-${i + 1}.${extension}`;
 
     return new File(
       [archivo],
-      archivo.name || `imagen-pegada-${marcaTiempo}-${i + 1}.${extension}`,
+      nombre,
       { type: archivo.type }
     );
   });
 
   agregarArchivos(archivosPegados);
 });
+
 // ===== BOTONES =====
 document.getElementById("menu").addEventListener("click", () => {
   document.body.classList.toggle("menu-abierto");
