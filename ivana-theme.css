@@ -1583,3 +1583,13 @@ padding: 10px;
     padding: 8px 12px 10px !important;
   }
 }
+
+.burbuja.ia {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  width: 90%;
+  max-width: 90%;
+}
