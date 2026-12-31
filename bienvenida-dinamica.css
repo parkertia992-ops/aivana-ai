@@ -1,6 +1,6 @@
 
 body:not(:has(#chat > *))::after {
-  top: var(--av-bienvenida-top, calc(50% - 90px)) !important;
+top: var(--av-bienvenida-top, calc(38% - 20px)) !important;
   transform: translate(-50%, -100%) !important;
 }
 
