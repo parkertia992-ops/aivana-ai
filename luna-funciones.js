@@ -1,18 +1,4 @@
-// =====================================================================
-// luna-funciones.js — Caja de herramientas para Aivana con gpt-6-luna
-// ---------------------------------------------------------------------
-// Instalación: <script src="luna-funciones.js"></script> al final de app.html,
-// después de razonamiento-modo.js.
-//
-// Qué incluye (equivalentes de las capacidades de gpt-6-luna):
-//   búsqueda web, búsqueda en archivos, generación y análisis de imágenes,
-//   intérprete de código, terminal, parches, habilidades, uso de computadora,
-//   MCP, búsqueda de herramientas, salida estructurada, caché, streaming,
-//   niveles de razonamiento y cientos de funciones de cálculo, datos,
-//   documentos, código, productividad y más.
-//
-// Uso desde la consola: AivanaLuna.abrir()  ·  AivanaLuna.ejecutar('nombre', {...})
-// =====================================================================
+
 (function () {
   'use strict';
   if (window.AivanaLuna) return;
@@ -21304,7 +21290,118 @@ const bs=p.opciones.map((o,j)=>{const b=E('button',o);b.onclick=()=>{if(h)return
 .luna-chip.fin{border-color:#f59e0b;animation:lunaP 1s infinite}@keyframes lunaP{50%{transform:scale(1.05)}}
 .luna-grande{position:fixed;inset:0;z-index:2147483002;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
 .luna-grande img{max-width:100%;max-height:100%}.luna-grande iframe{width:100%;height:100%;background:#fff;border:0;border-radius:10px}
-.luna-cuerpo table{border-collapse:collapse;font-size:13px}.luna-cuerpo td,.luna-cuerpo th{border:1px solid #444;padding:4px 8px}`;
+.luna-cuerpo table{border-collapse:collapse;font-size:13px}.luna-cuerpo td,.luna-cuerpo th{border:1px solid #444;padding:4px 8px}
+/* Panel público de herramientas de Aivana */
+.luna-panel {
+  width: min(760px, 100%);
+  height: min(760px, 92vh);
+  background: #1c1d21;
+  border: 1px solid #3a3b41;
+  border-radius: 16px;
+}
+
+.luna-top {
+  padding: 17px 20px;
+  min-height: 60px;
+}
+
+.luna-top h2 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+/* Lista vertical: sin tarjetas ni cuadrículas */
+.luna-cuerpo {
+  padding: 12px 20px 20px;
+}
+
+.luna-cuerpo > .luna-fila:first-child {
+  margin: 4px 0 14px;
+}
+
+.luna-dos {
+  display: block;
+}
+
+.luna-lista {
+  max-height: none;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.luna-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 52px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #e8e8ea;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background .16s ease;
+}
+
+.luna-item:hover,
+.luna-item.on {
+  background: #303137;
+}
+
+.luna-item small {
+  display: block;
+  margin-top: 2px;
+  color: #92939a;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+/* Buscador */
+.luna-ui input[type="search"] {
+  min-height: 42px;
+  border-radius: 10px;
+  background: #26272c;
+  border-color: #3a3b41;
+}
+
+/* Ocultar apartados internos de administración */
+.luna-tabs .luna-btn:nth-child(2),
+.luna-tabs .luna-btn:nth-child(4),
+.luna-tabs .luna-btn:nth-child(5),
+.luna-tabs .luna-btn:nth-child(6),
+.luna-tabs .luna-btn:nth-child(7) {
+  display: none !important;
+}
+
+/* Terminal permanece visible */
+.luna-tabs .luna-btn:nth-child(3) {
+  display: inline-block;
+}
+
+@media (max-width: 600px) {
+  .luna-panel {
+    width: 100%;
+    height: 94vh;
+    border-radius: 14px;
+  }
+
+  .luna-cuerpo {
+    padding: 10px 12px 16px;
+  }
+
+  .luna-item {
+    min-height: 50px;
+    padding: 9px;
+  }
+}`;
   let flotante = null;
   function prepararUI() {
     if (flotante) return flotante;
@@ -22032,8 +22129,7 @@ const bs=p.opciones.map((o,j)=>{const b=E('button',o);b.onclick=()=>{if(h)return
         el(
           'div',
           { class: 'luna-top' },
-          el('h2', { text: '☾ Herramientas de Luna' }),
-          el('span', { class: 'luna-nota', text: HERR.size + ' funciones' }),
+         el('h2', { text: 'Herramientas de Aivana' }),
           btn('✕', cerrarPanel),
         ),
         tabs,
@@ -22045,7 +22141,7 @@ const bs=p.opciones.map((o,j)=>{const b=E('button',o);b.onclick=()=>{if(h)return
   }
 
   function vistaHerr(c) {
-    const busca = entrada('Buscar entre ' + HERR.size + ' herramientas…', '', 'search');
+    const busca = entrada('Buscar una herramienta...', '', 'search');
     const cat = el(
       'select',
       {},
