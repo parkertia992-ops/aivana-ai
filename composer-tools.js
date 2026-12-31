@@ -218,19 +218,17 @@ if (botonPensar && botonEnviar) {
   const accionesActivas = new Map();
 
 function posicionarMenu() {
-  const margen = 16;
-
+  const rect = botonMas.getBoundingClientRect();
   menu.style.position = "fixed";
-  menu.style.boxSizing = "border-box";
-  menu.style.width = `min(440px, calc(100vw - ${margen * 2}px))`;
-  menu.style.maxHeight = `calc(100dvh - ${margen * 2}px)`;
-
-  menu.style.left = "50%";
-  menu.style.top = "50%";
+  menu.style.left = Math.max(8, rect.left) + "px";
+  menu.style.bottom = (window.innerHeight - rect.top + 8) + "px";
+  menu.style.top = "auto";
   menu.style.right = "auto";
-  menu.style.bottom = "auto";
-
-  menu.style.transform = "translate(-50%, -50%)";
+  menu.style.transform = "none";
+  menu.style.width = "auto";
+  menu.style.maxWidth = "220px";
+  menu.style.maxHeight = "60vh";
+  menu.style.overflowY = "auto";
 }
   
   function cerrarMenu() {
@@ -350,11 +348,13 @@ botonWebActivo.addEventListener("click", () => {
 
     const accion = boton.dataset.action;
 
-    if (accion === "mas") {
+if (accion === "mas") {
+  event.preventDefault();
   event.stopPropagation();
   const mas = menu.querySelector(".herramientas-mas");
   if (mas) {
-    mas.hidden = !mas.hidden;
+    mas.classList.toggle("abierto");
+    mas.hidden = !mas.classList.contains("abierto");
   }
   return;
 }
