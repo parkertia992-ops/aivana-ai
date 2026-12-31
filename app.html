@@ -1460,11 +1460,18 @@ async function agregarArchivos(nuevos) {
     }
 
     // Las imágenes tardan en analizarse: se muestra un chip de "Analizando…"
-    const pendiente = { nombre, texto: "", recortado: false, cargando: esImagen };
-    if (esImagen) {
-      adjuntos.push(pendiente);
-      renderAdjuntos();
-    }
+    let miniInmediata = null;
+if (esImagen) {
+  try {
+    const bmp = await createImageBitmap(file);
+    miniInmediata = reducirImagen(bmp, 360);
+  } catch {}
+}
+const pendiente = { nombre, texto: "", recortado: false, cargando: esImagen, mini: miniInmediata };
+if (esImagen) {
+  adjuntos.push(pendiente);
+  renderAdjuntos();
+}
 
     try {
       let a;
