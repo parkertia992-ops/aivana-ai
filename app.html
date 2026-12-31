@@ -862,6 +862,7 @@ mostrarRespuesta(
   modoRespuesta,
   window.aivanaVisualesTemporales || []
 );
+     chat.scrollTop = chat.scrollHeight;
       if (esCambioRepo) agregarBotonGithub(burbujaIA, extraerArchivos(respuesta), conv, texto);
     conv.mensajes.push({
   role: "assistant",
@@ -2385,6 +2386,8 @@ function mostrarRespuesta(elemento, texto, modoRespuesta, visuales = []) {
   };
 
   revelarSiguiente();
+    const chat = document.getElementById("chat");
+if (chat) chat.scrollTop = chat.scrollHeight;
 }
 
 // ===== FIN MODO =====
