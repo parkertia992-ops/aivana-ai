@@ -739,11 +739,11 @@ if (body.model === 'gpt-6-luna') {
       Authorization: 'Bearer ' + env.OPENAI_API_KEY.trim(),
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      model: 'gpt-6-luna',
-      messages: body.messages,
-      max_tokens: body.max_tokens || 4000,
-    }),
+   body: JSON.stringify({
+  model: 'gpt-6-luna',
+  messages: body.messages,
+  max_completion_tokens: body.max_completion_tokens || body.max_tokens || 4000,
+}),
   });
   const texto = await r.text();
   return new Response(texto, {
