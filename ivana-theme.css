@@ -2132,3 +2132,57 @@ body.sidebar-oculta #av-reabrir-sidebar,
 .barra.barra-plegada ~ #av-reabrir-sidebar {
   display: flex;
 }
+
+/* Menú + compacto */
+.menu-herramientas {
+  width: auto !important;
+  min-width: 180px !important;
+  max-width: 240px !important;
+  padding: 6px !important;
+  background: #292a2d !important;
+  border: 1px solid #414246 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35) !important;
+}
+
+.menu-simple button,
+.herramientas-mas button {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 36px !important;
+  padding: 8px 10px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: #e5e5e5 !important;
+  font-size: 13px !important;
+  cursor: pointer !important;
+}
+
+.menu-simple button:hover,
+.herramientas-mas button:hover {
+  background: #303135 !important;
+}
+
+.menu-simple button svg,
+.herramientas-mas button svg {
+  width: 16px !important;
+  height: 16px !important;
+  stroke: #a0a0a8 !important;
+  flex-shrink: 0 !important;
+}
+
+.herramientas-mas {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  margin-top: 4px !important;
+  padding-top: 4px !important;
+  border-top: 1px solid #3a3b40 !important;
+}
+
+.herramientas-mas[hidden] {
+  display: none !important;
+}
