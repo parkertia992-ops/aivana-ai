@@ -2682,6 +2682,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof nuevoOriginal === "function") nuevoOriginal();
   };
 })();
+
+            document.getElementById("nuevo-chat-movil")?.addEventListener("click", () => {
+  if (typeof window.aivanaNuevoChat === "function") window.aivanaNuevoChat();
+  else document.getElementById("nuevo-chat")?.click();
+});
 </script>
 </body>
 </html>
