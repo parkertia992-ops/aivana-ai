@@ -782,8 +782,7 @@ if (!resp.ok) return resp;
     if (p.github && localStorage.getItem('aivana_github_token')) return ['Conectado', true];
     return ['Próximamente', false];
   }
-function mostrarDetalle(p, det) {
-  // Quitar modal anterior si existe
+function mostrarDetalle(p, det, conectado) {
   document.getElementById('pl-detalle-modal')?.remove();
 
   const modal = document.createElement('div');
@@ -803,6 +802,15 @@ function mostrarDetalle(p, det) {
     box-shadow: 0 12px 40px rgba(0,0,0,.4);
   `;
 
+  const botonConectar = (p.grupo === 'google' && !conectado)
+    ? `<button type="button" id="pl-detalle-conectar" style="
+        margin-top: 16px; width: 100%; padding: 10px 14px;
+        background: ${p.color}; color: #fff; border: 0; border-radius: 10px;
+        font-weight: 600; cursor: pointer;">
+        Conectar con Google
+      </button>`
+    : '';
+
   caja.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <h3 style="margin:0;font-size:1.25rem">${p.nombre}</h3>
@@ -814,6 +822,7 @@ function mostrarDetalle(p, det) {
       ${det.funciones.map(f => `<li>${f}</li>`).join('')}
     </ul>
     <p style="line-height:1.5;margin:0;color:#ccc">${det.mas}</p>
+    ${botonConectar}
   `;
 
   modal.appendChild(caja);
@@ -822,8 +831,20 @@ function mostrarDetalle(p, det) {
   const cerrar = () => modal.remove();
   modal.addEventListener('click', e => { if (e.target === modal) cerrar(); });
   caja.querySelector('#pl-detalle-cerrar').addEventListener('click', cerrar);
+
+  const btnCon = caja.querySelector('#pl-detalle-conectar');
+  if (btnCon) {
+    btnCon.addEventListener('click', () => {
+      cerrar();
+      conectarGoogle();
+    });
+  }
+
   document.addEventListener('keydown', function esc(e) {
-    if (e.key === 'Escape') { cerrar(); document.removeEventListener('keydown', esc); }
+    if (e.key === 'Escape') {
+      cerrar();
+      document.removeEventListener('keydown', esc);
+    }
   });
 }
   function tarjeta(p, conectado) {
@@ -848,27 +869,30 @@ function mostrarDetalle(p, det) {
 
     b.append(logo(p), info);
 
-    b.addEventListener('click', () => {
+ b.addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+
   const det = DETALLES[p.nombre];
 
   if (det) {
-    mostrarDetalle(p, det);
+    mostrarDetalle(p, det, conectado);
     return;
   }
 
-  // Comportamiento anterior si no hay detalle
+  // Solo para los que no tienen detalle
   if (p.grupo === 'google') {
-    if (googleConectado()) avisar(`Listo. Pídeme algo de ${p.nombre} y lo hago.`);
-    else conectarGoogle();
+    if (googleConectado()) {
+      avisar(`Listo. Pídeme algo de ${p.nombre} y lo hago.`);
+    } else {
+      avisar('Conecta Google primero desde el botón de arriba.');
+    }
   } else if (p.github) {
     avisar('GitHub ya funciona desde Proyectos.');
   } else {
     avisar(`${p.nombre} llega en una siguiente etapa.`);
   }
 });
-    return b;
-  }
-
   function encabezado(grupo) {
     const div = document.createElement('div');
     div.className = 'pl-seccion';
