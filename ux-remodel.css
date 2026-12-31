@@ -269,3 +269,27 @@
   text-transform: uppercase !important;
   letter-spacing: 0.4px !important;
 }
+#pl-detalle {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 220px;
+  right: 0;
+  bottom: 0;
+  background: #1e1f23;
+  z-index: 8000;
+  padding: 32px 40px;
+  overflow-y: auto;
+  color: #e8e8ea;
+}
+#pl-detalle.abierto { display: block; }
+#pl-detalle h2 { font-size: 22px; margin: 12px 0 20px; }
+#pl-detalle h3 { font-size: 13px; color: #8a8a92; text-transform: uppercase; letter-spacing: .4px; margin: 18px 0 8px; }
+#pl-detalle p, #pl-detalle li { font-size: 14px; line-height: 1.5; color: #c8c8d0; }
+#pl-detalle ul { padding-left: 18px; }
+.pl-detalle-cerrar {
+  position: absolute; top: 16px; right: 16px;
+  width: 32px; height: 32px; border: none; border-radius: 8px;
+  background: #2a2b30; color: #c0c0c8; cursor: pointer;
+}
+.pl-detalle-logo svg, .pl-detalle-logo img { width: 40px; height: 40px; }
