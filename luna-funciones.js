@@ -21401,6 +21401,78 @@ const bs=p.opciones.map((o,j)=>{const b=E('button',o);b.onclick=()=>{if(h)return
     min-height: 50px;
     padding: 9px;
   }
+}
+.luna-publicas {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: none;
+  overflow-y: auto;
+  margin-top: 12px;
+}
+
+.luna-publica-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 13px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #e8e8ea;
+  text-align: left;
+  cursor: pointer;
+}
+
+.luna-publica-item:hover {
+  background: #303137;
+}
+
+.luna-publica-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  color: #a1a1aa;
+  font-size: 23px;
+  font-weight: 400;
+}
+
+.luna-publica-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.luna-publica-texto strong {
+  color: #ededf0;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.luna-publica-texto small {
+  color: #92939a;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+.luna-publica-item:focus-visible {
+  outline: 1px solid #71717a;
+  outline-offset: -2px;
+}
+
+@media (max-width: 600px) {
+  .luna-publica-item {
+    min-height: 59px;
+    gap: 12px;
+    padding: 9px;
+  }
 }`;
   let flotante = null;
   function prepararUI() {
@@ -22095,15 +22167,10 @@ const bs=p.opciones.map((o,j)=>{const b=E('button',o);b.onclick=()=>{if(h)return
     cerrarPanel();
     const cuerpo = el('div', { class: 'luna-cuerpo' }),
       tabs = el('div', { class: 'luna-tabs' });
-    const vistas = {
-      Herramientas: vistaHerr,
-      Archivos: vistaArchivos,
-      Terminal: vistaTerminal,
-      Habilidades: vistaHab,
-      MCP: vistaMCP,
-      Uso: vistaUso,
-      Ajustes: vistaAjustes,
-    };
+  const vistas = {
+  Herramientas: vistaHerr,
+  Terminal: vistaTerminal,
+};
     const ir = n => {
       destinoManual = estadoManual = null;
       [...tabs.children].forEach(b => b.classList.toggle('on', b.textContent === n));
@@ -22140,144 +22207,150 @@ const bs=p.opciones.map((o,j)=>{const b=E('button',o);b.onclick=()=>{if(h)return
     ir(vistas[pestana] ? pestana : 'Herramientas');
   }
 
-  function vistaHerr(c) {
-    const busca = entrada('Buscar una herramienta...', '', 'search');
-    const cat = el(
-      'select',
-      {},
-      el('option', { value: '', text: 'Todas las categorías' }),
-      [...CATS.values()].map(k => el('option', { value: k.id, text: k.nombre + ' (' + k.herramientas.length + ')' })),
+function vistaHerr(c) {
+  const busca = entrada('Buscar herramientas...', '', 'search');
+  const lista = el('div', { class: 'luna-lista luna-publicas' });
+
+  const herramientas = [
+    {
+      icono: '▤',
+      nombre: 'Archivos',
+      desc: 'Buscar, agregar, crear, editar y consultar archivos.',
+      prompt: 'Quiero trabajar con archivos. Ayúdame a buscar, agregar, crear, editar o consultar archivos según lo que necesite.'
+    },
+    {
+      icono: '◎',
+      nombre: 'Web e investigación',
+      desc: 'Buscar información, investigar temas y consultar fuentes.',
+      prompt: 'Quiero utilizar las herramientas de búsqueda web e investigación para mi petición.'
+    },
+    {
+      icono: '▧',
+      nombre: 'Documentos',
+      desc: 'Crear, convertir, editar y organizar documentos.',
+      prompt: 'Quiero utilizar las herramientas de documentos para crear, convertir o editar el documento que te indique.'
+    },
+    {
+      icono: '∑',
+      nombre: 'Matemáticas',
+      desc: 'Cálculos, álgebra, geometría, estadística y problemas complejos.',
+      prompt: 'Quiero utilizar las herramientas matemáticas necesarias para resolver mi petición.'
+    },
+    {
+      icono: '⌘',
+      nombre: 'Programación',
+      desc: 'Código, desarrollo, depuración y optimización.',
+      prompt: 'Quiero utilizar las herramientas de programación para mi petición.'
+    },
+    {
+      icono: '◉',
+      nombre: 'Imágenes',
+      desc: 'Generar, analizar y trabajar con imágenes.',
+      prompt: 'Quiero utilizar las herramientas de imágenes y visión para mi petición.'
+    },
+    {
+      icono: '▥',
+      nombre: 'Datos y gráficas',
+      desc: 'Analizar datos, crear tablas y visualizar resultados.',
+      prompt: 'Quiero utilizar las herramientas de datos, tablas y gráficas para mi petición.'
+    },
+    {
+      icono: '✎',
+      nombre: 'Texto y redacción',
+      desc: 'Escribir, corregir, resumir y transformar textos.',
+      prompt: 'Quiero utilizar las herramientas de texto y redacción para mi petición.'
+    },
+    {
+      icono: '◷',
+      nombre: 'Tiempo y calendario',
+      desc: 'Fechas, horarios, temporizadores y planificación.',
+      prompt: 'Quiero utilizar las herramientas de fechas, tiempo y planificación para mi petición.'
+    },
+    {
+      icono: '◇',
+      nombre: 'Ciencia y unidades',
+      desc: 'Ciencia, ingeniería y conversiones de unidades.',
+      prompt: 'Quiero utilizar las herramientas de ciencia, ingeniería y unidades para mi petición.'
+    },
+    {
+      icono: '▦',
+      nombre: 'Productividad',
+      desc: 'Organizar tareas, decisiones y actividades.',
+      prompt: 'Quiero utilizar las herramientas de productividad para mi petición.'
+    },
+    {
+      icono: '⌖',
+      nombre: 'Internet y lugares',
+      desc: 'Consultar información actual, ubicaciones y condiciones.',
+      prompt: 'Quiero utilizar las herramientas de Internet y consulta de lugares para mi petición.'
+    },
+    {
+      icono: '♫',
+      nombre: 'Música y audio',
+      desc: 'Trabajar con audio y contenido relacionado con música.',
+      prompt: 'Quiero utilizar las herramientas de música y audio para mi petición.'
+    },
+    {
+      icono: '⌁',
+      nombre: 'Finanzas',
+      desc: 'Operaciones, cálculos y análisis financieros.',
+      prompt: 'Quiero utilizar las herramientas financieras para mi petición.'
+    },
+    {
+      icono: '◌',
+      nombre: 'Otras herramientas',
+      desc: 'Otras capacidades disponibles de Aivana.',
+      prompt: 'Quiero que selecciones y utilices las herramientas adicionales de Aivana que sean necesarias para mi petición.'
+    }
+  ];
+
+  function pintar() {
+    const q = busca.value.trim().toLocaleLowerCase();
+
+    const visibles = herramientas.filter(h =>
+      !q ||
+      h.nombre.toLocaleLowerCase().includes(q) ||
+      h.desc.toLocaleLowerCase().includes(q)
     );
-    const lista = el('div', { class: 'luna-lista' }),
-      det = el(
-        'div',
-        {},
+
+    lista.replaceChildren(
+      ...visibles.map(h =>
+        el(
+          'button',
+          {
+            type: 'button',
+            class: 'luna-item luna-publica-item',
+            onclick: () => alChat(h.prompt)
+          },
+          el('span', {
+            class: 'luna-publica-icono',
+            text: h.icono
+          }),
+          el(
+            'span',
+            { class: 'luna-publica-texto' },
+            el('strong', { text: h.nombre }),
+            el('small', { text: h.desc })
+          )
+        )
+      )
+    );
+
+    if (!visibles.length) {
+      lista.append(
         el('p', {
           class: 'luna-nota',
-          text: 'Elige una herramienta para probarla aquí. En el chat, Aivana las usa sola cuando hacen falta.',
-        }),
+          text: 'No encontramos herramientas con ese nombre.'
+        })
       );
-    const pintar = () => {
-      const hs = busca.value.trim()
-        ? buscarHerr(busca.value, 80, cat.value || undefined).map(r => r.h)
-        : [...HERR.values()].filter(h => !cat.value || h.cat === cat.value);
-      lista.replaceChildren(
-        ...hs.slice(0, 700).map(h =>
-          el(
-            'button',
-            {
-              type: 'button',
-              class: 'luna-item',
-              onclick: e => {
-                lista.querySelectorAll('.on').forEach(x => x.classList.remove('on'));
-                e.currentTarget.classList.add('on');
-                ficha(h);
-              },
-            },
-            h.nombre.replace(/_/g, ' '),
-            el('small', { text: h.desc }),
-          ),
-        ),
-      );
-      if (!hs.length) lista.append(el('p', { class: 'luna-nota', text: 'Sin resultados.' }));
-    };
-    const ficha = h => {
-      const campos = h.params.map(p => {
-        const ej = h.ej && h.ej[p.nombre] !== undefined ? h.ej[p.nombre] : undefined;
-        const v =
-          ej !== undefined
-            ? typeof ej === 'object'
-              ? Array.isArray(ej) && 'lL'.includes(p.tipo) && !ej.some(x => /[,\n]/.test(x))
-                ? ej.join(', ')
-                : JSON.stringify(ej)
-              : String(ej)
-            : '';
-        let n;
-        if (p.tipo === 'e')
-          n = el(
-            'select',
-            {},
-            p.req || p.def !== undefined ? [] : [el('option', { value: '', text: '—' })],
-            p.opciones.map(o => el('option', { value: o, text: o })),
-          );
-        else if (p.tipo === 'b')
-          n = el(
-            'select',
-            {},
-            ['', 'true', 'false'].map(o =>
-              el('option', { value: o, text: o === '' ? 'Por defecto' : o === 'true' ? 'Sí' : 'No' }),
-            ),
-          );
-        else if (
-          'sjmL'.includes(p.tipo) &&
-          (v.length > 60 ||
-            v.includes('\n') ||
-            'jm'.includes(p.tipo) ||
-            /texto|codigo|contenido|datos|html/.test(p.nombre))
-        )
-          n = el('textarea', { placeholder: p.def || '' });
-        else n = entrada(p.def !== undefined ? p.def : '');
-        n.value = v || (p.tipo === 'e' ? p.def || (p.req ? p.opciones[0] : '') : '');
-        return { p, n };
-      });
-      const salida = el('pre', { class: 'luna-pre', hidden: true }),
-        arts = el('div', { class: 'luna-extras' }),
-        est = el('span', { class: 'luna-nota' });
-      const correr = btn(
-        'Ejecutar',
-        async () => {
-          const args = {};
-          campos.forEach(({ p, n }) => {
-            if (n.value !== '') args[p.nombre] = n.value;
-          });
-          destinoManual = arts;
-          estadoManual = est;
-          arts.replaceChildren();
-          correr.disabled = true;
-          est.textContent = 'Ejecutando…';
-          try {
-            salida.textContent = aTexto(await manual(h.nombre, args));
-          } catch (e) {
-            salida.textContent = 'Error: ' + e.message;
-          }
-          salida.hidden = false;
-          est.textContent = '';
-          correr.disabled = false;
-        },
-        'pri',
-      );
-      det.replaceChildren(
-        el('h3', { text: h.nombre.replace(/_/g, ' '), style: 'margin:0 0 4px' }),
-        el('div', {
-          class: 'luna-nota',
-          text: h.desc + (h.red ? ' · Usa Internet' : '') + (h.modelo ? ' · Consume tokens' : ''),
-        }),
-        ...campos.map(({ p, n }) =>
-          campo(
-            p.nombre.replace(/_/g, ' ') +
-              (p.req ? ' *' : '') +
-              (p.desc !== p.nombre.replace(/_/g, ' ') ? ' — ' + p.desc : ''),
-            n,
-          ),
-        ),
-        el(
-          'div',
-          { class: 'luna-fila' },
-          correr,
-          btn('Pedir en el chat', () => alChat('Usa la herramienta ' + h.nombre + ' para ')),
-          btn('Copiar', () => navigator.clipboard.writeText(salida.textContent)),
-          est,
-        ),
-        salida,
-        arts,
-      );
-    };
-    busca.oninput = cat.onchange = pintar;
-    c.append(el('div', { class: 'luna-fila' }, busca, cat), el('div', { class: 'luna-dos' }, lista, det));
-    pintar();
-    busca.focus();
+    }
   }
 
+  busca.oninput = pintar;
+  c.append(busca, lista);
+  pintar();
+  busca.focus();
+}
   async function vistaArchivos(c) {
     const lista = el('div', { class: 'luna-lista' }),
       filtro = entrada('Filtrar…', '', 'search');
