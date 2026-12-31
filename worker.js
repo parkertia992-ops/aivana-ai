@@ -681,6 +681,7 @@ async function manejarChat(req, env) {
   if (req.method !== 'POST') return json(405, { error: 'Método no permitido' });
   try {
     const body = await req.json();
+    if (body && body.luna_puente === true) return manejarLuna(body, env);
 
     const tieneImagenes = Array.isArray(body.messages) && body.messages.some(m =>
       Array.isArray(m.content) && m.content.some(c => c.type === 'image_url')
