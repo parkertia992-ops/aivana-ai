@@ -33,72 +33,28 @@
   menu.id = "menu-herramientas";
   menu.className = "menu-herramientas";
 
-
 menu.innerHTML = `
-  <div class="herramientas-cabecera">
-    <div class="herramientas-titulo">¿Qué necesitas?</div>
-    <span>Tus herramientas de siempre</span>
-  </div>
-
-  <div class="herramientas-atajos">
+  <div class="herramientas-atajos menu-simple">
     <button type="button" data-action="files">
-      ${ICONOS.archivo}
-      <span><strong>Subir algo</strong><small>Fotos, archivos o documentos</small></span>
-    </button>
-    <button type="button" data-action="library">
-      ${ICONOS.biblioteca}
-      <span><strong>Tu biblioteca</strong><small>Lo que ya has guardado</small></span>
-    </button>
-    <button type="button" data-action="image">
-      ${ICONOS.imagen}
-      <span><strong>Imagina algo</strong><small>Crear imágenes conmigo</small></span>
-    </button>
-    <button type="button" data-action="web">
-      ${ICONOS.web}
-      <span><strong>Buscar en internet</strong><small>Información actualizada</small></span>
-    </button>
-    <button type="button" data-action="research">
-      ${ICONOS.investigacion}
-      <span><strong>Investiguemos a fondo</strong><small>Varias fuentes y contraste</small></span>
-    </button>
-    <button type="button" data-action="draw" disabled>
-      ${ICONOS.dibujo}
-      <span><strong>Dibujar</strong><small>Pronto disponible</small></span>
-    </button>
-    <button type="button" data-action="reasoning">
-      ${ICONOS.cerebro}
-      <span><strong>Pensemos con calma</strong><small>Respuestas más detalladas</small></span>
-    </button>
-    <button type="button" data-action="github">
-      ${ICONOS.github}
-      <span><strong>Trabajar con código</strong><small>Repositorios de GitHub</small></span>
-    </button>
-    <button type="button" data-action="new-chat">
-      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-      <span><strong>Empezar de cero</strong><small>Una conversación nueva</small></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+      <span>Archivos / Imágenes</span>
     </button>
     <button type="button" data-action="plugins">
-      <svg viewBox="0 0 24 24"><path d="M9 3v4M15 3v4M7 7h10v5a5 5 0 0 1-10 0zM12 17v4"/></svg>
-      <span><strong>Más herramientas</strong><small>Notas, tareas y más</small></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+      <span>Plugins</span>
+    </button>
+    <button type="button" data-action="mas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      <span>Más</span>
     </button>
   </div>
-
-  <div class="herramientas-separador"></div>
-
-  <div class="herramientas-cabecera">
-    <div class="herramientas-titulo">Más herramientas</div>
-    <span>Lo que ya tienes integrado</span>
-  </div>
-
-  <div class="plugins-categorias">
-    <section>
-      <h4>Herramientas integradas</h4>
-      <div class="plugins-mini-grid" id="plugins-internos"></div>
-    </section>
-    <section>
-      <h4>Aplicaciones y servicios</h4>
-      <div class="plugins-mini-grid" id="plugins-externos"></div>
-    </section>
+  <div class="herramientas-mas" hidden>
+    <button type="button" data-action="web">${ICONOS.web}<span>Web</span></button>
+    <button type="button" data-action="research">${ICONOS.investigacion}<span>Investigar</span></button>
+    <button type="button" data-action="reasoning">${ICONOS.cerebro}<span>Pensar</span></button>
+    <button type="button" data-action="github">${ICONOS.github}<span>GitHub</span></button>
+    <button type="button" data-action="library">${ICONOS.biblioteca}<span>Biblioteca</span></button>
+    <button type="button" data-action="image">${ICONOS.imagen}<span>Generar imagen</span></button>
   </div>
 `;
 
