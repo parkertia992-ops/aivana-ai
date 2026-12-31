@@ -200,7 +200,31 @@ function limpiarDatosLocales() {
       return resultado;
     };
   }
+function aplicarYRefrescar(datos) {
+  if (!datos || datosLocalesCoinciden(datos)) return;
+  aplicarDatos(datos);
+  // Avisa a la app para que recargue la conversación
+  window.dispatchEvent(new CustomEvent("aivana-sync"));
+}
 
+function suscribirRealtime() {
+  if (!usuarioId || !sb) return;
+  sb.channel("workspace-" + usuarioId)
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: TABLA,
+        filter: "user_id=eq." + usuarioId
+      },
+      (payload) => {
+        const datos = payload.new && payload.new.data;
+        if (datos) aplicarYRefrescar(datos);
+      }
+    )
+    .subscribe();
+}
   async function iniciar(session) {
     const user = session?.user;
 
@@ -299,7 +323,7 @@ mostrarBloqueo(
       }
 
       listo = true;
-
+      suscribirRealtime();
       instalarCapturaDeCambios();
       ocultarBloqueo();
 
