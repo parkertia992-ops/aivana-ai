@@ -806,7 +806,7 @@ function mostrarDetalle(p, det, conectado) {
     '<p style="line-height:1.5;margin:0 0 14px">' + det.para + '</p>' +
     '<strong style="display:block;margin-bottom:6px">Qué puedes hacer</strong>' +
     '<ul style="margin:0 0 14px;padding-left:20px;line-height:1.45">' +
-      det.funciones.map(function(f) { return '<li>' + f + '</li>'; }).join('') +
+      det.funciones.map(function(f) { return '<li>' + f + '</li>'; }).join('')
     '</ul>' +
     '<p style="line-height:1.5;margin:0;color:#ccc">' + det.mas + '</p>' +
     botonConectar;
