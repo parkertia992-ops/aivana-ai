@@ -1116,10 +1116,8 @@ async function pedirRespuesta(
   }
     const ultimoUsuario = [...mensajes].reverse().find(m => m.role === "user")?.content || "";
 const esMate = esMatematicas(ultimoUsuario);
-const urlDestino = esMate ? URL_API : VISION_URL;
-const modeloDestino = esMate ? "openai/gpt-oss-120b" : VISION_MODELO;
   for (let ronda = 0; ronda < 4; ronda++) {
-    const res = await fetch(urlDestino, {
+    const res = await fetch(URL_API, {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
