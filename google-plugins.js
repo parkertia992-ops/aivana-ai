@@ -783,69 +783,63 @@ if (!resp.ok) return resp;
     return ['Próximamente', false];
   }
 function mostrarDetalle(p, det, conectado) {
-  document.getElementById('pl-detalle-modal')?.remove();
+  const anterior = document.getElementById('pl-detalle-modal');
+  if (anterior) anterior.remove();
 
   const modal = document.createElement('div');
   modal.id = 'pl-detalle-modal';
-  modal.style.cssText = `
-    position: fixed; inset: 0; z-index: 9999;
-    background: rgba(0,0,0,.55); display: flex;
-    align-items: center; justify-content: center;
-    padding: 16px;
-  `;
+  modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;';
 
   const caja = document.createElement('div');
-  caja.style.cssText = `
-    background: #111; color: #fff; border-radius: 16px;
-    max-width: 520px; width: 100%; max-height: 85vh;
-    overflow: auto; padding: 20px 22px;
-    box-shadow: 0 12px 40px rgba(0,0,0,.4);
-  `;
+  caja.style.cssText = 'background:#111;color:#fff;border-radius:16px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.4);';
 
-  const botonConectar = (p.grupo === 'google' && !conectado)
-    ? `<button type="button" id="pl-detalle-conectar" style="
-        margin-top: 16px; width: 100%; padding: 10px 14px;
-        background: ${p.color}; color: #fff; border: 0; border-radius: 10px;
-        font-weight: 600; cursor: pointer;">
-        Conectar con Google
-      </button>`
-    : '';
+  let botonConectar = '';
+  if (p.grupo === 'google' && !conectado) {
+    botonConectar = '<button type="button" id="pl-detalle-conectar" style="margin-top:16px;width:100%;padding:10px 14px;background:' + p.color + ';color:#fff;border:0;border-radius:10px;font-weight:600;cursor:pointer;">Conectar con Google</button>';
+  }
 
-  caja.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <h3 style="margin:0;font-size:1.25rem">${p.nombre}</h3>
-      <button type="button" id="pl-detalle-cerrar" style="background:none;border:0;color:#aaa;font-size:1.4rem;cursor:pointer">✕</button>
-    </div>
-    <p style="line-height:1.5;margin:0 0 14px">${det.para}</p>
-    <strong style="display:block;margin-bottom:6px">Qué puedes hacer</strong>
-    <ul style="margin:0 0 14px;padding-left:20px;line-height:1.45">
-      ${det.funciones.map(f => `<li>${f}</li>`).join('')}
-    </ul>
-    <p style="line-height:1.5;margin:0;color:#ccc">${det.mas}</p>
-    ${botonConectar}
-  `;
+  caja.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">' +
+      '<h3 style="margin:0;font-size:1.25rem">' + p.nombre + '</h3>' +
+      '<button type="button" id="pl-detalle-cerrar" style="background:none;border:0;color:#aaa;font-size:1.4rem;cursor:pointer">✕</button>' +
+    '</div>' +
+    '<p style="line-height:1.5;margin:0 0 14px">' + det.para + '</p>' +
+    '<strong style="display:block;margin-bottom:6px">Qué puedes hacer</strong>' +
+    '<ul style="margin:0 0 14px;padding-left:20px;line-height:1.45">' +
+      det.funciones.map(function(f) { return '<li>' + f + '</li>'; }).join('') +
+    '</ul>' +
+    '<p style="line-height:1.5;margin:0;color:#ccc">' + det.mas + '</p>' +
+    botonConectar;
 
   modal.appendChild(caja);
   document.body.appendChild(modal);
 
-  const cerrar = () => modal.remove();
-  modal.addEventListener('click', e => { if (e.target === modal) cerrar(); });
-  caja.querySelector('#pl-detalle-cerrar').addEventListener('click', cerrar);
+  function cerrar() {
+    modal.remove();
+  }
+
+  modal.addEventListener('click', function(e) {
+    if (e.target === modal) cerrar();
+  });
+
+  const btnCerrar = caja.querySelector('#pl-detalle-cerrar');
+  if (btnCerrar) btnCerrar.addEventListener('click', cerrar);
 
   const btnCon = caja.querySelector('#pl-detalle-conectar');
   if (btnCon) {
-    btnCon.addEventListener('click', () => {
+    btnCon.addEventListener('click', function() {
       cerrar();
       conectarGoogle();
     });
   }
 
-  document.addEventListener('keydown', function esc(e) {
+  function onEsc(e) {
     if (e.key === 'Escape') {
       cerrar();
-      document.removeEventListener('keydown', esc);
+      document.removeEventListener('keydown', onEsc);
     }
-  });
+  }
+  document.addEventListener('keydown', onEsc);
 }
   function tarjeta(p, conectado) {
     const b = document.createElement('button');
@@ -869,7 +863,7 @@ function mostrarDetalle(p, det, conectado) {
 
     b.append(logo(p), info);
 
- b.addEventListener('click', (e) => {
+b.addEventListener('click', function(e) {
   e.preventDefault();
   e.stopPropagation();
 
@@ -880,17 +874,16 @@ function mostrarDetalle(p, det, conectado) {
     return;
   }
 
-  // Solo para los que no tienen detalle
   if (p.grupo === 'google') {
     if (googleConectado()) {
-      avisar(`Listo. Pídeme algo de ${p.nombre} y lo hago.`);
+      avisar('Listo. Pídeme algo de ' + p.nombre + ' y lo hago.');
     } else {
       avisar('Conecta Google primero desde el botón de arriba.');
     }
   } else if (p.github) {
     avisar('GitHub ya funciona desde Proyectos.');
   } else {
-    avisar(`${p.nombre} llega en una siguiente etapa.`);
+    avisar(p.nombre + ' llega en una siguiente etapa.');
   }
 });
   function encabezado(grupo) {
