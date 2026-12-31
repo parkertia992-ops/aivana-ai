@@ -808,7 +808,6 @@ if (!resp.ok) return resp;
     panel.innerHTML = `
       <div class="pl-cabecera">
         <button type="button" class="pl-volver" id="pl-cerrar" aria-label="Cerrar">✕</button>
-        <div class="pl-titulo">Plugins</div>
       </div>
       <div class="pl-contenido">
         <p class="pl-sub">Conecta tus cuentas. Después puedes pedirme cosas con tus propias palabras.</p>
