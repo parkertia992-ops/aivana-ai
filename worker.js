@@ -727,9 +727,33 @@ async function manejarChat(req, env) {
   });
 }
 
+// Conversación normal → gpt-6-luna (OpenAI). Matemáticas → 120b (Groq).
+if (body.model === 'gpt-6-luna') {
+  if (!env.OPENAI_API_KEY) {
+    return json(500, { error: { message: 'Falta OPENAI_API_KEY en Cloudflare' } });
+  }
+  const endpointOpenAI = construirUrl('api', 'openai.com', '/v1/chat/completions');
+  const r = await fetch(endpointOpenAI, {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + env.OPENAI_API_KEY.trim(),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: 'gpt-6-luna',
+      messages: body.messages,
+      max_tokens: body.max_tokens || 4000,
+    }),
+  });
+  const texto = await r.text();
+  return new Response(texto, {
+    status: r.status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+  });
+}
+
 const endpoint = 'https://api.groq.com/openai/v1/chat/completions';
 
-// Permite gpt-oss-20b solo para el saludo diario; el resto sigue en 120b
 const modeloPedido = body.model === 'openai/gpt-oss-20b'
   ? 'openai/gpt-oss-20b'
   : 'openai/gpt-oss-120b';
