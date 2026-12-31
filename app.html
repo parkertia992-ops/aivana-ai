@@ -1077,6 +1077,21 @@ return (datos.results || []).map((r, i) =>
   }
 ];
 
+    function esMatematicas(texto) {
+  if (!texto) return false;
+  const t = texto.toLowerCase();
+  const palabras = [
+    "matemática", "matematicas", "matemáticas", "ecuación", "ecuacion",
+    "calcula", "calcular", "integral", "derivada", "álgebra", "algebra",
+    "geometría", "geometria", "trigonometría", "limite", "límite",
+    "tarea de matemáticas", "problema de matemáticas", "resuelve",
+    "despeja", "factoriza", "polinomio", "matriz", "vector"
+  ];
+  if (palabras.some(p => t.includes(p))) return true;
+  // Símbolos o expresiones típicas
+  if (/[∫∑√π±≤≥≠∞]|(\d+\s*[\+\-\*\/\^]\s*\d+)|x\s*[\+\-\*\/\^=]/.test(texto)) return true;
+  return false;
+}
 // Pide la respuesta a la IA; si pide buscar, busca y vuelve a preguntar
 async function pedirRespuesta(
   conv,
@@ -1099,31 +1114,31 @@ async function pedirRespuesta(
       content: "El usuario NO ha autorizado la búsqueda web. No tienes permiso para buscar, investigar en Internet ni utilizar herramientas externas. No generes llamadas a herramientas, ni siquiera con nombres alternativos. Responde exclusivamente con tus conocimientos disponibles. Si la pregunta requiere información reciente que no puedes verificar, dilo claramente y no inventes datos."
     });
   }
+    const ultimoUsuario = [...mensajes].reverse().find(m => m.role === "user")?.content || "";
+const esMate = esMatematicas(ultimoUsuario);
+const urlDestino = esMate ? URL_API : VISION_URL;
+const modeloDestino = esMate ? "openai/gpt-oss-120b" : VISION_MODELO;
   for (let ronda = 0; ronda < 4; ronda++) {
-    const res = await fetch(URL_API, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${API_KEY}`
-      },
-      body: JSON.stringify({
-              model: MODELO,
-reasoning_effort: window.pensarActivo ? "high" : "medium",
-messages: mensajes,
-        // en la última ronda no se ofrece la herramienta, para forzar una respuesta
-              ...(forzarBusqueda && ronda < 3
-          ? {
-              tools: HERRAMIENTAS,
-              tool_choice: ronda === 0
-                ? {
-                    type: "function",
-                    function: { name: "buscar_web" }
-                  }
-                : "auto"
-            }
-          : {})
-      })
-    });
+    const res = await fetch(urlDestino, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": `Bearer ${esMate ? API_KEY : VISION_KEY}`
+  },
+  body: JSON.stringify({
+    model: modeloDestino,
+    ...(esMate ? { reasoning_effort: window.pensarActivo ? "high" : "medium" } : {}),
+    messages: mensajes,
+    ...(forzarBusqueda && ronda < 3 && esMate
+      ? {
+          tools: HERRAMIENTAS,
+          tool_choice: ronda === 0
+            ? { type: "function", function: { name: "buscar_web" } }
+            : "auto"
+        }
+      : {})
+  })
+});
 
     if (!res.ok) {
       const detalle = await res.text();
