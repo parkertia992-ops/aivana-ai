@@ -1415,16 +1415,9 @@ html, body {
 }
 
 .pro-cabecera {
-  height: 52px;
-  min-height: 52px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 12px;
-  box-sizing: border-box;
-  border-bottom: 1px solid #e2e2e2;
+  border-bottom: none;
 }
-.pro-cabecera h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.pro-cabecera h2 { display: none; }
 
 .pro-icono {
   width: 40px;
@@ -1503,7 +1496,7 @@ html, body {
 .pro-btn.secundario { background: #fff; color: #111; }
 .pro-btn.mini { padding: 6px 10px; font-size: 13px; }
 
-.pro-form { border-top: 1px solid #e2e2e2; padding-top: 16px; }
+.pro-form { border-top: none; }
 .pro-form h3 { margin: 0 0 12px; font-size: 17px; font-weight: 600; }
 
 .pro-etiqueta {
