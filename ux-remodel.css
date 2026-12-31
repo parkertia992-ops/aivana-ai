@@ -188,3 +188,82 @@
   flex: 0 0 64px !important;
   border-radius: 8px !important;
 }
+
+/* 1. Texto legible, sin solapamiento */
+#chat {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  padding: 16px 20px !important;
+}
+
+.burbuja {
+  max-width: 75% !important;
+  padding: 10px 14px !important;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+  white-space: pre-wrap !important;
+  line-height: 1.5 !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+.burbuja.usuario {
+  align-self: flex-end !important;
+  background: #2a2b30 !important;
+  color: #e8e8ea !important;
+}
+
+.burbuja.ia {
+  align-self: flex-start !important;
+  background: #1e1f23 !important;
+  color: #e8e8ea !important;
+  max-width: min(80%, 520px) !important;
+}
+
+/* 2. Imagen completa, sin recorte */
+.burbuja .caja-imagen {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  aspect-ratio: auto !important;
+  margin-top: 8px !important;
+  overflow: hidden !important;
+  border-radius: 10px !important;
+}
+
+.burbuja .caja-imagen img {
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+
+/* 3. Miniatura fusionada a la barra, no afuera */
+#adjuntos {
+  display: flex !important;
+  gap: 8px !important;
+  padding: 8px 12px 0 !important;
+  margin: 0 !important;
+}
+
+#adjuntos:empty {
+  display: none !important;
+  padding: 0 !important;
+}
+
+#adjuntos .chip-archivo.archivo-preview {
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px !important;
+  max-width: 56px !important;
+  flex: 0 0 56px !important;
+  border-radius: 8px !important;
+  margin: 0 !important;
+}
+
+.entrada {
+  display: flex !important;
+  flex-direction: column !important;
+}
