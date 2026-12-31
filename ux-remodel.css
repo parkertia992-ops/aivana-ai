@@ -120,3 +120,42 @@
     display: none;
   }
 }
+
+/* Imagen pegada: miniatura cuadrada como la del ejemplo */
+#adjuntos .chip-archivo.archivo-preview,
+.archivos-msg .chip-archivo.archivo-preview {
+  flex: 0 0 72px !important;
+  width: 72px !important;
+  height: 72px !important;
+  min-width: 72px !important;
+  max-width: 72px !important;
+  border-radius: 10px !important;
+}
+
+/* Imágenes en el chat: no se salen ni se montan sobre la burbuja */
+.caja-imagen {
+  max-width: 280px !important;
+  width: 100% !important;
+  margin: 8px 0 !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+.burbuja {
+  position: relative !important;
+  z-index: 2 !important;
+  clear: both !important;
+}
+
+.burbuja.ia .caja-imagen {
+  align-self: flex-start !important;
+}
+
+/* Separación clara entre mensajes para que no se monten */
+#chat {
+  gap: 16px !important;
+}
+
+#chat > .burbuja {
+  margin: 4px 0 !important;
+}
