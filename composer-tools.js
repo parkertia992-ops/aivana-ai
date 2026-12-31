@@ -349,12 +349,15 @@ botonWebActivo.addEventListener("click", () => {
     if (!boton || boton.disabled) return;
 
     const accion = boton.dataset.action;
-if (accion === "mas") {
+
+    if (accion === "mas") {
+  event.stopPropagation();
   const mas = menu.querySelector(".herramientas-mas");
-  if (mas) mas.hidden = !mas.hidden;
+  if (mas) {
+    mas.hidden = !mas.hidden;
+  }
   return;
 }
-  
 
     if (accion === "files") {
       selectorArchivos.click();
