@@ -2699,6 +2699,15 @@ document.addEventListener('DOMContentLoaded', () => {
   if (typeof window.aivanaNuevoChat === "function") window.aivanaNuevoChat();
   else document.getElementById("nuevo-chat")?.click();
 });
+
+            window.addEventListener("aivana-sync", () => {
+  try {
+    conversaciones = JSON.parse(localStorage.getItem("aivana_conversaciones") || "[]");
+    actualId = localStorage.getItem("aivana_actual") || null;
+    if (typeof mostrarConversacion === "function") mostrarConversacion();
+    if (typeof renderLista === "function") renderLista();
+  } catch {}
+});
 </script>
 </body>
 </html>
