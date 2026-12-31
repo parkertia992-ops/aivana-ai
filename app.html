@@ -263,7 +263,12 @@ USO DE SEPARADORES HORIZONTALES:
 - Ante la duda, no utilices un separador horizontal.
 `;
 
-
+const hayImagenesPrevias = conv.mensajes.some(m =>
+  m.archivos && m.archivos.some(a => a.imagen || a.mini || /\[Contenido de la imagen/i.test(a.texto || ""))
+);
+if (hayImagenesPrevias) {
+  sistema += "\n\nIMPORTANTE: El usuario ya te mostró imágenes en esta conversación. Sus descripciones están en los mensajes anteriores. Si te pregunta por ellas (cómo se ve, qué opinas, etc.), responde usando esa información. Nunca digas que no te pasó una foto si ya hay una descripción en el historial.";
+}
 function detectarRepo(texto) {
   const m = texto.match(/github\.com\/([\w.-]+)\/([\w.-]+)(?:\/tree\/([\w.-]+)(?:\/([^\s?#]*))?)?/i);
   if (!m) return null;
@@ -420,25 +425,21 @@ if (conv.repo && solicitaZipDrive) {
     const base = m.content ? m.content + "\n\n" : "";
 
        // Conserva las descripciones de imágenes anteriores para permitir preguntas de seguimiento.
-    if (i !== ultimo) {
-      const nombres = m.archivos.map(a => a.nombre).join(", ");
-
-      const imagenes = m.archivos.filter(a =>
-        a.imagen || a.mini || /\[Contenido de la imagen/i.test(a.texto || "")
-      );
-
-      const contextoImagenes = imagenes.map(a =>
-        `===== IMAGEN ADJUNTA ANTERIORMENTE: ${a.nombre} =====\n${a.texto || "La imagen se adjuntó, pero no hay una descripción guardada."}`
-      ).join("\n\n");
-
-      const referencia = `[Archivos adjuntados antes: ${nombres}. Ya los analizaste.]`;
-
-      return {
-        role: "user",
-        content: base + referencia + (contextoImagenes ? "\n\n" + contextoImagenes : "")
-      };
+   if (i !== ultimo) {
+  const nombres = m.archivos.map(a => a.nombre).join(", ");
+  const bloquesPrevios = m.archivos.map(a => {
+    const esImg = a.imagen || a.mini || /imagen|foto|png|jpg|jpeg|webp/i.test(a.nombre || "") || /\[Contenido de la imagen/i.test(a.texto || "");
+    if (esImg) {
+      return `===== IMAGEN QUE EL USUARIO TE MOSTRÓ ANTES: ${a.nombre} =====\n${a.texto || "El usuario adjuntó una imagen. Ya la viste y opinaste sobre ella."}\n===== FIN DE IMAGEN =====`;
     }
+    return `===== ARCHIVO ADJUNTO ANTERIOR: ${a.nombre} =====\n${a.texto || ""}\n===== FIN =====`;
+  }).join("\n\n");
 
+  return {
+    role: "user",
+    content: base + `[El usuario adjuntó antes: ${nombres}. Ya los viste.]\n\n` + bloquesPrevios
+  };
+}
     // Mensaje actual: se envía el contenido completo
     const bloques = m.archivos
       .map(a => `===== ARCHIVO ADJUNTO: ${a.nombre} =====\n${a.texto}\n===== FIN DE ${a.nombre} =====`)
@@ -452,9 +453,16 @@ if (conv.repo && solicitaZipDrive) {
 
   const chat  = document.getElementById("chat");
   const input = document.getElementById("mensaje");
+    input.addEventListener("focus", () => {
+  const chat = document.getElementById("chat");
+  if (chat) {
+    setTimeout(() => { chat.scrollTop = chat.scrollHeight; }, 100);
+  }
+});
   const lista = document.getElementById("lista-conversaciones");
 
   const CLAVE_CONV   = "aivana_conversaciones";
+    
   const CLAVE_ACTUAL = "aivana_actual";
 
   let conversaciones = [];
