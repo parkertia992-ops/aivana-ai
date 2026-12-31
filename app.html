@@ -1125,20 +1125,19 @@ const modeloDestino = esMate ? "openai/gpt-oss-120b" : VISION_MODELO;
     "Content-Type": "application/json",
     "Authorization": `Bearer ${esMate ? API_KEY : VISION_KEY}`
   },
-  body: JSON.stringify({
-    model: modeloDestino,
-    ...(esMate ? { reasoning_effort: window.pensarActivo ? "high" : "medium" } : {}),
-    messages: mensajes,
-    ...(forzarBusqueda && ronda < 3 && esMate
-      ? {
-          tools: HERRAMIENTAS,
-          tool_choice: ronda === 0
-            ? { type: "function", function: { name: "buscar_web" } }
-            : "auto"
-        }
-      : {})
-  })
-});
+body: JSON.stringify({
+  model: esMate ? "openai/gpt-oss-120b" : "gpt-6-luna",
+  reasoning_effort: window.pensarActivo ? "high" : "medium",
+  messages: mensajes,
+  ...(forzarBusqueda && ronda < 3
+    ? {
+        tools: HERRAMIENTAS,
+        tool_choice: ronda === 0
+          ? { type: "function", function: { name: "buscar_web" } }
+          : "auto"
+      }
+    : {})
+})
 
     if (!res.ok) {
       const detalle = await res.text();
