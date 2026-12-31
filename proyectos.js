@@ -253,37 +253,29 @@ new MutationObserver(() => {
     }
   }
 
-  function ponerBotonEnBarra() {
-    const aside = document.querySelector('aside.barra');
-    if (!aside || $('boton-proyectos')) return;
-    let bib = [...aside.querySelectorAll('*')].find(el =>
-      el.textContent.trim() === 'Biblioteca' &&
-      ![...el.children].some(h => h.textContent.trim() === 'Biblioteca'));
-    if (!bib) { console.warn('Proyectos: no encontré el botón Biblioteca'); return; }
-    while (bib.parentElement && bib.parentElement !== aside &&
-           bib.parentElement.textContent.trim() === 'Biblioteca') {
-      bib = bib.parentElement;
-    }
+function ponerBotonEnBarra() {
+  const aside = document.querySelector('aside.barra');
+  if (!aside || $('boton-proyectos')) return;
 
-    const nuevo = bib.cloneNode(true);
-    const originales = [bib, ...bib.querySelectorAll('*')];
-    const copias = [nuevo, ...nuevo.querySelectorAll('*')];
-    copias.forEach((el, i) => copiarEstilos(originales[i], el));
-
-    nuevo.removeAttribute('id');
-    nuevo.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-    nuevo.id = 'boton-proyectos';
-
-    const svg = nuevo.querySelector('svg');
-    if (svg) svg.innerHTML = ICONO_CARPETA;
-
-    const recorrer = document.createTreeWalker(nuevo, NodeFilter.SHOW_TEXT);
-    let nodo;
-    while ((nodo = recorrer.nextNode())) {
-      nodo.nodeValue = nodo.nodeValue.replace('Biblioteca', 'Proyectos');
-    }
-    bib.after(nuevo);
+  let bib = [...aside.querySelectorAll('*')].find(el =>
+    el.textContent.trim() === 'Biblioteca' &&
+    ![...el.children].some(h => h.textContent.trim() === 'Biblioteca'));
+  if (!bib) { console.warn('Proyectos: no encontré el botón Biblioteca'); return; }
+  while (bib.parentElement && bib.parentElement !== aside &&
+         bib.parentElement.textContent.trim() === 'Biblioteca') {
+    bib = bib.parentElement;
   }
+
+  const bloque = document.createElement('div');
+  bloque.className = 'av-bloque-proyectos';
+  bloque.innerHTML = `
+    <div class="av-titulo-proyectos">Proyectos</div>
+    <button type="button" id="boton-proyectos" class="av-nuevo-proyecto">
+      <span>+ Nuevo proyecto</span>
+    </button>
+  `;
+  bib.after(bloque);
+}
 
   // ---------- lista de proyectos en la barra (debajo de Proyectos) ----------
   function buscarFilaConversacion() {
