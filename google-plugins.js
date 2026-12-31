@@ -886,6 +886,7 @@ b.addEventListener('click', function(e) {
     avisar(p.nombre + ' llega en una siguiente etapa.');
   }
 });
+}
   function encabezado(grupo) {
     const div = document.createElement('div');
     div.className = 'pl-seccion';
