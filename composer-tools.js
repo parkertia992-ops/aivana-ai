@@ -187,6 +187,12 @@ document.body.appendChild(menu);
     }
   }, true);
 
+  if (boton.dataset.action === "mas") {
+  const mas = menu.querySelector(".herramientas-mas");
+  if (mas) mas.hidden = !mas.hidden;
+  return;
+}
+
   const funciones = document.createElement("div");
 
   funciones.id = "funciones-activas";
