@@ -927,7 +927,7 @@ body.biblioteca-abierta .entrada { display: none; }
 }
 
 .caja-imagen img {
-  width: 100%;
+  width: 80%;
   height: 100%;
   object-fit: cover;
   display: block;
