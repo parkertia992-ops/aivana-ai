@@ -132,30 +132,59 @@
   border-radius: 10px !important;
 }
 
-/* Imágenes en el chat: no se salen ni se montan sobre la burbuja */
-.caja-imagen {
-  max-width: 280px !important;
-  width: 100% !important;
-  margin: 8px 0 !important;
-  position: relative !important;
-  z-index: 1 !important;
-}
-
-.burbuja {
-  position: relative !important;
-  z-index: 2 !important;
-  clear: both !important;
-}
-
-.burbuja.ia .caja-imagen {
-  align-self: flex-start !important;
-}
-
-/* Separación clara entre mensajes para que no se monten */
+/* Chat: flujo limpio, sin solapamiento */
 #chat {
-  gap: 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  padding: 20px !important;
 }
 
 #chat > .burbuja {
-  margin: 4px 0 !important;
+  position: relative !important;
+  z-index: auto !important;
+  margin: 0 !important;
+  clear: both !important;
+}
+
+/* Imagen en el chat: contenida, no se sale */
+.burbuja .caja-imagen {
+  display: block !important;
+  width: 100% !important;
+  max-width: 260px !important;
+  height: auto !important;
+  aspect-ratio: auto !important;
+  margin: 8px 0 0 0 !important;
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 12px !important;
+}
+
+.burbuja .caja-imagen img {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 320px !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+
+/* Burbuja de IA con imagen: no se estira de más */
+.burbuja.ia {
+  max-width: min(70%, 400px) !important;
+  align-self: flex-start !important;
+}
+
+.burbuja.usuario {
+  max-width: 70% !important;
+  align-self: flex-end !important;
+}
+
+/* Miniatura al pegar: cuadradito chico */
+#adjuntos .chip-archivo.archivo-preview {
+  width: 64px !important;
+  height: 64px !important;
+  min-width: 64px !important;
+  max-width: 64px !important;
+  flex: 0 0 64px !important;
+  border-radius: 8px !important;
 }
