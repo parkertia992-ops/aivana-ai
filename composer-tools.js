@@ -187,11 +187,7 @@ document.body.appendChild(menu);
     }
   }, true);
 
-  if (boton.dataset.action === "mas") {
-  const mas = menu.querySelector(".herramientas-mas");
-  if (mas) mas.hidden = !mas.hidden;
-  return;
-}
+
 
   const funciones = document.createElement("div");
 
@@ -353,8 +349,12 @@ botonWebActivo.addEventListener("click", () => {
     if (!boton || boton.disabled) return;
 
     const accion = boton.dataset.action;
-
-    cerrarMenu();
+if (accion === "mas") {
+  const mas = menu.querySelector(".herramientas-mas");
+  if (mas) mas.hidden = !mas.hidden;
+  return;
+}
+  
 
     if (accion === "files") {
       selectorArchivos.click();
