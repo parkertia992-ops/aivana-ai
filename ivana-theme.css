@@ -2186,3 +2186,21 @@ body.sidebar-oculta #av-reabrir-sidebar,
 .herramientas-mas[hidden] {
   display: none !important;
 }
+
+#vista-proyectos .pro-cabecera {
+  background: transparent !important;
+  border-bottom: none !important;
+}
+
+#vista-proyectos .pro-btn {
+  background: #F2F5F8 !important;
+  border-color: #F2F5F8 !important;
+  color: #0C1725 !important;
+  font-weight: 600;
+}
+
+#vista-proyectos .pro-btn.secundario {
+  background: transparent !important;
+  border-color: #8AA4BF !important;
+  color: #E5ECF4 !important;
+}
