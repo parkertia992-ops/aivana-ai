@@ -263,12 +263,7 @@ USO DE SEPARADORES HORIZONTALES:
 - Ante la duda, no utilices un separador horizontal.
 `;
 
-const hayImagenesPrevias = conv.mensajes.some(m =>
-  m.archivos && m.archivos.some(a => a.imagen || a.mini || /\[Contenido de la imagen/i.test(a.texto || ""))
-);
-if (hayImagenesPrevias) {
-  sistema += "\n\nIMPORTANTE: El usuario ya te mostró imágenes en esta conversación. Sus descripciones están en los mensajes anteriores. Si te pregunta por ellas (cómo se ve, qué opinas, etc.), responde usando esa información. Nunca digas que no te pasó una foto si ya hay una descripción en el historial.";
-}
+
 function detectarRepo(texto) {
   const m = texto.match(/github\.com\/([\w.-]+)\/([\w.-]+)(?:\/tree\/([\w.-]+)(?:\/([^\s?#]*))?)?/i);
   if (!m) return null;
@@ -373,6 +368,12 @@ function mensajesParaAPI(conv) {
   const resumenes = JSON.parse(localStorage.getItem("aivana_resumenes") || "[]");
   if (resumenes.length) {
     sistema += "\n\nCONTEXTO DE CONVERSACIONES ANTERIORES (úsalo con naturalidad, no lo menciones como lista):\n";
+      const hayImagenesPrevias = conv.mensajes.some(m =>
+  m.archivos && m.archivos.some(a => a.imagen || a.mini || /\[Contenido de la imagen/i.test(a.texto || ""))
+);
+if (hayImagenesPrevias) {
+  sistema += "\n\nIMPORTANTE: El usuario ya te mostró imágenes en esta conversación. Sus descripciones están en los mensajes anteriores. Si te pregunta por ellas (cómo se ve, qué opinas, etc.), responde usando esa información. Nunca digas que no te pasó una foto si ya hay una descripción en el historial.";
+}
     sistema += resumenes.slice(-5).map(r => "- " + r).join("\n");
   }
 } catch {}
