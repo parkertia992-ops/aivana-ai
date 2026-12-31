@@ -782,7 +782,50 @@ if (!resp.ok) return resp;
     if (p.github && localStorage.getItem('aivana_github_token')) return ['Conectado', true];
     return ['Próximamente', false];
   }
+function mostrarDetalle(p, det) {
+  // Quitar modal anterior si existe
+  document.getElementById('pl-detalle-modal')?.remove();
 
+  const modal = document.createElement('div');
+  modal.id = 'pl-detalle-modal';
+  modal.style.cssText = `
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(0,0,0,.55); display: flex;
+    align-items: center; justify-content: center;
+    padding: 16px;
+  `;
+
+  const caja = document.createElement('div');
+  caja.style.cssText = `
+    background: #111; color: #fff; border-radius: 16px;
+    max-width: 520px; width: 100%; max-height: 85vh;
+    overflow: auto; padding: 20px 22px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.4);
+  `;
+
+  caja.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0;font-size:1.25rem">${p.nombre}</h3>
+      <button type="button" id="pl-detalle-cerrar" style="background:none;border:0;color:#aaa;font-size:1.4rem;cursor:pointer">✕</button>
+    </div>
+    <p style="line-height:1.5;margin:0 0 14px">${det.para}</p>
+    <strong style="display:block;margin-bottom:6px">Qué puedes hacer</strong>
+    <ul style="margin:0 0 14px;padding-left:20px;line-height:1.45">
+      ${det.funciones.map(f => `<li>${f}</li>`).join('')}
+    </ul>
+    <p style="line-height:1.5;margin:0;color:#ccc">${det.mas}</p>
+  `;
+
+  modal.appendChild(caja);
+  document.body.appendChild(modal);
+
+  const cerrar = () => modal.remove();
+  modal.addEventListener('click', e => { if (e.target === modal) cerrar(); });
+  caja.querySelector('#pl-detalle-cerrar').addEventListener('click', cerrar);
+  document.addEventListener('keydown', function esc(e) {
+    if (e.key === 'Escape') { cerrar(); document.removeEventListener('keydown', esc); }
+  });
+}
   function tarjeta(p, conectado) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -806,15 +849,23 @@ if (!resp.ok) return resp;
     b.append(logo(p), info);
 
     b.addEventListener('click', () => {
-      if (p.grupo === 'google') {
-        if (googleConectado()) avisar(`Listo. Pídeme algo de ${p.nombre} y lo hago.`);
-        else conectarGoogle();
-      } else if (p.github) {
-        avisar('GitHub ya funciona desde Proyectos.');
-      } else {
-        avisar(`${p.nombre} llega en una siguiente etapa.`);
-      }
-    });
+  const det = DETALLES[p.nombre];
+
+  if (det) {
+    mostrarDetalle(p, det);
+    return;
+  }
+
+  // Comportamiento anterior si no hay detalle
+  if (p.grupo === 'google') {
+    if (googleConectado()) avisar(`Listo. Pídeme algo de ${p.nombre} y lo hago.`);
+    else conectarGoogle();
+  } else if (p.github) {
+    avisar('GitHub ya funciona desde Proyectos.');
+  } else {
+    avisar(`${p.nombre} llega en una siguiente etapa.`);
+  }
+});
     return b;
   }
 
