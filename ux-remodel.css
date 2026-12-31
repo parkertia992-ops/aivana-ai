@@ -121,3 +121,67 @@
   }
 }
 
+/* 1. Mensaje enviado: entra suave, no de golpe */
+@keyframes msgEntra {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.burbuja {
+  animation: msgEntra 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* 2. Barra al escribir: pulso calmado */
+@keyframes barraEscribe {
+  0%, 100% { box-shadow: 0 8px 32px rgba(0,0,0,.28); }
+  50%      { box-shadow: 0 8px 32px rgba(138,180,248,.12); }
+}
+.entrada:focus-within {
+  animation: barraEscribe 1.6s ease-in-out infinite;
+}
+
+/* 3. Grabar audio: el botón crece suave al activarse */
+@keyframes micActiva {
+  from { transform: scale(0.85); opacity: 0.6; }
+  to   { transform: scale(1); opacity: 1; }
+}
+.entrada.grabando #microfono,
+.entrada.grabando #enviar,
+.entrada.grabando #voz-cancelar {
+  animation: micActiva 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.entrada.grabando {
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+/* 4. Menú Bajo/Medio/Alto: aparece con fade + scale */
+@keyframes menuAparece {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+#menu-razonamiento,
+.menu-herramientas.abierto {
+  animation: menuAparece 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* 5. Nueva conversación, biblioteca, proyectos, plugins: fade rápido */
+@keyframes vistaEntra {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+#chat,
+#vista-biblioteca,
+#pb-pantalla,
+#pl-pantalla,
+#vista-proyectos {
+  animation: vistaEntra 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Botones de la barra: micro-feedback al pulsar */
+.av-btn-nuevo-destacado:active,
+#abrir-biblioteca:active,
+#boton-proyectos:active,
+#abrir-plugins:active,
+.av-nuevo-proyecto:active {
+  transform: scale(0.97);
+  transition: transform 0.1s ease;
+}
