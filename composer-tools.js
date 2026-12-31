@@ -34,18 +34,24 @@
   menu.className = "menu-herramientas";
 
 menu.innerHTML = `
-  <div class="herramientas-atajos menu-simple">
+  <div class="menu-lista">
     <button type="button" data-action="files">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-      <span>Archivos / Imágenes</span>
-    </button>
-    <button type="button" data-action="plugins">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-      <span>Plugins</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <span>Subir un archivo</span>
     </button>
     <button type="button" data-action="mas">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
-      <span>Más</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>
+      <span>Habilidades</span>
+      <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <button type="button" data-action="plugins">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>Agregar conector</span>
+    </button>
+    <button type="button" data-action="library">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      <span>Archivos</span>
+      <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg>
     </button>
   </div>
   <div class="herramientas-mas" hidden>
@@ -53,7 +59,6 @@ menu.innerHTML = `
     <button type="button" data-action="research">${ICONOS.investigacion}<span>Investigar</span></button>
     <button type="button" data-action="reasoning">${ICONOS.cerebro}<span>Pensar</span></button>
     <button type="button" data-action="github">${ICONOS.github}<span>GitHub</span></button>
-    <button type="button" data-action="library">${ICONOS.biblioteca}<span>Biblioteca</span></button>
     <button type="button" data-action="image">${ICONOS.imagen}<span>Generar imagen</span></button>
   </div>
 `;
