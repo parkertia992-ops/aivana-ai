@@ -95,3 +95,28 @@
   background: #2a2b30;
   color: #e8e8ea;
 }
+
+#nuevo-chat-movil {
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: #2a2b30;
+  color: #c0c0c8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+#nuevo-chat-movil:hover {
+  background: #35363a;
+  color: #e8e8ea;
+}
+
+@media (min-width: 769px) {
+  #nuevo-chat-movil {
+    display: none;
+  }
+}
