@@ -47,6 +47,55 @@
     { nombre: 'ChatGPT', grupo: 'otros', color: '#10A37F', icono: 'openai', desc: 'IA de OpenAI' }
   ];
 
+const DETALLES = {
+  'Gmail': {
+    para: 'Gmail se conecta a tu correo para que puedas pedirle cosas a Aivana con tus propias palabras. No tienes que abrir la bandeja, buscar el hilo ni copiar y pegar. Le dices qué necesitas y ella lo busca, lo lee o lo envía.',
+    funciones: [
+      'Buscar correos por persona, asunto o fecha',
+      'Leer el contenido de un mensaje sin salir del chat',
+      'Enviar correos redactados con lo que le dictas',
+      'Responder un hilo que ya existe'
+    ],
+    mas: 'Sirve para el día a día: “búscame lo que me mandó el banco”, “respóndele a Carlos que sí puedo”, “¿qué correos nuevos tengo de trabajo?”. Aivana usa tu cuenta real, así que lo que envía sale de ti. No inventa direcciones ni manda nada sin que se lo pidas.'
+  },
+  'Google Drive': {
+    para: 'Drive te deja buscar y crear documentos sin salir de la conversación. Si tienes un archivo perdido entre carpetas, se lo describes y ella lo encuentra. Si necesitas un doc nuevo con notas o un resumen, lo crea directo en tu Drive.',
+    funciones: [
+      'Buscar archivos por nombre o contenido',
+      'Crear documentos de texto con lo que le pidas',
+      'Subir un ZIP de un repositorio cuando lo necesites'
+    ],
+    mas: 'Es útil cuando estás en medio de algo y no quieres cambiar de pestaña. “Búscame el contrato de marzo”, “crea un doc con estas ideas”, “súbeme este proyecto a Drive”. Todo queda en tu cuenta, con tu nombre, listo para abrirlo después.'
+  },
+  'Google Calendar': {
+    para: 'Calendar muestra tus eventos y te deja crear otros desde el chat. Preguntas qué tienes hoy o esta semana y te lo dice. Si quieres agendar algo, le das fecha, hora y con quién, y lo pone en tu calendario.',
+    funciones: [
+      'Listar lo que tienes hoy, mañana o esta semana',
+      'Crear un evento con fecha, hora y descripción',
+      'Revisar si tienes algo a una hora concreta'
+    ],
+    mas: 'Evita abrir la app solo para mirar. “¿Qué tengo el viernes?”, “agéndame llamada con Luis a las 4”, “¿estoy libre mañana a las 10?”. El evento queda guardado como si lo hubieras creado tú.'
+  },
+  'Google Sheets': {
+    para: 'Sheets lee tus hojas de cálculo para que no tengas que abrirlas y buscar a mano. Le pides un dato, un resumen o una fila y te lo trae. Sirve para ventas, inventarios, listas o cualquier tabla que ya tengas.',
+    funciones: [
+      'Leer filas o columnas de una hoja',
+      'Buscar un valor concreto',
+      'Resumir números o listas'
+    ],
+    mas: 'Cuando la hoja es larga, preguntar es más rápido que desplazarse. “¿Cuánto vendimos en mayo?”, “búscame el cliente Pérez”, “resúmeme los gastos de la hoja”. Aivana lee lo que hay, no inventa cifras.'
+  },
+  'Google Tareas': {
+    para: 'Tareas lista lo que tienes pendiente y te deja agregar cosas nuevas sin abrir la app. Le dices qué hay que hacer y lo anota. Si quieres ver qué te falta, te lo muestra.',
+    funciones: [
+      'Ver tareas pendientes',
+      'Agregar una tarea con tus palabras',
+      'Marcar una como hecha'
+    ],
+    mas: 'Para lo rápido del día. “Agrégame pagar la luz”, “¿qué tareas tengo?”, “marca como hecha la de llamar al taller”. Queda en tu lista real de Google, no en una nota suelta del chat.'
+  }
+};
+  
   // ===== UTILIDADES =====
   const pad = n => String(n).padStart(2, '0');
   const aFechaTexto = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
