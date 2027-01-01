@@ -285,6 +285,13 @@ accionesRapidas.innerHTML = `
 `;
 
 entrada.insertAdjacentElement("afterend", accionesRapidas);
+
+accionesRapidas.addEventListener("click", event => {
+  const boton = event.target.closest("[data-action]");
+  if (!boton || boton.disabled) return;
+
+  activarFuncion(boton.dataset.action);
+});
 function posicionarMenu() {
   const rect = botonMas.getBoundingClientRect();
   menu.style.position = "fixed";
