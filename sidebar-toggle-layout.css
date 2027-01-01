@@ -223,3 +223,24 @@ body.sidebar-oculta #av-reabrir-sidebar {
     display: none !important;
   }
 }
+@media (min-width: 769px) {
+  body.sidebar-oculta #btn-cerrar-sidebar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 42px !important;
+    height: 42px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    flex: 0 0 42px !important;
+  }
+
+  body.sidebar-oculta #av-reabrir-sidebar {
+    display: none !important;
+  }
+
+  body.sidebar-oculta .av-sidebar-top {
+    justify-content: center !important;
+    padding: 4px 0 16px !important;
+  }
+}
