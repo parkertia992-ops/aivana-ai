@@ -52,7 +52,10 @@
       "--av-bienvenida-top",
       `${posicionMensaje}px`
     );
-
+document.body.style.setProperty(
+  "--av-entrada-top",
+  `${rectEntrada.top}px`
+);
     if (acciones) {
       const alturaAcciones = acciones.getBoundingClientRect().height;
 
