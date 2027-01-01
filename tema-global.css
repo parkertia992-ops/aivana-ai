@@ -657,3 +657,12 @@ body.sidebar-oculta .barrra {
   background: transparent !important;
   border: none !important;
 }
+
+.barra button.av-btn-recientes > span {
+  color: #D4D4D8 !important;
+}
+
+.barra button.av-btn-recientes > svg {
+  color: #D4D4D8 !important;
+  stroke: currentColor !important;
+}
