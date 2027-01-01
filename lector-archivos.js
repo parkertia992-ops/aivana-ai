@@ -335,9 +335,56 @@ if (contenedor.parentElement !== compositor) {
       for (const f of files) {
         try {
 const procesado = await procesarArchivo(f);
-if (procesado) archivosPendientes.push(procesado);
+
+if (!procesado) continue;
+
+const sesion = await window.aivanaSupabase?.auth?.getSession();
+const token = sesion?.data?.session?.access_token;
+
+if (!token) {
+  throw new Error('Tu sesión ha caducado. Inicia sesión nuevamente.');
+}
+
+const registro = await fetch(
+  '/.netlify/functions/registrar-archivo',
+  {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + token
+    }
+  }
+);
+
+const datosRegistro = await registro.json().catch(() => ({}));
+
+if (!registro.ok || !datosRegistro.ok) {
+  if (registro.status === 429 && datosRegistro.quota) {
+    const errorCuota = new Error(
+      'Has agotado tu cuota de procesamiento de archivos.'
+    );
+
+    errorCuota.status = 429;
+    errorCuota.quota = datosRegistro.quota;
+
+    throw errorCuota;
+  }
+
+  throw new Error(
+    datosRegistro.error || 'No se pudo registrar el procesamiento del archivo.'
+  );
+}
+
+archivosPendientes.push(procesado);
 } catch (err) {
-alert('No se pudo leer ' + f.name + ': ' + err.message);
+  if (err.status === 429 && err.quota) {
+    if (typeof mostrarAvisoCuota === 'function') {
+      mostrarAvisoCuota(err.quota);
+    } else {
+      alert(err.message);
+    }
+  } else {
+    alert('No se pudo leer ' + f.name + ': ' + err.message);
+  }
 }
 }
 renderizarChips();
