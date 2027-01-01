@@ -2115,10 +2115,10 @@ async function reservarCuota(usuario, env, featureCode) {
         Authorization: 'Bearer ' + usuario.token,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        p_feature_code: featureCode,
-        p_amount: 1
-      })
+     body: JSON.stringify({
+  p_feature: featureCode,
+  p_amount: 1
+})
     }
   );
 
