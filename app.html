@@ -904,7 +904,8 @@ renombrar.addEventListener("click", (e) => {
       </button>
     </div>
   `;
-
+fondo.appendChild(panel);
+document.body.appendChild(fondo);
 fondo.addEventListener("click", function(e) {
   e.stopPropagation();
 }, true);
