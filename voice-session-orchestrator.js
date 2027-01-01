@@ -44,6 +44,8 @@ const VAD_MIN_SPEECH_MS = 280;
 .av-call-trigger {
   position: relative;
   flex: 0 0 36px;
+  grid-area: enviar !important;
+  justify-self: center;
   width: 36px;
   height: 36px;
   display: grid;
