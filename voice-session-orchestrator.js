@@ -52,8 +52,8 @@ const VAD_MIN_SPEECH_MS = 280;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  color: #71717a;
-  background: transparent;
+   color: #ffffff;
+  background: #4ECDC4;
   box-shadow: none;
   cursor: pointer;
   z-index: 30;
@@ -812,7 +812,13 @@ callTimer = setTimeout(() => {
     trigger.title = "Llamada de voz";
     trigger.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4"/></svg>';
 
-    composer.appendChild(trigger);
+    const sendButton = composer.querySelector("#enviar");
+
+if (sendButton) {
+  sendButton.insertAdjacentElement("afterend", trigger);
+} else {
+  composer.appendChild(trigger);
+}
 
     trigger.addEventListener("click", openSession);
 
