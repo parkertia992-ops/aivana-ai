@@ -1116,10 +1116,11 @@ conv = {
   recortado: !!a.recortado
 }))
     });
-    guardar();
-    renderLista();
-    input.value = "";
-    ajustarAltura();
+   guardar();
+renderLista();
+input.value = "";
+input.dispatchEvent(new Event("input", { bubbles: true }));
+ajustarAltura();
 
 window.aivanaVisualesTemporales = [];
    const burbujaIA = agregarBurbuja("", "ia");
