@@ -3029,23 +3029,6 @@ if (!respuesta.ok) {
 <script src="luna-funciones.js"></script>
 
         <script>
-document.addEventListener('DOMContentLoaded', () => {
-  const sidebar = document.querySelector('aside.barra');
-  const btnCerrar = document.getElementById('btn-cerrar-sidebar');
-  const btnAbrir = document.getElementById('av-reabrir-sidebar');
-
-  if (!sidebar || !btnCerrar) return;
-
-  const alternar = () => {
-    const cerrada = sidebar.classList.toggle('barra-plegada');
-    document.body.classList.toggle('sidebar-oculta', cerrada);
-  };
-
-  btnCerrar.addEventListener('click', alternar);
-  if (btnAbrir) btnAbrir.addEventListener('click', alternar);
-});
-</script>
-        <script>
 // Resume la conversación actual al crear una nueva y la deja precargada
 (function () {
   const CLAVE = "aivana_resumenes";
