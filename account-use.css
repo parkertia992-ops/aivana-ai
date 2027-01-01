@@ -1,0 +1,249 @@
+#cuenta-usuario {
+  position: relative;
+  width: 100%;
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,.07);
+}
+
+#cuenta-usuario[hidden] {
+  display: none !important;
+}
+
+#cuenta-usuario-boton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #e5e7eb;
+  text-align: left;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+}
+
+#cuenta-usuario-boton:hover,
+#cuenta-usuario-boton[aria-expanded="true"] {
+  background: rgba(255,255,255,.055);
+  border-color: rgba(255,255,255,.06);
+}
+
+.cuenta-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 37px;
+  height: 37px;
+  flex: 0 0 37px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #35465a;
+  color: #f1f5f9;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: .02em;
+}
+
+.cuenta-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cuenta-identidad {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+
+.cuenta-identidad strong {
+  overflow: hidden;
+  color: #f1f4f8;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cuenta-identidad span {
+  overflow: hidden;
+  color: #929eac;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cuenta-flecha {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  color: #8995a3;
+  transition: transform .18s ease;
+}
+
+#cuenta-usuario-boton[aria-expanded="true"] .cuenta-flecha {
+  transform: rotate(180deg);
+}
+
+#cuenta-usuario-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  left: 0;
+  z-index: 10020;
+  padding: 13px;
+  border: 1px solid #343b45;
+  border-radius: 13px;
+  background: #202832;
+  box-shadow: 0 12px 35px rgba(0,0,0,.34);
+  animation: cuenta-menu-entrada .18s ease both;
+}
+
+#cuenta-usuario-menu[hidden] {
+  display: none !important;
+}
+
+.cuenta-menu-identidad {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 3px 2px 12px;
+}
+
+.cuenta-menu-textos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+}
+
+.cuenta-menu-textos strong {
+  overflow: hidden;
+  color: #f1f4f8;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cuenta-menu-textos span {
+  overflow: hidden;
+  color: #9ca8b5;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cuenta-menu-separador {
+  height: 1px;
+  margin: 0 0 9px;
+  background: rgba(255,255,255,.08);
+}
+
+#cuenta-cerrar-sesion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 39px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #e1e5ea;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease;
+}
+
+#cuenta-cerrar-sesion:hover {
+  background: rgba(255,255,255,.065);
+  color: #fff;
+}
+
+#cuenta-cerrar-sesion:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+#cuenta-cerrar-sesion svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  color: #aab5c2;
+}
+
+#cuenta-estado {
+  margin: 8px 2px 0;
+  color: #e7a5a5;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+@keyframes cuenta-menu-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 769px) {
+  body.sidebar-oculta #cuenta-usuario {
+    padding-top: 10px;
+  }
+
+  body.sidebar-oculta #cuenta-usuario-boton {
+    justify-content: center;
+    padding: 7px 0;
+  }
+
+  body.sidebar-oculta .cuenta-identidad,
+  body.sidebar-oculta .cuenta-flecha {
+    display: none;
+  }
+
+  body.sidebar-oculta #cuenta-usuario-menu {
+    right: auto;
+    bottom: 0;
+    left: calc(100% + 10px);
+    width: 245px;
+  }
+}
+
+@media (max-width: 768px) {
+  #cuenta-usuario {
+    margin-top: auto;
+    padding-top: 10px;
+    padding-bottom: max(4px, env(safe-area-inset-bottom));
+  }
+
+  #cuenta-usuario-menu {
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cuenta-usuario-boton,
+  .cuenta-flecha,
+  #cuenta-cerrar-sesion,
+  #cuenta-usuario-menu {
+    transition: none !important;
+    animation: none !important;
+  }
+}
