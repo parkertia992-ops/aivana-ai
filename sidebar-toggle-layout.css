@@ -480,3 +480,16 @@ body.sidebar-oculta #av-reabrir-sidebar {
     display: none !important;
   }
 }
+
+@media (min-width: 769px) {
+  .barra #titulo-del-asidebar,
+  .barra #titulo-del-asidebar span {
+    color: #f1f4f8 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .barra #titulo-del-asidebar {
+    font-weight: 700 !important;
+  }
+}
