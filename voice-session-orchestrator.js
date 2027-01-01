@@ -32,7 +32,8 @@ let monitorFrame = null;
 let speechStartedAt = 0;
 let lastVoiceAt = 0;
 let recordingPromise = null;
-
+let callTimer = null;
+const CALL_LIMIT_MS = 20 * 60 * 1000;
 const VAD_THRESHOLD = 0.025;
 const VAD_SILENCE_MS = 850;
 const VAD_MIN_SPEECH_MS = 280;
@@ -352,6 +353,10 @@ function stopTracks() {
   }
 
   function closeSession() {
+    if (callTimer !== null) {
+  clearTimeout(callTimer);
+  callTimer = null;
+}
     sessionId++;
     active = false;
     processing = false;
@@ -366,7 +371,57 @@ function stopTracks() {
       trigger.disabled = false;
     }
   }
+function showTimeLimitNotice() {
+  document.getElementById("av-call-limit-notice")?.remove();
 
+  const backdrop = document.createElement("div");
+  backdrop.id = "av-call-limit-notice";
+  backdrop.style.cssText = `
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(20,20,24,.58);
+  `;
+
+  const panel = document.createElement("div");
+  panel.style.cssText = `
+    width: min(420px, 100%);
+    padding: 24px;
+    border-radius: 16px;
+    background: #e4e4e7;
+    color: #27272a;
+    box-shadow: 0 18px 60px rgba(0,0,0,.25);
+    font-family: Inter, Arial, sans-serif;
+    text-align: center;
+  `;
+
+  const message = document.createElement("p");
+  message.textContent = "Lo siento, pero se acabaron tus 20 minutos de llamada.";
+  message.style.cssText = "margin:0;font-size:15px;line-height:1.5;";
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Entendido";
+  button.style.cssText = `
+    margin-top: 20px;
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #3f3f46;
+    color: white;
+    cursor: pointer;
+  `;
+
+  button.addEventListener("click", () => backdrop.remove());
+
+  panel.append(message, button);
+  backdrop.appendChild(panel);
+  document.body.appendChild(backdrop);
+}
   function createInterface() {
     if (overlay) return;
 
@@ -726,8 +781,17 @@ recorder = null;
   createInterface();
   overlay.classList.add("av-open");
 
-  setStatus("Conectando micrófono…");
-  beginRecording();
+ setStatus("Conectando micrófono…");
+beginRecording();
+
+const current = sessionId;
+
+callTimer = setTimeout(() => {
+  if (!active || current !== sessionId) return;
+
+  closeSession();
+  showTimeLimitNotice();
+}, CALL_LIMIT_MS);
 }
   function install() {
     const composer = document.querySelector(CONFIG.composer);
