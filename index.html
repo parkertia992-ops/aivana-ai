@@ -4,22 +4,70 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#e8e8e8">
   <title>Iniciar sesión · Aivana AI</title>
+  <link rel="icon" type="image/png" href="/aivana-favicon-32.png">
   <link rel="stylesheet" href="acceso.css">
 </head>
 <body>
   <main id="login-pantalla">
-    <div class="login-caja">
-      <div class="login-marca">Aivana AI</div>
-      <p class="login-texto">Inicia sesión para continuar.</p>
+    <section class="login-caja" aria-labelledby="login-titulo">
+      <header class="login-encabezado">
+        <div class="login-marca">
+          <img src="/aivana-logo-64.png" alt="" class="login-logo">
+          <span>Aivana AI</span>
+        </div>
 
-      <button id="login-google" class="login-boton" type="button" disabled>
-        Continuar con Google
-      </button>
+        <h1 id="login-titulo">Iniciar sesión</h1>
+        <p class="login-texto">Accede a tu cuenta de Aivana.</p>
+      </header>
 
-      <p id="login-msg" class="login-msg">Comprobando sesión...</p>
-    </div>
+      <div class="login-contenido">
+        <button id="login-google" class="login-google" type="button" disabled>
+          <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.72 7.18l7.62 5.91c4.45-4.11 7.14-10.17 7.14-17.56Z"/>
+            <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19Z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.89l-7.62-5.91c-2.12 1.42-4.84 2.26-8.28 2.26-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/>
+          </svg>
+          <span>Continuar con Google</span>
+        </button>
+
+        <div class="login-separador">
+          <span>o continúa con tu correo</span>
+        </div>
+
+        <form id="login-form" novalidate>
+          <label for="login-email">Correo electrónico</label>
+          <input
+            id="login-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="tu@correo.com"
+            required
+          >
+
+          <label for="login-password">Contraseña</label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Tu contraseña"
+            required
+          >
+
+          <button id="login-submit" class="login-submit" type="submit" disabled>
+            Iniciar sesión
+          </button>
+        </form>
+
+        <p id="login-msg" class="login-msg" role="status" aria-live="polite">
+          Comprobando sesión...
+        </p>
+      </div>
+    </section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
