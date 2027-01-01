@@ -16,10 +16,19 @@
     }
   );
 
-  const boton = document.getElementById('login-google');
+  const botonGoogle = document.getElementById('login-google');
+  const formulario = document.getElementById('login-form');
+  const botonLogin = document.getElementById('login-submit');
+  const email = document.getElementById('login-email');
+  const password = document.getElementById('login-password');
   const mensaje = document.getElementById('login-msg');
 
   let redirigiendo = false;
+
+  function mostrarMensaje(texto, esError = false) {
+    mensaje.textContent = texto;
+    mensaje.classList.toggle('error', esError);
+  }
 
   function abrirAplicacion() {
     if (redirigiendo) return;
@@ -39,8 +48,9 @@
         return;
       }
 
-      boton.disabled = false;
-      mensaje.textContent = '';
+      botonGoogle.disabled = false;
+      botonLogin.disabled = false;
+      mostrarMensaje('');
 
       sb.auth.onAuthStateChange((evento, session) => {
         if (session && (
@@ -53,14 +63,16 @@
 
     } catch (error) {
       console.error('[Aivana Login]', error);
-      mensaje.textContent = 'No se pudo comprobar tu sesión. Recarga la página.';
-      boton.disabled = true;
+      mostrarMensaje('No se pudo comprobar tu sesión. Recarga la página.', true);
+      botonGoogle.disabled = true;
+      botonLogin.disabled = true;
     }
   }
 
-  boton.addEventListener('click', async () => {
-    boton.disabled = true;
-    mensaje.textContent = 'Abriendo Google...';
+  botonGoogle.addEventListener('click', async () => {
+    botonGoogle.disabled = true;
+    botonLogin.disabled = true;
+    mostrarMensaje('Abriendo Google...');
 
     try {
       const { error } = await sb.auth.signInWithOAuth({
@@ -76,9 +88,41 @@
       if (error) throw error;
 
     } catch (error) {
-      console.error('[Aivana Login]', error);
-      mensaje.textContent = 'No se pudo iniciar sesión: ' + error.message;
-      boton.disabled = false;
+      console.error('[Aivana Login Google]', error);
+      mostrarMensaje('No se pudo iniciar sesión con Google. Inténtalo nuevamente.', true);
+      botonGoogle.disabled = false;
+      botonLogin.disabled = false;
+    }
+  });
+
+  formulario.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+
+    const correo = email.value.trim();
+    const clave = password.value;
+
+    if (!correo || !clave) {
+      mostrarMensaje('Escribe tu correo y contraseña.', true);
+      return;
+    }
+
+    botonGoogle.disabled = true;
+    botonLogin.disabled = true;
+    mostrarMensaje('Verificando tus credenciales...');
+
+    try {
+      const { error } = await sb.auth.signInWithPassword({
+        email: correo,
+        password: clave
+      });
+
+      if (error) throw error;
+
+    } catch (error) {
+      console.error('[Aivana Login Email]', error);
+      mostrarMensaje('No se pudo iniciar sesión. Comprueba tu correo y contraseña.', true);
+      botonGoogle.disabled = false;
+      botonLogin.disabled = false;
     }
   });
 
