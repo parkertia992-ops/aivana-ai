@@ -726,6 +726,14 @@ function agregarBurbuja(texto, tipo, markdown = false, archivos = []) {
         const titulo = document.createElement("span");
         titulo.textContent = c.titulo;
 
+             const renombrar = document.createElement("button");
+        renombrar.type = "button";
+        renombrar.className = "item-conv-renombrar";
+        renombrar.dataset.renombrarChat = c.id;
+        renombrar.textContent = "✎";
+        renombrar.title = "Cambiar nombre";
+        renombrar.setAttribute("aria-label", "Cambiar nombre del chat");
+
         const borrar = document.createElement("button");
         borrar.textContent = "×";
         borrar.title = "Eliminar";
@@ -740,7 +748,7 @@ function agregarBurbuja(texto, tipo, markdown = false, archivos = []) {
           mostrarConversacion();
         });
 
-        item.append(titulo, borrar);
+        item.append(titulo, renombrar, borrar);
         lista.appendChild(item);
       });
   }
