@@ -673,14 +673,33 @@ const esImagen = adjuntos.length === 0 &&
   (window.aivanaImagenActiva === true || PATRON_IMAGEN.test(texto));
 
 window.aivanaImagenActiva = false;
+
+       const esAnalisisImagen =
+  window.aivanaAnalizarImagenActiva === true;
+
+if (
+  esAnalisisImagen &&
+  !adjuntos.some(a => a.fuente)
+) {
+  alert("Primero adjunta la imagen que quieres analizar.");
+  return;
+}
+
+window.aivanaAnalizarImagenActiva = false;
+
+if (esAnalisisImagen) {
+  window.aivanaInstruccionHerramienta =
+    "El usuario ha seleccionado explícitamente ANALIZAR IMAGEN. " +
+    "Utiliza la descripción visual del archivo adjunto para responder " +
+    "a su petición. Analiza sus detalles y no inventes elementos que no aparecen.";
+}
 const permitirBusquedaWeb =
   window.aivanaBuscarActivo === true;
 
 window.aivanaBuscarActivo = false;
 
 const esInvestigacion =
-  window.aivanaInvestigacionActiva === true &&
-  permitirBusquedaWeb;
+  window.aivanaInvestigacionActiva === true;
 
 if (
   esInvestigacion &&
