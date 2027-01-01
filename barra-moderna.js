@@ -73,7 +73,15 @@ const SVG_ABRIR = `
       btnRecientes.type = 'button';
       btnRecientes.className = 'av-btn-recientes';
       btnRecientes.title = 'Mostrar u ocultar conversaciones';
-      btnRecientes.innerHTML = `<span>Recientes</span>${SVG_FLECHA}`;
+     btnRecientes.innerHTML = `
+    <svg class="av-icon-recientes" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/>
+    <path d="M3 3v5h5"/>
+    <path d="M12 7v5l3 2"/>
+  </svg>
+  <span>Recientes</span>
+  ${SVG_FLECHA}
+`;
 
       filaConv.replaceWith(btnRecientes);
 
