@@ -343,7 +343,13 @@ alert('No se pudo leer ' + f.name + ': ' + err.message);
 renderizarChips();
 nuestroInput.value = '';
 });
-document.addEventListener('click', e => {
+    document.addEventListener('click', e => {
+
+
+  if (e.target.closest('#aivana-modal-renombrar')) {
+    return;
+  }
+
   const esClip = e.target.closest(
     'button[id*="clip"], button[id*="archivo"], label[for*="archivo"], input[type="file"]:not(#selector-archivos)'
   );
