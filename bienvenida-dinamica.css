@@ -1,9 +1,34 @@
-
 body:not(:has(#chat > *))::after {
-top: var(--av-bienvenida-top, calc(38% - 20px)) !important;
+  top: var(--av-bienvenida-top, calc(38% - 20px)) !important;
   transform: translate(-50%, -100%) !important;
 }
 
 .entrada.grabando #boton-web-activo {
   display: none !important;
+}
+
+@media (max-width: 768px) {
+  body:not(:has(#chat > *))::after {
+    top: var(--av-bienvenida-top, 50%) !important;
+    left: 50% !important;
+    width: calc(100vw - 24px) !important;
+    transform: translate(-50%, -50%) !important;
+    text-align: center !important;
+    font-size: 23px !important;
+  }
+
+  body:not(:has(#chat > *)) .acciones-rapidas {
+    top: var(--av-acciones-top, 35%) !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    transform: none !important;
+    align-items: flex-start !important;
+    gap: 5px !important;
+  }
+
+  body:not(:has(#chat > *)) .acciones-rapidas button {
+    min-height: 36px !important;
+    font-size: 14px !important;
+  }
 }
