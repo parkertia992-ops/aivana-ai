@@ -239,7 +239,7 @@
           role: "user",
           content: [{
             type: "input_text",
-            text: "Lee en voz alta, de forma natural y completa, la siguiente respuesta de Aivana. No la resumas ni añadas introducciones. Después permite que el usuario converse contigo: " + responseText.slice(0, 12000)
+            text: "Lee exclusivamente este texto, sin añadir absolutamente nada: " + responseText.slice(0, 12000)
           }]
         }
       });
@@ -282,13 +282,16 @@
           break;
 
         case "response.done":
-          currentResponse = false;
+  currentResponse = false;
+  actualizarEstado("Lectura finalizada");
 
-          if (!paused) {
-            actualizarEstado("Puedes hablar con Aivana");
-            panel?.classList.remove("is-speaking");
-          }
-          break;
+  panel?.classList.remove("is-speaking");
+
+  setTimeout(() => {
+    cerrarSesion();
+  }, 900);
+
+  break;
 
         case "input_audio_buffer.speech_started":
           if (!paused) {
@@ -327,24 +330,13 @@
     crearPanel();
 
     try {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error(
-          "Tu navegador no permite acceder al micrófono."
-        );
-      }
-
       const token = await obtenerCredencial();
 
-      microphone = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true
-        }
-      });
+peer = new RTCPeerConnection();
 
-      peer = new RTCPeerConnection();
-
+peer.addTransceiver("audio", {
+  direction: "recvonly"
+});
       audio = document.createElement("audio");
       audio.autoplay = true;
       audio.playsInline = true;
