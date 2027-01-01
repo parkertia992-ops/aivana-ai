@@ -447,7 +447,12 @@ if (conv.repo && solicitaZipDrive) {
       .join("\n\n");
     return { role: "user", content: base + bloques };
   });
+if (window.aivanaInstruccionHerramienta) {
+  sistema += "\n\nINSTRUCCIÓN DE HERRAMIENTA:\n" +
+    window.aivanaInstruccionHerramienta;
 
+  window.aivanaInstruccionHerramienta = "";
+}
   return [{ role: "system", content: sistema }, ...mensajes];
 }
   // =========================
