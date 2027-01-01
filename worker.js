@@ -612,7 +612,19 @@ async function completarOAuthGoogle(req, env) {
     return redirigirGoogle(req, 'error');
   }
 }
-// TRANSCRIPCIÓN DE AUDIO CON GROQ WHISPER
+async function manejarRegistrarArchivo(req) {
+  if (req.method !== 'POST') {
+    return json(405, {
+      ok: false,
+      error: 'Método no permitido'
+    });
+  }
+
+  return json(200, {
+    ok: true,
+    registrado: true
+  });
+}
 async function manejarTranscribirAudio(req, env) {
   if (req.method !== 'POST') {
     return json(405, {
@@ -2295,7 +2307,10 @@ export default {
         feature: 'audio_transcription',
         handler: () => manejarTranscribirAudio(request, env)
       },
-
+'/.netlify/functions/registrar-archivo': {
+  feature: 'files_processed',
+  handler: () => manejarRegistrarArchivo(request)
+},
       '/.netlify/functions/conectores': {
         feature: 'connectors',
         handler: () => manejarConectores(request, env)
