@@ -2359,30 +2359,29 @@ body:not(:has(#chat > *)) .entrada {
   margin: 0 !important;
   z-index: 50;
 }
-
 body:not(:has(#chat > *))::after {
-  content: "¿En qué te ayudo hoy?";
+  content: "Listo cuando usted quiera.";
   position: fixed;
   left: calc(50% + 135px);
-  top: calc(50% - 64px);
-  transform: translate(-50%, -50%);
-  width: min(720px, calc(100vw - 310px));
+  top: 42px;
+  transform: translateX(-50%);
+  width: min(900px, calc(100vw - 330px));
   text-align: center;
   font-size: 28px;
   font-weight: 500;
-  color: #111;
+  color: #f4f4f5;
   pointer-events: none;
   z-index: 50;
 }
 
 @media (max-width: 768px) {
-  body:not(:has(#chat > *)) .entrada,
   body:not(:has(#chat > *))::after {
     left: 50%;
+    top: 36px;
     width: calc(100vw - 24px);
+    font-size: 23px;
   }
 }
-
 body:not(:has(#chat > *)) .entrada {
   width: min(900px, calc(100vw - 330px)) !important;
   max-width: none !important;
@@ -3302,72 +3301,83 @@ body.modo-proyecto .entrada {
   height: 13px;
 }
 .acciones-rapidas {
+  display: none;
+}
+
+body:not(:has(#chat > *)) .acciones-rapidas {
+  position: fixed;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 9px;
-  width: 100%;
-  padding: 0 60px 18px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  left: calc(50% + 135px);
+  top: calc(50% + 49px);
+  transform: translateX(-50%);
+  width: min(900px, calc(100vw - 330px));
+  padding: 0;
   box-sizing: border-box;
+  z-index: 51;
 }
 
 .acciones-rapidas button {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 36px;
+  justify-content: flex-start;
+  gap: 13px;
+  min-height: 38px;
   padding: 7px 12px;
-  border: 1px solid #dedee3;
-  border-radius: 9px;
-  background: #fff;
-  color: #52525b;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #a1a1aa;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: background .18s ease, border-color .18s ease;
+  transition: background .18s ease, color .18s ease;
 }
 
 .acciones-rapidas button:hover {
-  background: #f5f5f6;
-  border-color: #bdbdc5;
+  background: rgba(255, 255, 255, .06);
+  color: #f4f4f5;
 }
 
 .acciones-rapidas button.seleccionada {
-  background: rgba(35, 145, 235, .10);
-  border-color: rgba(35, 145, 235, .35);
-  color: #238fe5;
+  background: rgba(35, 145, 235, .12);
+  color: #60aef0;
 }
 
 .acciones-rapidas button svg {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   flex-shrink: 0;
 }
 
 .acciones-rapidas button svg:first-child {
-  width: 14px;
-  height: 14px;
-  color: #92939a;
-  transform: rotate(-90deg);
+  display: none;
 }
 
-@media (max-width: 768px) {
-  .acciones-rapidas {
-    justify-content: flex-start;
-    gap: 7px;
-    padding: 0 10px 12px;
-  }
-
-  .acciones-rapidas button {
-    min-height: 34px;
-    padding: 6px 9px;
-    font-size: 11px;
-  }
+.acciones-rapidas button svg:nth-child(2) {
+  color: #a1a1aa;
 }
 
 body.biblioteca-abierta .acciones-rapidas {
   display: none;
+}
+
+@media (max-width: 768px) {
+  body:not(:has(#chat > *)) .acciones-rapidas {
+    left: 12px;
+    top: calc(50% + 48px);
+    transform: none;
+    width: calc(100vw - 24px);
+    gap: 5px;
+  }
+
+  .acciones-rapidas button {
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 13px;
+  }
 }
