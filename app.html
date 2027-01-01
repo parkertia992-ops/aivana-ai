@@ -193,7 +193,33 @@
   const URL_API = "/.netlify/functions/chat";
   const API_KEY = "";
   const MODELO  = "openai/gpt-oss-120b";
+async function obtenerTokenSesionAivana() {
+  const supabase = window.aivanaSupabase;
 
+  if (!supabase?.auth?.getSession) {
+    throw new Error(
+      "No está disponible la autenticación de Supabase."
+    );
+  }
+
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    throw new Error(
+      "No se pudo recuperar la sesión: " + error.message
+    );
+  }
+
+  const token = data?.session?.access_token;
+
+  if (!token) {
+    throw new Error(
+      "Tu sesión ha caducado. Vuelve a iniciar sesión."
+    );
+  }
+
+  return token;
+}
   // ===== GITHUB =====
 const MAX_CHARS_REPO    = 80000; // total de código que se envía a la IA
 const MAX_CHARS_ARCHIVO = 12000; // tope por archivo
@@ -602,34 +628,41 @@ window.aivanaObtenerContenidoArchivo = function(nombreArchivo) {
 function agregarBurbuja(texto, tipo, markdown = false, archivos = []) {
   const burbuja = document.createElement("div");
   burbuja.classList.add("burbuja", tipo);
+
+  if (tipo === "usuario" && Array.isArray(archivos) && archivos.length) {
+    const fila = document.createElement("div");
+    fila.className = "archivos-msg";
+
+    archivos.forEach(a => {
+      if (a.mini && typeof a.mini === "string") {
+        const imagen = document.createElement("img");
+
+        imagen.className = "imagen-enviada";
+        imagen.src = a.mini;
+        imagen.alt = a.nombre || "Imagen adjunta";
+        imagen.loading = "eager";
+        imagen.decoding = "async";
+
+        fila.appendChild(imagen);
+      } else {
+        fila.appendChild(crearChip(a));
+      }
+    });
+
+    burbuja.appendChild(fila);
+  }
+
   if (markdown) {
     renderizarMarkdown(burbuja, texto);
   } else if (tipo === "usuario") {
     renderizarUsuario(burbuja, texto);
-  if (archivos && archivos.length) {
-  const fila = document.createElement("div");
-  fila.className = "archivos-msg";
-
-  archivos.forEach(a => {
-    if (a.mini) {
-      const imagen = document.createElement("img");
-      imagen.className = "imagen-enviada";
-      imagen.src = a.mini;
-      imagen.alt = a.nombre || "Imagen adjunta";
-      imagen.loading = "eager";
-      fila.appendChild(imagen);
-    } else {
-      fila.appendChild(crearChip(a));
-    }
-  });
-
-  burbuja.prepend(fila);
-}
   } else {
     burbuja.textContent = texto;
   }
+
   chat.appendChild(burbuja);
   chat.scrollTop = chat.scrollHeight;
+
   return burbuja;
 }
    
@@ -1228,7 +1261,7 @@ async function pedirRespuesta(
   permitirBusqueda = window.aivanaBuscarActivo === true
 ) {
   const mensajes = mensajesParaAPI(conv);
-
+const tokenSesion = await obtenerTokenSesionAivana();
   const forzarBusqueda = permitirBusqueda === true;
   window.aivanaBuscarActivo = false;
 
@@ -1248,10 +1281,10 @@ const esMate = esMatematicas(ultimoUsuario);
   for (let ronda = 0; ronda < 4; ronda++) {
     const res = await fetch(URL_API, {
   method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "Authorization": `Bearer ${esMate ? API_KEY : VISION_KEY}`
-  },
+headers: {
+  "Content-Type": "application/json",
+  "Authorization": `Bearer ${tokenSesion}`
+},
 body: JSON.stringify({
   model: esMate ? "openai/gpt-oss-120b" : "gpt-6-luna",
   reasoning_effort: window.pensarActivo ? "high" : "medium",
@@ -1392,7 +1425,14 @@ async function leerImagen(file) {
 }
 
 async function describirImagen(dataUrl) {
+  const tokenSesion = await obtenerTokenSesionAivana();
+
   const res = await fetch("/.netlify/functions/chat", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${tokenSesion}`
+    },
     method: "POST",
     headers: {
       "Content-Type": "application/json"
