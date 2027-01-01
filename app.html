@@ -921,24 +921,21 @@ function cerrar() {
   fondo.remove();
 }
 
-panel.addEventListener("click", e => {
-  e.stopPropagation();
-});
-
 const botonCancelar = panel.querySelector("#aivana-cancelar-renombre");
 
 botonCancelar.type = "button";
 
-botonCancelar.addEventListener("click", function(e) {
+botonCancelar.onclick = function(e) {
   e.preventDefault();
   e.stopPropagation();
-  e.stopImmediatePropagation();
   cerrar();
-}, true);
-fondo.addEventListener("click", e => {
-  e.preventDefault();
-  e.stopPropagation();
+};
 
+panel.addEventListener("click", e => {
+  e.stopPropagation();
+});
+
+fondo.addEventListener("click", e => {
   if (e.target === fondo) {
     cerrar();
   }
