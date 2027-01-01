@@ -28,8 +28,8 @@ body {
 }
 
 .login-caja {
-  width: min(100%, 410px);
-  padding: 34px;
+  width: min(100%, 770px);
+  padding: 32px 28px;
   background: #292929;
   border: 1px solid #383838;
   border-radius: 22px;
