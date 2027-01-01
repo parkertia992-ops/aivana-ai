@@ -288,3 +288,21 @@
 #cuenta-usuario-menu {
   z-index: 10020 !important;
 }
+
+#cuenta-usuario,
+#cuenta-usuario-menu {
+  background: #111c29 !important;
+}
+
+#cuenta-usuario {
+  border-top-color: rgba(255,255,255,.08) !important;
+}
+
+#cuenta-usuario-boton {
+  background: transparent !important;
+}
+
+#cuenta-usuario-boton:hover,
+#cuenta-usuario-boton[aria-expanded="true"] {
+  background: rgba(255,255,255,.055) !important;
+}
