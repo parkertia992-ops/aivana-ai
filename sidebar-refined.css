@@ -211,3 +211,45 @@
   padding: 0 10px !important;
   box-sizing: border-box !important;
 }
+
+#abrir-biblioteca,
+#boton-proyectos,
+#abrir-plugins {
+  height: 34px !important;
+  min-height: 34px !important;
+  margin: 1px 0 !important;
+}
+
+.av-bloque-proyectos {
+  margin: 5px 0 2px !important;
+}
+
+.av-titulo-proyectos {
+  margin: 0 0 2px !important;
+}
+
+.av-nuevo-proyecto {
+  height: 34px !important;
+  min-height: 34px !important;
+  margin: 1px 0 !important;
+}
+
+.av-btn-recientes {
+  height: 32px !important;
+  min-height: 32px !important;
+  margin: 7px 0 2px !important;
+}
+
+#lista-conversaciones {
+  margin-top: 1px !important;
+  padding-top: 1px !important;
+}
+
+#lista-conversaciones > div,
+#lista-conversaciones > button,
+.item-conv,
+.conv-item {
+  min-height: 34px !important;
+  padding: 7px 10px !important;
+  margin: 1px 0 !important;
+}
