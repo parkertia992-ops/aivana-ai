@@ -3225,16 +3225,19 @@ body.modo-proyecto .entrada {
   font-weight: 500;
 }
 
-#menu-herramientas .herramientas-mas button .accion-flecha {
+#menu-herramientas .herramientas-mas .accion-flecha {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  color: #85858d;
+  transform: rotate(-90deg);
+}
+
+#menu-herramientas .herramientas-mas button > svg:nth-child(2) {
   width: 19px;
   height: 19px;
   flex-shrink: 0;
-  color: #85858d;
-  transition: transform .18s ease;
-}
-
-#menu-herramientas .herramientas-mas button:hover .accion-flecha {
-  transform: translateX(2px);
+  color: #92939a;
 }
 
 .funciones-activas {
