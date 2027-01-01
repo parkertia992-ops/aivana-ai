@@ -1423,7 +1423,6 @@ async function leerImagen(file) {
     guardada: reducirImagen(bitmap, 768)  // versión que se guarda para Biblioteca
   };
 }
-
 async function describirImagen(dataUrl) {
   const tokenSesion = await obtenerTokenSesionAivana();
 
@@ -1433,11 +1432,8 @@ async function describirImagen(dataUrl) {
       "Content-Type": "application/json",
       "Authorization": `Bearer ${tokenSesion}`
     },
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
     body: JSON.stringify({
+      model: "gpt-6-luna",
       max_tokens: 2000,
       messages: [{
         role: "user",
@@ -1473,19 +1469,19 @@ async function describirImagen(dataUrl) {
 
   if (!res.ok) {
     throw new Error(
-      data.error?.message ||
-      data.error ||
-      `Error analizando imagen (HTTP ${res.status})`
+      data?.error?.message ||
+      data?.error ||
+      `Error HTTP ${res.status}`
     );
   }
 
-  const descripcion = data.choices?.[0]?.message?.content;
+  const respuesta = data?.choices?.[0]?.message?.content;
 
-  if (!descripcion) {
-    throw new Error("El análisis no devolvió ninguna descripción.");
+  if (typeof respuesta !== "string" || !respuesta.trim()) {
+    throw new Error("GPT-6 Luna no devolvió una descripción de la imagen.");
   }
 
-  return descripcion;
+  return respuesta;
 }
 
 function crearChip(a, alQuitar) {
