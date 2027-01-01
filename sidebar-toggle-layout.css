@@ -355,14 +355,14 @@ body.sidebar-oculta #av-reabrir-sidebar {
     flex: 0 0 19px !important;
   }
 }
+
 @media (min-width: 769px) {
   body.sidebar-oculta > .barrra {
     flex: 1 1 0 !important;
     width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
+    margin: 0 !important;
   }
 
   body.sidebar-oculta > .barrra > .barrra {
@@ -374,16 +374,34 @@ body.sidebar-oculta #av-reabrir-sidebar {
   }
 
   body.sidebar-oculta:not(:has(#chat > *)) .entrada {
+    position: fixed !important;
+    top: 48% !important;
     left: calc(50% + 34px) !important;
     width: min(900px, calc(100vw - 108px)) !important;
     max-width: none !important;
     margin: 0 !important;
-    transform: translateX(-50%) !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 50 !important;
   }
 
   body.sidebar-oculta:not(:has(#chat > *))::after {
     left: calc(50% + 34px) !important;
+    top: 34% !important;
+    width: min(900px, calc(100vw - 108px)) !important;
+    transform: translate(-50%, -50%) !important;
+    text-align: center !important;
+  }
+
+  body.sidebar-oculta:not(:has(#chat > *)) .acciones-rapidas {
+    position: fixed !important;
+    top: calc(48% + 85px) !important;
+    left: calc(50% + 34px) !important;
     width: min(900px, calc(100vw - 108px)) !important;
     transform: translateX(-50%) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 5px !important;
+    z-index: 40 !important;
   }
 }
