@@ -2007,6 +2007,98 @@ const report = informeDatos.choices?.[0]?.message?.content;
   }
 }
 
+async function manejarRealtimeSession(req, env) {
+  if (req.method !== "POST") {
+    return json(405, {
+      error: "Método no permitido."
+    });
+  }
+
+  try {
+    const usuario = await esUsuarioPermitido(req, env);
+
+    if (!usuario) {
+      return json(401, {
+        error: "Tu sesión ha caducado. Inicia sesión nuevamente."
+      });
+    }
+
+    if (!env.OPENAI_API_KEY) {
+      return json(500, {
+        error: "Falta configurar OPENAI_API_KEY en Cloudflare."
+      });
+    }
+
+    const respuesta = await fetch(
+      "https://api.openai.com/v1/realtime/client_secrets",
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + env.OPENAI_API_KEY.trim(),
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          expires_after: {
+            anchor: "created_at",
+            seconds: 60
+          },
+          session: {
+            type: "realtime",
+            model: "gpt-realtime-2.1-mini",
+            instructions: "Eres Aivana, un asistente de inteligencia artificial que conversa en español de forma natural, clara y precisa. Lee fielmente las respuestas escritas y permite conversar por voz.",
+            audio: {
+              input: {
+                turn_detection: {
+                  type: "server_vad",
+                  create_response: true,
+                  interrupt_response: true
+                }
+              },
+              output: {
+                voice: "marin"
+              }
+            }
+          }
+        })
+      }
+    );
+
+    const datos = await respuesta.json().catch(() => ({}));
+
+    if (!respuesta.ok) {
+      console.error(
+        "[Aivana Realtime] OpenAI:",
+        respuesta.status,
+        datos
+      );
+
+      return json(respuesta.status, {
+        error: datos.error?.message ||
+          "OpenAI no pudo crear la sesión de voz."
+      });
+    }
+
+    if (!datos.value) {
+      return json(502, {
+        error: "OpenAI no devolvió la credencial temporal."
+      });
+    }
+
+    return json(200, {
+      value: datos.value,
+      expires_at: datos.expires_at
+    });
+
+  } catch (error) {
+    console.error("[Aivana Realtime] Error:", error);
+
+    return json(500, {
+      error: error.message ||
+        "No se pudo iniciar el servicio de voz."
+    });
+  }
+}
+
 // 6. ENRUTADOR PRINCIPAL
 export default {
 async fetch(request, env) {
@@ -2036,6 +2128,9 @@ if (rutaPrivada) {
       error: 'No se pudo verificar tu sesión.'
     });
   }
+}
+  if (url.pathname === '/api/realtime-session') {
+  return manejarRealtimeSession(request, env);
 }
   if (url.pathname === '/oauth/google/start') {
   return iniciarOAuthGoogle(request, env);
