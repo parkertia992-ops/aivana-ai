@@ -441,11 +441,51 @@ if (conv.repo && solicitaZipDrive) {
     content: base + `[El usuario adjuntó antes: ${nombres}. Ya los viste.]\n\n` + bloquesPrevios
   };
 }
-    // Mensaje actual: se envía el contenido completo
-    const bloques = m.archivos
-      .map(a => `===== ARCHIVO ADJUNTO: ${a.nombre} =====\n${a.texto}\n===== FIN DE ${a.nombre} =====`)
-      .join("\n\n");
-    return { role: "user", content: base + bloques };
+ // Mensaje actual: enviar imágenes como contenido multimodal real.
+const partes = [];
+
+if (base.trim()) {
+  partes.push({
+    type: "text",
+    text: base.trim()
+  });
+}
+
+for (const a of m.archivos) {
+  const esImagen =
+    typeof a.imagen === "string" &&
+    a.imagen.startsWith("data:image/");
+
+  if (esImagen) {
+    partes.push({
+      type: "text",
+      text:
+        `El usuario adjuntó la imagen "${a.nombre}". ` +
+        "Analiza directamente su contenido visual y responde a su petición."
+    });
+
+    partes.push({
+      type: "image_url",
+      image_url: {
+        url: a.imagen,
+        detail: "high"
+      }
+    });
+  } else {
+    partes.push({
+      type: "text",
+      text:
+        `===== ARCHIVO ADJUNTO: ${a.nombre} =====\n` +
+        `${a.texto || ""}\n` +
+        `===== FIN DE ${a.nombre} =====`
+    });
+  }
+}
+
+return {
+  role: "user",
+  content: partes
+};
   });
 if (window.aivanaInstruccionHerramienta) {
   sistema += "\n\nINSTRUCCIÓN DE HERRAMIENTA:\n" +
@@ -1507,19 +1547,18 @@ if (esImagen) {
 
     try {
       let a;
-      if (esImagen) {
-                  const { dataUrl, mini, guardada } = await leerImagen(file);
-        const descripcion = (await describirImagen(dataUrl)).trim();
-        if (!descripcion) throw new Error("la IA no devolvió descripción");
-        a = {
-          nombre,
-          texto: `[Contenido de la imagen "${nombre}", analizado con visión]\n${descripcion}`,
-          mini,
-          imagen: guardada, // se guarda en el mensaje y aparece en Biblioteca
-          fuente: dataUrl,  // foto completa para poder editarla en este mensaje
-          recortado: false
-        };
-      } else {
+    if (esImagen) {
+  const { dataUrl, mini, guardada } = await leerImagen(file);
+
+  a = {
+    nombre,
+    texto: `[Imagen adjunta: "${nombre}". La imagen original se enviará al modelo para su análisis visual.]`,
+    mini,
+    imagen: guardada,
+    fuente: dataUrl,
+    recortado: false
+  };
+} else {
         let texto = esPDF ? await leerPDF(file) : await file.text();
         if (texto.includes("\u0000")) throw new Error("parece un archivo binario");
         if (!texto.trim()) throw new Error(esPDF ? "el PDF no tiene texto (¿es un escaneo?)" : "está vacío");
