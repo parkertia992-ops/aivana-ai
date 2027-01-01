@@ -349,9 +349,7 @@ peer.addTransceiver("audio", {
         });
       });
 
-      microphone.getTracks().forEach(track => {
-        peer.addTrack(track, microphone);
-      });
+    
 
       channel = peer.createDataChannel("aivana-realtime-events");
 
