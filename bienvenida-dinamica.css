@@ -38,3 +38,34 @@ body:not(:has(#chat > *))::after {
   display: none !important;
 }
 }
+body:not(:has(#chat > *))::before {
+  content: "";
+  position: fixed;
+  left: calc(50% + 135px - 225px);
+  top: var(--av-bienvenida-top, calc(38% - 20px));
+  width: 44px;
+  height: 44px;
+  transform: translateY(-100%);
+  background-image: url("assets/logo/aivana-logo-512.png");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  pointer-events: none;
+  z-index: 51;
+}
+
+@media (min-width: 769px) {
+  body.sidebar-oculta:not(:has(#chat > *))::before {
+    left: calc(50% + 34px - 225px);
+  }
+}
+
+@media (max-width: 768px) {
+  body:not(:has(#chat > *))::before {
+    left: calc(50% - 175px);
+    top: var(--av-bienvenida-top, 50%);
+    width: 38px;
+    height: 38px;
+    transform: translateY(-50%);
+  }
+}
