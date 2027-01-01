@@ -425,20 +425,42 @@ if (conv.repo && solicitaZipDrive) {
 
     const base = m.content ? m.content + "\n\n" : "";
 
-       // Conserva las descripciones de imágenes anteriores para permitir preguntas de seguimiento.
-   if (i !== ultimo) {
-  const nombres = m.archivos.map(a => a.nombre).join(", ");
-  const bloquesPrevios = m.archivos.map(a => {
-    const esImg = a.imagen || a.mini || /imagen|foto|png|jpg|jpeg|webp/i.test(a.nombre || "") || /\[Contenido de la imagen/i.test(a.texto || "");
-    if (esImg) {
-      return `===== IMAGEN QUE EL USUARIO TE MOSTRÓ ANTES: ${a.nombre} =====\n${a.texto || "El usuario adjuntó una imagen. Ya la viste y opinaste sobre ella."}\n===== FIN DE IMAGEN =====`;
+   // Los mensajes anteriores conservan su contenido visual.
+if (i !== ultimo) {
+  const partesAnteriores = [];
+
+  if (base.trim()) {
+    partesAnteriores.push({
+      type: "text",
+      text: base.trim()
+    });
+  }
+
+  for (const a of m.archivos) {
+    if (a.imagen && a.imagen.startsWith("data:image/")) {
+      partesAnteriores.push({
+        type: "text",
+        text: `Imagen adjuntada anteriormente: ${a.nombre}. Consúltala visualmente si la pregunta actual se refiere a ella.`
+      });
+
+      partesAnteriores.push({
+        type: "image_url",
+        image_url: {
+          url: a.imagen,
+          detail: "high"
+        }
+      });
+    } else {
+      partesAnteriores.push({
+        type: "text",
+        text: `Archivo anterior: ${a.nombre}\n${a.texto || ""}`
+      });
     }
-    return `===== ARCHIVO ADJUNTO ANTERIOR: ${a.nombre} =====\n${a.texto || ""}\n===== FIN =====`;
-  }).join("\n\n");
+  }
 
   return {
     role: "user",
-    content: base + `[El usuario adjuntó antes: ${nombres}. Ya los viste.]\n\n` + bloquesPrevios
+    content: partesAnteriores
   };
 }
  // Mensaje actual: enviar imágenes como contenido multimodal real.
@@ -584,12 +606,25 @@ function agregarBurbuja(texto, tipo, markdown = false, archivos = []) {
     renderizarMarkdown(burbuja, texto);
   } else if (tipo === "usuario") {
     renderizarUsuario(burbuja, texto);
-    if (archivos && archivos.length) {
-      const fila = document.createElement("div");
-      fila.className = "archivos-msg";
-      archivos.forEach(a => fila.append(crearChip(a)));
-      burbuja.prepend(fila);
+  if (archivos && archivos.length) {
+  const fila = document.createElement("div");
+  fila.className = "archivos-msg";
+
+  archivos.forEach(a => {
+    if (a.mini) {
+      const imagen = document.createElement("img");
+      imagen.className = "imagen-enviada";
+      imagen.src = a.mini;
+      imagen.alt = a.nombre || "Imagen adjunta";
+      imagen.loading = "eager";
+      fila.appendChild(imagen);
+    } else {
+      fila.appendChild(crearChip(a));
     }
+  });
+
+  burbuja.prepend(fila);
+}
   } else {
     burbuja.textContent = texto;
   }
@@ -804,7 +839,13 @@ let conv = conversacionActual();
     conv.mensajes.push({
       role: "user",
       content: texto,
-      archivos: archivos.map(({ fuente, ...resto }) => resto)
+    archivos: archivos.map(a => ({
+  nombre: a.nombre,
+  texto: a.texto || "",
+  mini: a.mini || null,
+  imagen: a.imagen || null,
+  recortado: !!a.recortado
+}))
     });
     guardar();
     renderLista();
