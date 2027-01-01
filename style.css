@@ -3181,3 +3181,120 @@ body.modo-proyecto .entrada {
 .topbar span {
   display: none !important;
 }
+
+#menu-herramientas .herramientas-mas {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 235px;
+}
+
+#menu-herramientas .herramientas-mas[hidden] {
+  display: none !important;
+}
+
+#menu-herramientas .herramientas-mas button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#menu-herramientas .herramientas-mas button:hover {
+  background: rgba(128, 128, 128, .13);
+}
+
+#menu-herramientas .herramientas-mas button > svg:first-child {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  color: #92939a;
+}
+
+#menu-herramientas .herramientas-mas button span {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+#menu-herramientas .herramientas-mas button .accion-flecha {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  color: #85858d;
+  transition: transform .18s ease;
+}
+
+#menu-herramientas .herramientas-mas button:hover .accion-flecha {
+  transform: translateX(2px);
+}
+
+.funciones-activas {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.herramienta-activa-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  max-width: 180px;
+  padding: 6px 9px;
+  border: 1px solid rgba(35, 145, 235, .25);
+  border-radius: 8px;
+  background: rgba(35, 145, 235, .12);
+  color: #2999ed;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.herramienta-activa-chip[hidden] {
+  display: none !important;
+}
+
+.herramienta-activa-chip > svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.herramienta-activa-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.herramienta-activa-chip button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #2999ed;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.herramienta-activa-chip button:hover {
+  background: rgba(35, 145, 235, .18);
+}
+
+.herramienta-activa-chip button svg {
+  width: 13px;
+  height: 13px;
+}
