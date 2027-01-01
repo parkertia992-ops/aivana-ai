@@ -578,7 +578,10 @@ html {
     line-height: 1.45;
     border-radius: 16px;
   }
-
+.burbuja.ia {
+  font-size: 16px;
+  line-height: 1.55;
+}
   .burbuja.ia p { margin-bottom: 8px; }
   .burbuja.ia h1 { font-size: 18px; }
   .burbuja.ia h2 { font-size: 17px; }
