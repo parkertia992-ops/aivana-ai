@@ -40,36 +40,36 @@ const VAD_MIN_SPEECH_MS = 280;
   const style = document.createElement("style");
 
   style.textContent = `
-    .av-call-trigger {
-      position: absolute;
-      left: 50%;
-      bottom: calc(100% + 13px);
-      transform: translateX(-50%);
-      width: 58px;
-      height: 58px;
-      display: grid;
-      place-items: center;
-      border: 0;
-      border-radius: 50%;
-      color: #fff;
-      background: #08c6d8;
-      box-shadow: 0 8px 28px rgba(0,190,210,.24);
-      cursor: pointer;
-      z-index: 30;
-      transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
-    }
+.av-call-trigger {
+  position: relative;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  margin-left: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #71717a;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  z-index: 30;
+  transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
+}
 
-    .av-call-trigger svg {
-      width: 25px;
-      height: 25px;
-    }
+.av-call-trigger svg {
+  width: 20px;
+  height: 20px;
+}
 
-    .av-call-trigger.av-hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transform: translate(-50%, 8px) scale(.86);
-    }
+.av-call-trigger.av-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(.86);
+}
 
     .av-call-screen {
       position: fixed;
