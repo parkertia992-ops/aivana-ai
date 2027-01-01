@@ -629,6 +629,82 @@ window.aivanaObtenerContenidoArchivo = function(nombreArchivo) {
 
   return null;
 };
+    
+function mostrarAvisoCuota(cuota) {
+  if (!cuota || !cuota.feature_code) return;
+
+  const nombres = {
+    chat: 'los mensajes',
+    web_search: 'las búsquedas web',
+    advanced_research: 'la investigación avanzada',
+    image_generation: 'la generación de imágenes',
+    image_edit: 'la edición de imágenes',
+    audio_transcription: 'las transcripciones de audio',
+    connectors: 'las acciones de conectores',
+    files_processed: 'el procesamiento de archivos',
+    cloud_browser: 'las operaciones del navegador en la nube'
+  };
+
+  const nombre = nombres[cuota.feature_code] || 'esta función';
+
+  const fecha = cuota.resets_at
+    ? new Date(cuota.resets_at)
+    : null;
+
+  const fechaValida =
+    fecha && !Number.isNaN(fecha.getTime());
+
+  let restauracion = '';
+
+  if (fechaValida) {
+    restauracion = fecha.toLocaleString('es-ES', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  const anterior = document.getElementById('aivana-aviso-cuota');
+  if (anterior) anterior.remove();
+
+  const aviso = document.createElement('div');
+  aviso.id = 'aivana-aviso-cuota';
+  aviso.className = 'aivana-aviso-cuota';
+
+  const texto = document.createElement('span');
+
+  texto.textContent =
+    'Se te han agotado ' + nombre +
+    (restauracion
+      ? '. Podrás volver a utilizarlo el ' + restauracion + '.'
+      : '. Podrás volver a utilizarlo cuando se restablezca tu cuota.');
+
+  aviso.appendChild(texto);
+
+  const zonaChat = document.getElementById('chat');
+
+  if (zonaChat) {
+    zonaChat.appendChild(aviso);
+    zonaChat.scrollTop = zonaChat.scrollHeight;
+  }
+}
+
+function crearErrorApi(respuesta, datos, mensajePredeterminado) {
+  const error = new Error(
+    datos?.error ||
+    datos?.message ||
+    mensajePredeterminado ||
+    `Error HTTP ${respuesta.status}`
+  );
+
+  error.status = respuesta.status;
+  error.code = datos?.code || null;
+  error.quota = datos?.quota || null;
+
+  return error;
+}
+
   // ---------- Interfaz ----------
 function agregarBurbuja(texto, tipo, markdown = false, archivos = []) {
   const burbuja = document.createElement("div");
@@ -1266,6 +1342,11 @@ mostrarRespuesta(
 });
       guardar();
     } catch (error) {
+     
+if (error?.status === 429 && error?.quota) {
+  mostrarAvisoCuota(error.quota);
+}
+
    const mensajeAmigable = window.AivanaErrores
   ? window.AivanaErrores.registrar(
       error,
@@ -1420,19 +1501,25 @@ async function buscarWeb(consulta) {
   indicador?.classList.add("buscando");
 
   try {
-    const res = await fetch("/.netlify/functions/buscar-web", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ consulta })
-    });
+    const tokenSesion = await obtenerTokenSesionAivana();
 
+const res = await fetch("/.netlify/functions/buscar-web", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": `Bearer ${tokenSesion}`
+  },
+  body: JSON.stringify({ consulta })
+});
     const datos = await res.json();
 
-    if (!res.ok || !datos.ok) {
-      throw new Error(datos.error || `Error de búsqueda HTTP ${res.status}`);
-    }
+  if (!res.ok || !datos.ok) {
+  throw crearErrorApi(
+    res,
+    datos,
+    `Error de búsqueda HTTP ${res.status}`
+  );
+}
 
     const visuales = Array.isArray(datos.visuals)
   ? datos.visuals
@@ -1558,10 +1645,15 @@ body: JSON.stringify({
 })
 });
 
-    if (!res.ok) {
-      const detalle = await res.text();
-      throw new Error(`HTTP ${res.status}: ${detalle}`);
-    }
+  if (!res.ok) {
+  const datosError = await res.json().catch(() => ({}));
+
+  throw crearErrorApi(
+    res,
+    datosError,
+    `Error HTTP ${res.status}`
+  );
+}
 
     const data = await res.json();
     const msg = data.choices[0].message;
@@ -2454,13 +2546,13 @@ async function generarImagen(prompt) {
 
   const data = await res.json();
 
- if (!res.ok) {
-  const error = new Error(
-    data.error || `Error HTTP ${res.status}`
+if (!res.ok) {
+  const error = crearErrorApi(
+    res,
+    data,
+    `Error HTTP ${res.status}`
   );
 
-  error.status = res.status;
-  error.code = data.code || null;
   error.type = data.type || null;
   error.requestId = data.request_id || null;
   error.moderationDetails = data.moderation_details || null;
@@ -2961,9 +3053,11 @@ try {
 if (!respuesta.ok) {
   console.error("[Aivana edición]", respuesta.status, datos);
 
-  throw new Error(
-    datos.error ||
-    "Error del servidor de edición (HTTP " + respuesta.status + ")"
+  throw crearErrorApi(
+    respuesta,
+    datos,
+    "Error del servidor de edición (HTTP " +
+      respuesta.status + ")"
   );
 }
 
