@@ -905,8 +905,9 @@ renombrar.addEventListener("click", (e) => {
     </div>
   `;
 
-  fondo.appendChild(panel);
-  document.body.appendChild(fondo);
+fondo.addEventListener("click", function(e) {
+  e.stopPropagation();
+}, true);
 
   const campo = panel.querySelector("#aivana-nuevo-titulo");
 
@@ -923,8 +924,17 @@ panel.addEventListener("click", e => {
   e.stopPropagation();
 });
 
-panel.querySelector("#aivana-cancelar-renombre")
-  .addEventListener("click", e => {
+const botonCancelar = panel.querySelector("#aivana-cancelar-renombre");
+
+botonCancelar.type = "button";
+
+botonCancelar.addEventListener("click", function(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  e.stopImmediatePropagation();
+
+  cerrar();
+}, true);
     e.preventDefault();
     e.stopPropagation();
     cerrar();
