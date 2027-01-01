@@ -3511,3 +3511,21 @@ body.biblioteca-abierta .acciones-rapidas {
 .burbuja.usuario .archivos-msg .archivo-quitar {
   display: none !important;
 }
+
+.burbuja.usuario .archivos-msg {
+  display: flex !important;
+  width: 100% !important;
+  margin: 0 0 10px !important;
+  padding: 0 !important;
+  gap: 9px !important;
+}
+
+.burbuja.usuario .imagen-enviada {
+  display: block !important;
+  width: 112px !important;
+  height: 84px !important;
+  min-width: 112px !important;
+  object-fit: contain !important;
+  border-radius: 10px !important;
+  background: #202124 !important;
+}
