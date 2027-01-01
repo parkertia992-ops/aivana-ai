@@ -914,16 +914,30 @@ renombrar.addEventListener("click", (e) => {
   campo.focus();
   campo.select();
 
-  function cerrar() {
-    fondo.remove();
-  }
+function cerrar() {
+  document.removeEventListener("keydown", escapar);
+  fondo.remove();
+}
 
-  panel.querySelector("#aivana-cancelar-renombre")
-    .addEventListener("click", cerrar);
+panel.addEventListener("click", e => {
+  e.stopPropagation();
+});
 
-  fondo.addEventListener("click", e => {
-    if (e.target === fondo) cerrar();
+panel.querySelector("#aivana-cancelar-renombre")
+  .addEventListener("click", e => {
+    e.preventDefault();
+    e.stopPropagation();
+    cerrar();
   });
+
+fondo.addEventListener("click", e => {
+  e.preventDefault();
+  e.stopPropagation();
+
+  if (e.target === fondo) {
+    cerrar();
+  }
+});
 
   panel.addEventListener("submit", e => {
     e.preventDefault();
