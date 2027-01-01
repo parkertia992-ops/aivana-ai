@@ -683,45 +683,7 @@ async function manejarChat(req, env) {
     const body = await req.json();
     if (body && body.luna_puente === true) return manejarLuna(body, env);
 
-    const tieneImagenes = Array.isArray(body.messages) && body.messages.some(m =>
-      Array.isArray(m.content) && m.content.some(c => c.type === 'image_url')
-    );
-
-    if (tieneImagenes) {
-      if (!env.OPENAI_API_KEY) {
-        return json(500, { error: { message: 'Falta OPENAI_API_KEY en Cloudflare para ver imágenes' } });
-      }
-      body.messages.forEach(m => {
-        if (Array.isArray(m.content)) {
-          const hayTexto = m.content.some(c => c.type === 'text' && c.text && c.text.trim() !== '');
-          if (!hayTexto) {
-            m.content.unshift({ type: 'text', text: 'Analiza y describe detalladamente esta imagen.' });
-          }
-        }
-      });
-
-      const bodyVision = {
-        model: 'gpt-4o-mini',
-        messages: body.messages,
-        max_tokens: body.max_tokens || 2000,
-      };
-
-      const endpointOpenAI = construirUrl('api', 'openai.com', '/v1/chat/completions');
-      const r = await fetch(endpointOpenAI, {
-        method: 'POST',
-        headers: {
-          Authorization: 'Bearer ' + env.OPENAI_API_KEY.trim(),
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(bodyVision),
-      });
-      const texto = await r.text();
-      return new Response(texto, {
-        status: r.status,
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      });
-    }
-
+  
     if (!env.GROQ_API_KEY) {
   return json(500, {
     error: { message: 'Falta GROQ_API_KEY en Cloudflare' }
