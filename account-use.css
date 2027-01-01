@@ -264,38 +264,11 @@
   overflow-x: hidden !important;
 }
 
-#cuenta-usuario {
-  display: block;
-  position: relative;
-  flex: 0 0 auto !important;
-  width: 100% !important;
-  margin-top: auto !important;
-  padding-top: 10px !important;
-  padding-bottom: max(5px, env(safe-area-inset-bottom)) !important;
-  background: #111c29;
-  border-top: 1px solid rgba(255,255,255,.08);
-  z-index: 5;
-}
-
-#cuenta-usuario[hidden] {
-  display: none !important;
-}
-
-#cuenta-usuario-boton {
-  min-height: 54px;
-}
-
-#cuenta-usuario-menu {
-  z-index: 10020 !important;
-}
-
 #cuenta-usuario,
 #cuenta-usuario-menu {
-  background: #111c29 !important;
-}
-
-#cuenta-usuario {
-  border-top-color: rgba(255,255,255,.08) !important;
+  background: #202124 !important;
+  background-color: #202124 !important;
+  background-image: none !important;
 }
 
 #cuenta-usuario-boton {
@@ -305,4 +278,9 @@
 #cuenta-usuario-boton:hover,
 #cuenta-usuario-boton[aria-expanded="true"] {
   background: rgba(255,255,255,.055) !important;
+}
+
+#cuenta-usuario-menu {
+  border-color: rgba(255,255,255,.08) !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.24) !important;
 }
