@@ -344,14 +344,26 @@ renderizarChips();
 nuestroInput.value = '';
 });
 document.addEventListener('click', e => {
-const esClip = e.target.closest('button[id*="clip"], button[id*="archivo"], label[for*="archivo"], input[type="file"]');
-const btnBarraInferior = e.target.closest('form button, .barra-inferior button, #barra-chat button');
-const esPrimerBotonBarra = btnBarraInferior && btnBarraInferior === btnBarraInferior.parentElement.querySelector('button');
-  if ((esClip || esPrimerBotonBarra) && e.target !== nuestroInput) {
-e.preventDefault();
-e.stopImmediatePropagation();
-nuestroInput.click();
-}
+  const esClip = e.target.closest(
+    'button[id*="clip"], button[id*="archivo"], label[for*="archivo"], input[type="file"]:not(#selector-archivos)'
+  );
+
+  const btnBarraInferior = e.target.closest(
+    'form button, .barra-inferior button, #barra-chat button'
+  );
+
+  const esPrimerBotonBarra =
+    btnBarraInferior &&
+    btnBarraInferior === btnBarraInferior.parentElement.querySelector('button');
+
+  if (
+    (esClip || esPrimerBotonBarra) &&
+    e.target !== nuestroInput
+  ) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    nuestroInput.click();
+  }
 }, true);
 const inputChat = document.querySelector('#input-pregunta, textarea, input[type="text"]');
 const btnEnviar = document.querySelector('#btn-enviar, button[type="submit"]');
