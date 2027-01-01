@@ -150,3 +150,76 @@ body.sidebar-oculta #av-reabrir-sidebar {
   stroke: #cbd5e1 !important;
   opacity: 1 !important;
 }
+@media (min-width: 769px) {
+  .barra {
+    flex: 0 0 260px !important;
+    width: 260px !important;
+    min-width: 260px !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+    transition: width .25s ease, min-width .25s ease, flex-basis .25s ease, padding .25s ease !important;
+  }
+
+  body.sidebar-oculta .barra {
+    flex: 0 0 68px !important;
+    width: 68px !important;
+    min-width: 68px !important;
+    padding: 14px 7px !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    border-right: 1px solid rgba(255,255,255,.055) !important;
+  }
+
+  body.sidebar-oculta .av-sidebar-top {
+    justify-content: center !important;
+    padding: 4px 0 16px !important;
+  }
+
+  body.sidebar-oculta #titulo-del-asidebar {
+    display: none !important;
+  }
+
+  body.sidebar-oculta #btn-cerrar-sidebar {
+    display: none !important;
+  }
+
+  body.sidebar-oculta .av-btn-nuevo-destacado,
+  body.sidebar-oculta #abrir-biblioteca,
+  body.sidebar-oculta #boton-proyectos,
+  body.sidebar-oculta #abrir-plugins {
+    width: 48px !important;
+    min-width: 48px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    margin: 5px auto !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    gap: 0 !important;
+  }
+
+  body.sidebar-oculta .av-btn-nuevo-destacado span,
+  body.sidebar-oculta #abrir-biblioteca h4,
+  body.sidebar-oculta #boton-proyectos span,
+  body.sidebar-oculta #abrir-plugins span,
+  body.sidebar-oculta .av-titulo-proyectos,
+  body.sidebar-oculta .av-btn-recientes,
+  body.sidebar-oculta #nuevo-chat {
+    display: none !important;
+  }
+
+  body.sidebar-oculta .av-bloque-proyectos {
+    margin: 5px 0 !important;
+  }
+
+  body.sidebar-oculta #lista-conversaciones {
+    display: none !important;
+  }
+
+  body.sidebar-oculta .barrra {
+    min-width: 0 !important;
+  }
+
+  body.sidebar-oculta #av-reabrir-sidebar {
+    display: none !important;
+  }
+}
