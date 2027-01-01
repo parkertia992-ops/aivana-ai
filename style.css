@@ -3355,7 +3355,32 @@ body:not(:has(#chat > *)) .acciones-rapidas {
 }
 
 .acciones-rapidas button svg:first-child {
-  display: none;
+  display: block;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: #92939a;
+  transform: rotate(-90deg);
+}
+
+.acciones-rapidas button svg:nth-child(2) {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  color: #a1a1aa;
+}
+
+.acciones-rapidas button:nth-child(1) svg:nth-child(2),
+.acciones-rapidas button:nth-child(2) svg:nth-child(2) {
+  color: #a1a1aa;
+}
+
+.acciones-rapidas button:nth-child(3) svg:nth-child(2) {
+  color: #a1a1aa;
 }
 
 .acciones-rapidas button svg:nth-child(2) {
@@ -3379,5 +3404,64 @@ body.biblioteca-abierta .acciones-rapidas {
     min-height: 36px;
     padding: 6px 8px;
     font-size: 13px;
+  }
+}
+
+#adjuntos {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 10px 60px 8px !important;
+  box-sizing: border-box !important;
+}
+
+#adjuntos .chip-archivo.archivo-preview[data-tipo="imagen"] {
+  flex: 0 0 112px !important;
+  width: 112px !important;
+  min-width: 112px !important;
+  max-width: 112px !important;
+  height: 84px !important;
+  min-height: 84px !important;
+  max-height: 84px !important;
+  aspect-ratio: 4 / 3 !important;
+  border-radius: 10px !important;
+  background: #17181b !important;
+  border: 1px solid #414246 !important;
+  overflow: hidden !important;
+}
+
+#adjuntos .chip-archivo.archivo-preview[data-tipo="imagen"] .archivo-miniatura {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  background: #17181b !important;
+  border-radius: 9px !important;
+}
+
+#adjuntos .archivo-quitar {
+  top: 4px !important;
+  right: 4px !important;
+  width: 22px !important;
+  height: 22px !important;
+  z-index: 6 !important;
+}
+
+@media (max-width: 768px) {
+  #adjuntos {
+    padding: 8px 12px !important;
+    gap: 8px !important;
+  }
+
+  #adjuntos .chip-archivo.archivo-preview[data-tipo="imagen"] {
+    flex-basis: 104px !important;
+    width: 104px !important;
+    min-width: 104px !important;
+    max-width: 104px !important;
+    height: 78px !important;
+    min-height: 78px !important;
+    max-height: 78px !important;
   }
 }
