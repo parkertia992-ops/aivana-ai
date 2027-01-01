@@ -716,9 +716,17 @@ if (
 }
 
 
-    const archivos = adjuntos;
-    adjuntos = [];
-    renderAdjuntos();
+const archivos = [...adjuntos];
+
+adjuntos = [];
+renderAdjuntos();
+
+const previewAdjuntos = document.getElementById("av-adjuntos-preview");
+
+if (previewAdjuntos) {
+  previewAdjuntos.replaceChildren();
+  previewAdjuntos.style.display = "none";
+}
 
 
 const fotoAEditar = archivos.find(a => a.fuente);
