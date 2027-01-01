@@ -31,40 +31,6 @@ const SVG_ABRIR = `
     if (!sidebar || sidebar.dataset.avListo) return;
     sidebar.dataset.avListo = '1';
 
-    // 1. Cabecera con título "Aivana AI" + icono para cerrar la barra
-    const titulo = Array.from(sidebar.querySelectorAll('h1, h2, div, span')).find(
-      el => el.children.length === 0 && el.textContent.trim() === 'Aivana AI'
-    );
-
-    if (titulo) {
-      const topRow = document.createElement('div');
-      topRow.className = 'av-sidebar-top';
-      titulo.parentNode.insertBefore(topRow, titulo);
-      topRow.appendChild(titulo);
-// Botón para CERRAR (dentro de la barra, arriba)
-const btnCerrarBarra = document.createElement('button');
-btnCerrarBarra.type = 'button';
-btnCerrarBarra.className = 'av-btn-icon';
-btnCerrarBarra.title = 'Cerrar barra lateral';
-btnCerrarBarra.innerHTML = SVG_CERRAR;
-topRow.appendChild(btnCerrarBarra);
-
-// Botón flotante para ABRIR (cuando está cerrada)
-const btnReabrir = document.createElement('button');
-btnReabrir.type = 'button';
-btnReabrir.id = 'av-reabrir-sidebar';
-btnReabrir.title = 'Abrir barra lateral';
-btnReabrir.innerHTML = SVG_ABRIR;
-document.body.appendChild(btnReabrir);
-      const alternarSidebar = () => {
-        sidebar.classList.toggle('barra-plegada');
-        btnReabrir.style.display = sidebar.classList.contains('barra-plegada') ? 'flex' : 'none';
-      };
-
-      btnCerrarBarra.addEventListener('click', alternarSidebar);
-      btnReabrir.addEventListener('click', alternarSidebar);
-    }
-
     // 2. Botón superior destacado "Nueva conversación" (vinculado a tu botón original de nuevo chat)
     const btnNuevoViejo =
       document.getElementById('nuevo-chat') ||
@@ -127,58 +93,29 @@ document.body.appendChild(btnReabrir);
   }
 })();
 
-// Asegura que el botón de CERRAR exista y se vea
 (function () {
-  const sidebar = document.querySelector('aside.barra') || document.getElementById('sidebar');
-  if (!sidebar) return;
-
-  // Evita duplicados
-  if (sidebar.querySelector('.btn-cerrar-sidebar')) return;
-
-  const titulo = sidebar.querySelector('#titulo-del-asidebar') || sidebar.querySelector('h2');
-  if (!titulo) return;
-
-  // Contenedor del header
-  let top = sidebar.querySelector('.av-sidebar-top');
-  if (!top) {
-    top = document.createElement('div');
-    top.className = 'av-sidebar-top';
-    top.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:8px 10px 12px;';
-    titulo.parentNode.insertBefore(top, titulo);
-    top.appendChild(titulo);
-  }
-
-  // Botón CERRAR
-  const btnCerrar = document.createElement('button');
-  btnCerrar.type = 'button';
-  btnCerrar.className = 'av-btn-icon btn-cerrar-sidebar';
-  btnCerrar.title = 'Cerrar barra';
-  btnCerrar.innerHTML = `
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3" y="3" width="18" height="18" rx="3"/>
-      <path d="M9 3v18"/>
-    </svg>`;
-  top.appendChild(btnCerrar);
-
-  // Botón ABRIR (el flotante que ya existe)
+  const sidebar = document.querySelector('aside.barra');
+  const btnCerrar = document.getElementById('btn-cerrar-sidebar');
   const btnAbrir = document.getElementById('av-reabrir-sidebar');
-  if (btnAbrir) {
-    btnAbrir.innerHTML = `
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="3" width="18" height="18" rx="3"/>
-        <path d="M15 3v18"/>
-      </svg>`;
-  }
 
-  // Lógica de abrir/cerrar
+  if (!sidebar || !btnCerrar || sidebar.dataset.avToggleListo) return;
+
+  sidebar.dataset.avToggleListo = '1';
+
   const alternar = () => {
-    sidebar.classList.toggle('barra-plegada');
-    document.body.classList.toggle('sidebar-oculta');
+    const compacta = document.body.classList.toggle('sidebar-oculta');
+
+    sidebar.classList.toggle('barra-plegada', compacta);
+    btnCerrar.setAttribute('aria-expanded', String(!compacta));
+
     if (btnAbrir) {
-      btnAbrir.style.display = sidebar.classList.contains('barra-plegada') ? 'flex' : 'none';
+      btnAbrir.setAttribute('aria-expanded', String(compacta));
     }
   };
 
   btnCerrar.addEventListener('click', alternar);
-  if (btnAbrir) btnAbrir.addEventListener('click', alternar);
+
+  if (btnAbrir) {
+    btnAbrir.addEventListener('click', alternar);
+  }
 })();
