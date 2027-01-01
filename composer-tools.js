@@ -248,7 +248,43 @@ if (botonPensar && botonEnviar) {
   botonEnviar.insertAdjacentElement("afterend", botonPensar);
 }
   const accionesActivas = new Map();
+const accionesRapidas = document.createElement("div");
+accionesRapidas.id = "acciones-rapidas";
+accionesRapidas.className = "acciones-rapidas";
 
+accionesRapidas.innerHTML = `
+  <button type="button" data-action="image">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 4c8 0 12 4 12 12v3"/>
+      <path d="m11 15 4 4 4-4"/>
+    </svg>
+    ${ICONOS.imagen}
+    <span>Crear una imagen</span>
+  </button>
+
+  <button type="button" data-action="vision">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 4c8 0 12 4 12 12v3"/>
+      <path d="m11 15 4 4 4-4"/>
+    </svg>
+    ${ICONOS.imagen}
+    <span>Analizar una imagen</span>
+  </button>
+
+  <button type="button" data-action="research">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 4c8 0 12 4 12 12v3"/>
+      <path d="m11 15 4 4 4-4"/>
+    </svg>
+    ${ICONOS.investigacion}
+    <span>Investigación profunda</span>
+  </button>
+`;
+
+entrada.insertAdjacentElement("afterend", accionesRapidas);
 function posicionarMenu() {
   const rect = botonMas.getBoundingClientRect();
   menu.style.position = "fixed";
@@ -326,7 +362,9 @@ function mostrarEtiquetaHerramienta(id) {
   };
 }
 function crearFuncionActiva(id) {
-  const boton = menu.querySelector(`[data-action="${id}"]`);
+  const boton =
+  accionesRapidas.querySelector(`[data-action="${id}"]`) ||
+  menu.querySelector(`[data-action="${id}"]`);
   if (!boton) return;
 
   boton.classList.add("seleccionada");
@@ -376,12 +414,13 @@ function activarFuncion(id) {
     desactivarFuncion(herramientaActiva);
   }
 
-  const datos = {
-    image: ["Crear imagen", ICONOS.imagen],
-    web: ["Búsqueda web", ICONOS.web],
-    research: ["Investigación avanzada", ICONOS.investigacion],
-    github: ["GitHub", ICONOS.github]
-  };
+const datos = {
+  image: ["Crear imagen", ICONOS.imagen],
+  vision: ["Analizar imagen", ICONOS.imagen],
+  web: ["Búsqueda web", ICONOS.web],
+  research: ["Investigación profunda", ICONOS.investigacion],
+  github: ["GitHub", ICONOS.github]
+};
 
   if (!datos[id]) return;
 
@@ -391,7 +430,10 @@ function activarFuncion(id) {
     window.aivanaImagenActiva = true;
     mensaje.placeholder = "Describe la imagen que quieres crear...";
   }
-
+if (id === "vision") {
+  window.aivanaAnalizarImagenActiva = true;
+  mensaje.placeholder = "Adjunta una imagen para analizarla...";
+}
 if (id === "web") {
   window.aivanaBuscarActivo = true;
   botonWebActivo.classList.add("activo");
