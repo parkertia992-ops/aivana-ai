@@ -177,35 +177,39 @@ function renderizarChips() {
 
   if (!inputChat) return;
 
-  if (!contenedor) {
-    contenedor = document.createElement('div');
-    contenedor.id = 'av-adjuntos-preview';
+const compositor = document.querySelector(".entrada");
 
-    inputChat.parentElement.parentElement.insertBefore(
-      contenedor,
-      inputChat.parentElement
-    );
-  }
+if (!compositor) return;
+
+if (!contenedor) {
+  contenedor = document.createElement("div");
+  contenedor.id = "av-adjuntos-preview";
+}
+
+if (contenedor.parentElement !== compositor) {
+  compositor.prepend(contenedor);
+}
 
   contenedor.style.cssText = `
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    align-content: flex-start;
-    justify-content: flex-start;
-    gap: 10px;
-    width: 100%;
-    max-width: 760px;
-    height: auto;
-    min-height: 0;
-    max-height: 190px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding: 10px 12px;
-    margin: 0 auto 6px;
-    box-sizing: border-box;
-  `;
+  display: flex;
+  flex: 0 0 100%;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 10px;
+  order: -1;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  max-height: 120px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 12px 0;
+  margin: 0;
+  box-sizing: border-box;
+`;
 
   contenedor.innerHTML = '';
 
