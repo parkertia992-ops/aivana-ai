@@ -187,13 +187,29 @@
 }
 
 /* Plugins: filas en vez de bento */
-#pl-pantalla .pl-grid,
-.pl-grid {
+#pl-pantalla .pl-grid {
   display: flex !important;
   flex-direction: column !important;
+  align-items: stretch !important;
   gap: 0 !important;
-  max-width: 640px !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
   grid-template-columns: none !important;
+}
+
+#pl-pantalla .pl-contenido {
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#pl-pantalla .pl-card {
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+  align-self: stretch !important;
 }
 
 #pl-pantalla .pl-card,
