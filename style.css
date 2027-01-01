@@ -251,34 +251,64 @@ body {
 .item-conv {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
   padding: 8px 10px;
   border-radius: 8px;
   cursor: pointer;
   font-size: 14px;
 }
 
-.item-conv:hover { background: rgba(0, 0, 0, 0.08); }
-.item-conv.activa { background: rgba(0, 0, 0, 0.15); }
-
 .item-conv span {
+  flex: 1 1 0;
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .item-conv button {
-  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
   border: none;
+  border-radius: 7px;
   cursor: pointer;
   font-size: 16px;
-  color: #555;
+  color: #71717a;
   opacity: 0;
+  transition: background .15s ease, color .15s ease, opacity .15s ease;
 }
 
-.item-conv:hover button { opacity: 1; }
-.item-conv button:hover { color: red; }
+.item-conv:hover button {
+  opacity: 1;
+}
+
+.item-conv button:hover {
+  background: #e4e4e7;
+  color: #3f3f46;
+}
+
+.item-conv button.item-conv-renombrar {
+  color: #71717a;
+}
+
+.item-conv button.item-conv-renombrar:hover {
+  color: #3f3f46;
+  background: #e4e4e7;
+}
+
+@media (hover: none) {
+  .item-conv button {
+    opacity: 1;
+  }
+}
 
 .burbuja.ia table {
   border-collapse: collapse;
