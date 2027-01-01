@@ -29,7 +29,7 @@ body {
 
 .login-caja {
   width: min(100%, 770px);
-  padding: 32px 28px;
+  padding: 28px 28px 18px;
   background: #292929;
   border: 1px solid #383838;
   border-radius: 22px;
@@ -37,7 +37,7 @@ body {
 }
 
 .login-encabezado {
-  margin-bottom: 27px;
+  margin-bottom: 22px;
 }
 
 .login-marca {
