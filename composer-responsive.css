@@ -209,7 +209,7 @@ body:has(#av-adjuntos-preview:not(:empty)) .acciones-rapidas {
     row-gap: 4px !important;
   }
 
-  #av-adjuntos-preview {
+  #adjuntos {
     padding: 8px 8px 2px !important;
     max-height: 100px !important;
   }
