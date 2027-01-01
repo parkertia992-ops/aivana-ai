@@ -726,14 +726,19 @@ function agregarBurbuja(texto, tipo, markdown = false, archivos = []) {
         const titulo = document.createElement("span");
         titulo.textContent = c.titulo;
 
-             const renombrar = document.createElement("button");
-        renombrar.type = "button";
-        renombrar.className = "item-conv-renombrar";
-        renombrar.dataset.renombrarChat = c.id;
-        renombrar.textContent = "✎";
-        renombrar.title = "Cambiar nombre";
-        renombrar.setAttribute("aria-label", "Cambiar nombre del chat");
+           const renombrar = document.createElement("button");
+renombrar.type = "button";
+renombrar.className = "item-conv-renombrar";
+renombrar.dataset.renombrarChat = c.id;
+renombrar.textContent = "✎";
+renombrar.title = "Cambiar nombre";
+renombrar.setAttribute("aria-label", "Cambiar nombre del chat");
 
+renombrar.addEventListener("click", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  abrirModalRenombrar(c.id);
+});
         const borrar = document.createElement("button");
         borrar.textContent = "×";
         borrar.title = "Eliminar";
@@ -752,6 +757,207 @@ function agregarBurbuja(texto, tipo, markdown = false, archivos = []) {
         lista.appendChild(item);
       });
   }
+    function crearTituloPersonalizado(texto, existentes) {
+  const palabrasVacias = new Set([
+    "hola", "buenas", "quiero", "necesito",
+    "puedes", "podrias", "podrías", "favor",
+    "ayuda", "con", "que", "qué", "como",
+    "cómo", "para", "una", "uno", "del",
+    "las", "los", "esto", "esta", "este",
+    "hacer", "haz", "me", "mi", "el", "la"
+  ]);
+
+  const palabras = (
+    String(texto || "").match(/[\p{L}\p{N}]{3,}/gu) || []
+  ).filter(p => !palabrasVacias.has(p.toLowerCase()));
+
+  const unicas = [
+    ...new Map(
+      palabras.map(p => [p.toLowerCase(), p])
+    ).values()
+  ];
+
+  const usados = new Set(
+    existentes.map(c =>
+      String(c.titulo || "").trim().toLocaleLowerCase()
+    )
+  );
+
+  function formarTitulo(lista) {
+    const resultado = lista.slice(0, 4).join(" ");
+
+    return resultado
+      ? resultado.charAt(0).toUpperCase() + resultado.slice(1)
+      : "";
+  }
+
+  const principal = formarTitulo(unicas);
+
+  if (principal && !usados.has(principal.toLocaleLowerCase())) {
+    return principal.slice(0, 42);
+  }
+
+  for (let inicio = 1; inicio < unicas.length; inicio++) {
+    const alternativa = formarTitulo(unicas.slice(inicio));
+
+    if (
+      alternativa &&
+      !usados.has(alternativa.toLocaleLowerCase())
+    ) {
+      return alternativa.slice(0, 42);
+    }
+  }
+
+  return "Conversación sobre " +
+    (unicas.slice(-2).join(" ") || "nuevo tema");
+}
+    function abrirModalRenombrar(id) {
+  const conv = conversaciones.find(
+    item => String(item.id) === String(id)
+  );
+
+  if (!conv) return;
+
+  document.getElementById("aivana-modal-renombrar")?.remove();
+
+  const fondo = document.createElement("div");
+  fondo.id = "aivana-modal-renombrar";
+
+  fondo.style.cssText = `
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(20,20,24,.48);
+  `;
+
+  const panel = document.createElement("form");
+
+  panel.style.cssText = `
+    width: min(420px, 100%);
+    padding: 22px;
+    border-radius: 16px;
+    background: #e4e4e7;
+    color: #27272a;
+    box-shadow: 0 18px 60px rgba(0,0,0,.25);
+    font-family: Inter, Arial, sans-serif;
+  `;
+
+  panel.innerHTML = `
+    <h3 style="font-size:17px;margin:0 0 14px;">
+      Cambiar nombre
+    </h3>
+
+    <input
+      id="aivana-nuevo-titulo"
+      maxlength="70"
+      autocomplete="off"
+      style="
+        width:100%;
+        height:42px;
+        padding:0 12px;
+        border:1px solid #a1a1aa;
+        border-radius:9px;
+        background:#fafafa;
+        color:#27272a;
+        font:inherit;
+        outline:none;
+      "
+    >
+
+    <div style="
+      display:flex;
+      justify-content:flex-end;
+      gap:9px;
+      margin-top:17px;
+    ">
+      <button
+        type="button"
+        id="aivana-cancelar-renombre"
+        style="
+          padding:9px 13px;
+          border:1px solid #a1a1aa;
+          border-radius:8px;
+          background:#d4d4d8;
+          color:#3f3f46;
+          cursor:pointer;
+        "
+      >
+        Cancelar
+      </button>
+
+      <button
+        type="submit"
+        style="
+          padding:9px 14px;
+          border:0;
+          border-radius:8px;
+          background:#3f3f46;
+          color:white;
+          cursor:pointer;
+        "
+      >
+        Guardar
+      </button>
+    </div>
+  `;
+
+  fondo.appendChild(panel);
+  document.body.appendChild(fondo);
+
+  const campo = panel.querySelector("#aivana-nuevo-titulo");
+
+  campo.value = conv.titulo || "";
+  campo.focus();
+  campo.select();
+
+  function cerrar() {
+    fondo.remove();
+  }
+
+  panel.querySelector("#aivana-cancelar-renombre")
+    .addEventListener("click", cerrar);
+
+  fondo.addEventListener("click", e => {
+    if (e.target === fondo) cerrar();
+  });
+
+  panel.addEventListener("submit", e => {
+    e.preventDefault();
+
+    const titulo = campo.value.trim();
+
+    if (!titulo) {
+      campo.focus();
+      return;
+    }
+
+    const objetivo = conversaciones.find(
+      item => String(item.id) === String(id)
+    );
+
+    if (!objetivo) return cerrar();
+
+    // Solo modifica el título. Los mensajes permanecen intactos.
+    objetivo.titulo = titulo;
+
+    guardar();
+    renderLista();
+    cerrar();
+  });
+
+  function escapar(e) {
+    if (e.key === "Escape") {
+      cerrar();
+      document.removeEventListener("keydown", escapar);
+    }
+  }
+
+  document.addEventListener("keydown", escapar);
+}
   // ---------- Acciones ----------
   function nuevoChat() {
     actualId = null;
@@ -848,12 +1054,15 @@ const fotoAEditar = archivos.find(a => a.fuente);
 
 let conv = conversacionActual();
     if (!conv) {
-      const base = (texto || archivos[0].nombre).replace(/\s+/g, " ");
-      conv = {
-        id: Date.now().toString(),
-        titulo: base.length > 30 ? base.slice(0, 30) + "…" : base,
-        mensajes: []
-      };
+    const base = (texto || archivos[0].nombre)
+  .replace(/\s+/g, " ")
+  .trim();
+
+conv = {
+  id: Date.now().toString(),
+  titulo: crearTituloPersonalizado(base, conversaciones),
+  mensajes: []
+};
       conversaciones.unshift(conv);
           actualId = conv.id;
     }
