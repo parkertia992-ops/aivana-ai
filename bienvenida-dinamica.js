@@ -46,7 +46,7 @@
     const espacio = Math.max(120, final - inicio);
 
     // El mensaje queda en la zona central-inferior del espacio disponible.
-    const posicionMensaje = inicio + espacio * 0.50;
+    const posicionMensaje = inicio + espacio * 0.45;
 
     document.body.style.setProperty(
       "--av-bienvenida-top",
