@@ -26,6 +26,16 @@
   let trigger = null;
   let status = null;
   let inputElement = null;
+  let audioContext = null;
+let analyser = null;
+let monitorFrame = null;
+let speechStartedAt = 0;
+let lastVoiceAt = 0;
+let recordingPromise = null;
+
+const VAD_THRESHOLD = 0.025;
+const VAD_SILENCE_MS = 850;
+const VAD_MIN_SPEECH_MS = 280;
 
   const style = document.createElement("style");
 
@@ -310,15 +320,27 @@
     overlay.classList.toggle("av-speaking", value === "speaking");
   }
 
-  function stopTracks() {
-    if (stream) {
-      stream.getTracks().forEach(track => track.stop());
-    }
-
-    stream = null;
-    recorder = null;
-    chunks = [];
+function stopTracks() {
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
   }
+
+  stream = null;
+  recorder = null;
+  chunks = [];
+
+  if (monitorFrame !== null) {
+    cancelAnimationFrame(monitorFrame);
+  }
+
+  monitorFrame = null;
+
+  if (audioContext) {
+    audioContext.close().catch(() => {});
+    audioContext = null;
+    analyser = null;
+  }
+}
 
   function stopSpeech() {
     if ("speechSynthesis" in window) {
@@ -377,15 +399,7 @@
 
     closeButton.addEventListener("click", closeSession);
 
-    orb.addEventListener("click", () => {
-      if (!active || processing) return;
-
-      if (recorder && recorder.state === "recording") {
-        recorder.stop();
-      } else {
-        beginRecording();
-      }
-    });
+    
   }
 
   async function getToken() {
@@ -404,10 +418,11 @@
     return data.session.access_token;
   }
 
-  async function beginRecording() {
-    try {
-      stopSpeech();
+ async function beginRecording() {
+  if (recordingPromise || stream) return recordingPromise;
 
+  recordingPromise = (async () => {
+    try {
       stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
@@ -416,32 +431,28 @@
         }
       });
 
-      chunks = [];
+      if (!active) {
+        stopTracks();
+        return;
+      }
 
-      const supportedTypes = [
-        "audio/webm;codecs=opus",
-        "audio/webm",
-        "audio/mp4"
-      ];
+      audioContext = new (
+        window.AudioContext || window.webkitAudioContext
+      )();
 
-      const mime = supportedTypes.find(type =>
-        MediaRecorder.isTypeSupported(type)
-      );
+      await audioContext.resume();
 
-      recorder = mime
-        ? new MediaRecorder(stream, { mimeType: mime })
-        : new MediaRecorder(stream);
+      const source = audioContext.createMediaStreamSource(stream);
 
-      recorder.addEventListener("dataavailable", event => {
-        if (event.data?.size) chunks.push(event.data);
-      });
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 2048;
 
-      recorder.addEventListener("stop", processRecording, { once: true });
-
-      recorder.start();
+      source.connect(analyser);
 
       setMode("listening");
-      setStatus("Te estoy escuchando… pulsa el círculo al terminar");
+      setStatus("Te escucho…");
+
+      monitorVoice();
     } catch (error) {
       stopTracks();
 
@@ -452,9 +463,104 @@
       );
 
       console.error("[Aivana Voice]", error);
+    } finally {
+      recordingPromise = null;
     }
+  })();
+
+  return recordingPromise;
+}
+  function monitorVoice() {
+  if (!active || !analyser) return;
+
+  const samples = new Uint8Array(analyser.fftSize);
+  analyser.getByteTimeDomainData(samples);
+
+  let sum = 0;
+
+  for (let i = 0; i < samples.length; i++) {
+    const value = (samples[i] - 128) / 128;
+    sum += value * value;
   }
 
+  const volume = Math.sqrt(sum / samples.length);
+  const now = performance.now();
+
+  if (volume >= VAD_THRESHOLD) {
+    lastVoiceAt = now;
+
+    if (!recorder && !processing) {
+      if (speaking) {
+        stopSpeech();
+      }
+
+      startUtteranceRecording(now);
+    }
+  } else if (
+    recorder &&
+    recorder.state === "recording" &&
+    now - lastVoiceAt >= VAD_SILENCE_MS
+  ) {
+    finishUtteranceRecording();
+  }
+
+  monitorFrame = requestAnimationFrame(monitorVoice);
+}
+
+function startUtteranceRecording(now) {
+  if (!stream || recorder || processing || !active) return;
+
+  chunks = [];
+  speechStartedAt = now;
+
+  const types = [
+    "audio/webm;codecs=opus",
+    "audio/webm",
+    "audio/mp4"
+  ];
+
+  const mime = types.find(type =>
+    MediaRecorder.isTypeSupported(type)
+  );
+
+  try {
+    recorder = mime
+      ? new MediaRecorder(stream, { mimeType: mime })
+      : new MediaRecorder(stream);
+
+    recorder.addEventListener("dataavailable", event => {
+      if (event.data?.size) {
+        chunks.push(event.data);
+      }
+    });
+
+    recorder.addEventListener("stop", processRecording, {
+      once: true
+    });
+
+    recorder.start(250);
+
+    setMode("listening");
+    setStatus("Te estoy escuchando…");
+  } catch (error) {
+    recorder = null;
+    console.error("[Aivana Voice]", error);
+  }
+}
+
+function finishUtteranceRecording() {
+  if (!recorder || recorder.state !== "recording") return;
+
+  if (performance.now() - speechStartedAt < VAD_MIN_SPEECH_MS) {
+    recorder.stop();
+    return;
+  }
+
+  recorder.stop();
+
+  setMode("");
+  setStatus("Procesando lo que dijiste…");
+}
   async function processRecording() {
     const current = sessionId;
 
@@ -464,9 +570,10 @@
 
     const mime = chunks[0]?.type || "audio/webm";
     const extension = mime.includes("mp4") ? "m4a" : "webm";
-    const blob = new Blob(chunks, { type: mime });
+   const blob = new Blob(chunks, { type: mime });
 
-    stopTracks();
+chunks = [];
+recorder = null;
 
     if (!blob.size) {
       processing = false;
@@ -506,11 +613,11 @@
 
       const text = (transcription.text || "").trim();
 
-      if (!text) {
-        processing = false;
-        setStatus("No pude reconocer lo que dijiste. Inténtalo otra vez.");
-        return;
-      }
+  if (!text) {
+  processing = false;
+  setStatus("Te escucho…");
+  return;
+}
 
       if (current !== sessionId || !active) return;
 
@@ -591,13 +698,12 @@
       setStatus("Aivana está hablando…");
     };
 
-    utterance.onend = () => {
-      speaking = false;
-      setMode("");
-      setStatus("Pulsa el círculo para volver a hablar");
-      utterance = null;
-    };
-
+   utterance.onerror = () => {
+  speaking = false;
+  setMode("listening");
+  setStatus("Te escucho…");
+  utterance = null;
+};
     utterance.onerror = () => {
       speaking = false;
       setMode("");
@@ -608,21 +714,21 @@
     window.speechSynthesis.speak(utterance);
   }
 
-  function openSession() {
-    if (active) return;
+ function openSession() {
+  if (active) return;
 
-    active = true;
-    processing = false;
-    sessionId++;
+  active = true;
+  processing = false;
+  sessionId++;
 
-    trigger.classList.add("av-hidden");
+  trigger.classList.add("av-hidden");
 
-    createInterface();
-    overlay.classList.add("av-open");
+  createInterface();
+  overlay.classList.add("av-open");
 
-    setStatus("Pulsa el círculo para hablar");
-  }
-
+  setStatus("Conectando micrófono…");
+  beginRecording();
+}
   function install() {
     const composer = document.querySelector(CONFIG.composer);
     const input = document.querySelector(CONFIG.input);
