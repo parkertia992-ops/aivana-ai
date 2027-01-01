@@ -206,7 +206,7 @@ if (contenedor.parentElement !== compositor) {
   max-height: 120px;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 12px 12px 0;
+  padding: 10px 12px 2px;
   margin: 0;
   box-sizing: border-box;
 `;
