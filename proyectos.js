@@ -269,9 +269,13 @@ function ponerBotonEnBarra() {
   bloque.className = 'av-bloque-proyectos';
   bloque.innerHTML = `
     <div class="av-titulo-proyectos">Proyectos</div>
-    <button type="button" id="boton-proyectos" class="av-nuevo-proyecto">
-      <span>+ Nuevo proyecto</span>
-    </button>
+   <button type="button" id="boton-proyectos" class="av-nuevo-proyecto" title="Nuevo proyecto" aria-label="Nuevo proyecto">
+  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+    <path d="M12 11v6M9 14h6"/>
+  </svg>
+  <span>Nuevo proyecto</span>
+</button>
   `;
   bib.after(bloque);
 }
