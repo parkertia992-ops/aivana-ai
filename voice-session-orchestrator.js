@@ -816,20 +816,23 @@ callTimer = setTimeout(() => {
 
 if (sendButton) {
   sendButton.insertAdjacentElement("afterend", trigger);
-} else {
-  composer.appendChild(trigger);
 }
 
-    trigger.addEventListener("click", openSession);
+function updateComposerButtons() {
+  const hasText = input.value.trim().length > 0;
 
-    input.addEventListener("input", () => {
-      trigger.classList.toggle(
-        "av-hidden",
-        input.value.length > 0 || active
-      );
-    });
+  trigger.classList.toggle("av-hidden", hasText || active);
 
-    trigger.classList.toggle("av-hidden", Boolean(input.value.length));
+  if (sendButton) {
+    sendButton.style.display = hasText ? "" : "none";
+  }
+}
+
+trigger.addEventListener("click", openSession);
+
+input.addEventListener("input", updateComposerButtons);
+
+updateComposerButtons();
 
     return true;
   }
