@@ -122,3 +122,41 @@ body:has(.herramienta-activa-chip:not([hidden])) #av-adjuntos-preview {
   height: auto !important;
   padding: 6px 9px !important;
 }
+
+/* Etiqueta azul: solo texto y botón X */
+.herramienta-activa-chip {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 7px !important;
+  width: max-content !important;
+  min-width: max-content !important;
+  max-width: 190px !important;
+  height: 30px !important;
+  padding: 4px 9px !important;
+  box-sizing: border-box !important;
+}
+
+.herramienta-activa-chip > svg {
+  display: none !important;
+}
+
+.herramienta-activa-chip > span {
+  display: inline-block !important;
+  flex: 0 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  color: #2999ed !important;
+  white-space: nowrap !important;
+}
+
+.herramienta-activa-chip > button {
+  display: inline-flex !important;
+  flex: 0 0 19px !important;
+}
+
+/* No mostrar las tres acciones debajo cuando ya hay una activa */
+body:has(.herramienta-activa-chip:not([hidden])) .acciones-rapidas {
+  display: none !important;
+}
