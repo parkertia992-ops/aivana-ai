@@ -34,6 +34,7 @@ let lastVoiceAt = 0;
 let recordingPromise = null;
 let callTimer = null;
 const CALL_LIMIT_MS = 20 * 60 * 1000;
+const MAX_AUDIO_DURATION_MS = 120 * 1000;
 const VAD_THRESHOLD = 0.025;
 const VAD_SILENCE_MS = 850;
 const VAD_MIN_SPEECH_MS = 280;
@@ -542,7 +543,15 @@ function showTimeLimitNotice() {
 
   const volume = Math.sqrt(sum / samples.length);
   const now = performance.now();
-
+if (
+  recorder &&
+  recorder.state === "recording" &&
+  now - speechStartedAt >= MAX_AUDIO_DURATION_MS
+) {
+  finishUtteranceRecording();
+  monitorFrame = requestAnimationFrame(monitorVoice);
+  return;
+}
   if (volume >= VAD_THRESHOLD) {
     lastVoiceAt = now;
 
@@ -634,6 +643,15 @@ recorder = null;
 
     if (!blob.size) {
       processing = false;
+      if (error.status === 429 && error.quota) {
+  if (typeof mostrarAvisoCuota === "function") {
+    mostrarAvisoCuota(error.quota);
+  }
+
+  setStatus("Has agotado tu cuota de transcripción de audio.");
+  console.warn("[Aivana Voice] Cuota de audio agotada:", error.quota);
+  return;
+}
       setStatus("No se detectó audio. Inténtalo otra vez.");
       return;
     }
@@ -660,13 +678,19 @@ recorder = null;
 
       const transcription = await transcriptionResponse.json().catch(() => ({}));
 
-      if (!transcriptionResponse.ok) {
-        throw new Error(
-          transcription.error?.message ||
-          transcription.error ||
-          "No se pudo transcribir el audio."
-        );
-      }
+    if (!transcriptionResponse.ok) {
+  const error = new Error(
+    transcription.error?.message ||
+    transcription.error ||
+    "No se pudo transcribir el audio."
+  );
+
+  error.status = transcriptionResponse.status;
+  error.code = transcription.code || null;
+  error.quota = transcription.quota || null;
+
+  throw error;
+}
 
       const text = (transcription.text || "").trim();
 
