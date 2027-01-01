@@ -57,6 +57,7 @@
     <link rel="stylesheet" href="ux-remodel.css">
     <link rel="stylesheet" href="sidebar-toggle-layout.css">
     <link rel="stylesheet" href="use.css">
+    <link rel="stylesheet" href="account-use.css">
    
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
@@ -94,7 +95,52 @@
     </svg>
   </div>
 
-  <div id="lista-conversaciones"></div>
+   <div id="lista-conversaciones"></div>
+
+  <div id="cuenta-usuario" hidden>
+    <button
+      id="cuenta-usuario-boton"
+      type="button"
+      aria-expanded="false"
+      aria-controls="cuenta-usuario-menu"
+      aria-label="Abrir menú de cuenta"
+    >
+      <span id="cuenta-usuario-avatar" class="cuenta-avatar">A</span>
+
+      <span class="cuenta-identidad">
+        <strong id="cuenta-usuario-nombre">Cargando cuenta…</strong>
+        <span id="cuenta-usuario-correo"></span>
+      </span>
+
+      <svg class="cuenta-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m6 9 6 6 6-6"/>
+      </svg>
+    </button>
+
+    <div id="cuenta-usuario-menu" hidden>
+      <div class="cuenta-menu-identidad">
+        <span id="cuenta-menu-avatar" class="cuenta-avatar">A</span>
+
+        <span class="cuenta-menu-textos">
+          <strong id="cuenta-menu-nombre"></strong>
+          <span id="cuenta-menu-correo"></span>
+        </span>
+      </div>
+
+      <div class="cuenta-menu-separador"></div>
+
+      <button id="cuenta-cerrar-sesion" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 17l5-5-5-5"/>
+          <path d="M15 12H3"/>
+          <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+        </svg>
+        <span>Cerrar sesión</span>
+      </button>
+
+      <p id="cuenta-estado" role="status" aria-live="polite"></p>
+    </div>
+  </div>
 </aside>
 
 <button id="av-reabrir-sidebar" type="button" title="Abrir barra" aria-label="Abrir barra lateral"
@@ -3146,6 +3192,7 @@ if (!respuesta.ok) {
 <script src="bienvenida-dinamica.js"></script>
 <script src="razonamiento-modo.js"></script>
 <script src="luna-funciones.js"></script>
+<script src="account-use.js"></script>
 
         <script>
 // Resume la conversación actual al crear una nueva y la deja precargada
