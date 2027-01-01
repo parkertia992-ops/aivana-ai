@@ -2330,7 +2330,9 @@ export default {
         feature: 'cloud_browser',
         handler: () => manejarInteraccionNube(request, env)
       },
-
+'/.netlify/functions/cerrar-navegador-nube': {
+  handler: () => manejarCerrarNavegadorNube(request, env)
+},
       '/.netlify/functions/imagenes-proyectos': {
         feature: 'image_generation',
         handler: () => manejarImagenesProyectos(request, env)
