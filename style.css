@@ -3465,3 +3465,38 @@ body.biblioteca-abierta .acciones-rapidas {
     max-height: 78px !important;
   }
 }
+
+.archivos-msg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 9px;
+  width: 100%;
+  margin: 0 0 10px;
+}
+
+.archivos-msg .chip-archivo.archivo-preview[data-tipo="imagen"] {
+  flex: 0 0 112px;
+  width: 112px;
+  min-width: 112px;
+  max-width: 112px;
+  height: 84px;
+  min-height: 84px;
+  max-height: 84px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.archivos-msg .archivo-miniatura {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 9px;
+}
+
+.archivos-msg .archivo-quitar {
+  display: none !important;
+}
