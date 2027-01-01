@@ -19,8 +19,14 @@ window.pedirInvestigacionAvanzada = async function (pregunta, avisar = () => {})
 
   const datos = await respuesta.json().catch(() => ({}));
 
+ headers: {
+  "Content-Type": "application/json",
+  "Authorization": `Bearer ${await obtenerTokenSesionAivana()}`
+},
   if (!respuesta.ok || !datos.ok) {
-    throw new Error(
+  throw crearErrorApi(
+    respuesta,
+    datos,
       datos.error || `Error de investigación: HTTP ${respuesta.status}`
     );
   }
