@@ -21797,30 +21797,7 @@ const bs=p.opciones.map((o,j)=>{const b=E('button',o);b.onclick=()=>{if(h)return
             ),
         ),
       );
-    if (ajustes.mostrarPasos && r.pasos && r.pasos.length) {
-      const u = r.uso || {};
-      c.append(
-        el(
-          'details',
-          { class: 'luna-pasos' },
-          el('summary', {
-            text:
-              r.pasos.length +
-              (r.pasos.length === 1 ? ' herramienta usada' : ' herramientas usadas') +
-              (u.entrada ? ' · ' + (u.entrada + u.salida).toLocaleString('es') + ' tokens' : ''),
-          }),
-          r.pasos.map(p =>
-            el(
-              'div',
-              { class: 'luna-paso' + (p.ok ? '' : ' err') },
-              el('b', { text: String(p.nombre).replace(/_/g, ' ') }),
-              p.ms ? ' · ' + p.ms + ' ms' : '',
-              el('pre', { class: 'luna-pre', text: [p.args, p.salida].filter(Boolean).join('\n→ ') }),
-            ),
-          ),
-        ),
-      );
-    }
+  
     return c.childNodes.length ? c : null;
   }
   function mostrarArtefactoSuelto(a) {
