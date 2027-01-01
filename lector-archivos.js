@@ -168,97 +168,156 @@
       textoExtraido: textoPlano.slice(0, 40000) || '[Archivo sin contenido de texto]'
     };
   }
+function renderizarChips() {
+  let contenedor = document.getElementById('av-adjuntos-preview');
 
-  function renderizarChips() {
-    let contenedor = document.getElementById('av-adjuntos-preview');
-    const inputChat = document.querySelector('#input-pregunta, textarea, input[type="text"]');
-    if (!inputChat) return;
+  const inputChat = document.querySelector(
+    '#input-pregunta, textarea, input[type="text"]'
+  );
 
-    if (!contenedor) {
-      contenedor = document.createElement('div');
-      contenedor.id = 'av-adjuntos-preview';
-      contenedor.style.cssText =
-        'display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;max-width:760px;margin:0 auto 6px auto;';
-      inputChat.parentElement.parentElement.insertBefore(contenedor, inputChat.parentElement);
-    }
+  if (!inputChat) return;
 
-    contenedor.innerHTML = '';
-    archivosPendientes.forEach((item, idx) => {
-      const chip = document.createElement('div');
-      chip.style.cssText =
-        'display:flex;align-items:center;gap:8px;background:#e4e4e7;color:#18181b;' +
-        'padding:6px 10px;border-radius:10px;font-size:12.5px;font-weight:500;';
+  if (!contenedor) {
+    contenedor = document.createElement('div');
+    contenedor.id = 'av-adjuntos-preview';
 
-      if (item.tipo === 'imagen') {
-        const img = document.createElement('img');
-        img.src = item.base64Imagen;
-        img.style.cssText = 'width:28px;height:28px;object-fit:cover;border-radius:6px;';
-        chip.appendChild(img);
-      }
-
-      const label = document.createElement('span');
-      label.textContent = item.nombre;
-      chip.appendChild(label);
-
-      const btnX = document.createElement('button');
-      btnX.type = 'button';
-      btnX.textContent = '×';
-      btnX.style.cssText = 'background:none;border:none;font-size:16px;cursor:pointer;color:#52525b;padding:0 2px;';
-      btnX.onclick = () => {
-        archivosPendientes.splice(idx, 1);
-        renderizarChips();
-      };
-      chip.appendChild(btnX);
-      contenedor.appendChild(chip);
-    });
+    inputChat.parentElement.parentElement.insertBefore(
+      contenedor,
+      inputChat.parentElement
+    );
   }
 
-  // Interceptar envío al chat para inyectar imágenes y textos extraídos
-  const fetchOriginal = window.fetch;
-  window.fetch = async function (input, init) {
-    const url = typeof input === 'string' ? input : (input && input.url) || '';
-    if (url.includes('/.netlify/functions/chat') && init && typeof init.body === 'string' && archivosPendientes.length > 0) {
-      try {
-        const body = JSON.parse(init.body);
-        if (Array.isArray(body.messages) && body.messages.length > 0) {
-          const ultimo = body.messages[body.messages.length - 1];
-          const textoUsuario = typeof ultimo.content === 'string' ? ultimo.content : '';
+  contenedor.style.cssText = `
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    align-content: flex-start;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    max-width: 760px;
+    height: auto;
+    min-height: 0;
+    max-height: 190px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px 12px;
+    margin: 0 auto 6px;
+    box-sizing: border-box;
+  `;
 
-          const imagenes = archivosPendientes.filter(a => a.tipo === 'imagen');
-          const documentos = archivosPendientes.filter(a => a.tipo === 'documento');
+  contenedor.innerHTML = '';
 
-          let bloqueDocs = '';
-          if (documentos.length > 0) {
-            bloqueDocs = documentos
-              .map(d => `\n\n[Contenido del archivo "${d.nombre}"]\n${d.textoExtraido}`)
-              .join('');
-          }
+  archivosPendientes.forEach((item, idx) => {
+    const esImagen = item.tipo === 'imagen';
 
-          if (imagenes.length > 0) {
-            const contenidoMultimodal = [];
-            const textoFinal = (textoUsuario + bloqueDocs).trim() || 'Analiza esta imagen.';
-            contenidoMultimodal.push({ type: 'text', text: textoFinal });
-            imagenes.forEach(img => {
-              contenidoMultimodal.push({
-                type: 'image_url',
-                image_url: { url: img.base64Imagen }
-              });
-            });
-            ultimo.content = contenidoMultimodal;
-          } else {
-            ultimo.content = (textoUsuario + bloqueDocs).trim();
-          }
+    const chip = document.createElement('div');
 
-          init.body = JSON.stringify(body);
-          archivosPendientes = [];
-          renderizarChips();
-        }
-      } catch (e) {
-        console.error('Error adjuntando archivos:', e);
-      }
+    chip.style.cssText = esImagen
+      ? `
+        position: relative;
+        display: block;
+        flex: 0 0 112px;
+        width: 112px;
+        min-width: 112px;
+        max-width: 112px;
+        height: 84px;
+        min-height: 84px;
+        max-height: 84px;
+        align-self: flex-start;
+        overflow: hidden;
+        border-radius: 10px;
+        border: 1px solid #414246;
+        background: #292a2d;
+        box-sizing: border-box;
+      `
+      : `
+        position: relative;
+        display: flex;
+        flex: 0 1 auto;
+        align-items: center;
+        gap: 8px;
+        min-height: 38px;
+        max-width: 240px;
+        padding: 7px 10px;
+        border-radius: 9px;
+        border: 1px solid #414246;
+        background: #292a2d;
+        color: #e4e4e7;
+        box-sizing: border-box;
+        font-size: 12px;
+      `;
+
+    if (esImagen) {
+      const img = document.createElement('img');
+
+      img.src = item.base64Imagen;
+      img.alt = item.nombre;
+
+      img.style.cssText = `
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 9px;
+        background: #202124;
+      `;
+
+      chip.appendChild(img);
+    } else {
+      const label = document.createElement('span');
+
+      label.textContent = item.nombre;
+      label.style.cssText = `
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      `;
+
+      chip.appendChild(label);
     }
-    return fetchOriginal(input, init);
-  };
+
+    const btnX = document.createElement('button');
+
+    btnX.type = 'button';
+    btnX.textContent = '×';
+    btnX.title = 'Quitar archivo';
+    btnX.setAttribute('aria-label', `Quitar ${item.nombre}`);
+
+    btnX.style.cssText = `
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 23px;
+      height: 23px;
+      padding: 0;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 50%;
+      background: rgba(20,20,22,.85);
+      color: white;
+      font-size: 17px;
+      line-height: 1;
+      cursor: pointer;
+    `;
+
+    btnX.onclick = () => {
+      archivosPendientes.splice(idx, 1);
+      renderizarChips();
+    };
+
+    chip.appendChild(btnX);
+    contenedor.appendChild(chip);
+  });
+
+  contenedor.style.display = archivosPendientes.length ? 'flex' : 'none';
+}
 
   function iniciarLector() {
     const nuestroInput = document.createElement('input');
