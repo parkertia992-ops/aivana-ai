@@ -54,13 +54,40 @@ menu.innerHTML = `
   <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg>
 </button>
   </div>
-  <div class="herramientas-mas" hidden>
-    <button type="button" data-action="web">${ICONOS.web}<span>Web</span></button>
-    <button type="button" data-action="research">${ICONOS.investigacion}<span>Investigar</span></button>
-    <button type="button" data-action="reasoning">${ICONOS.cerebro}<span>Pensar</span></button>
-    <button type="button" data-action="github">${ICONOS.github}<span>GitHub</span></button>
-    <button type="button" data-action="image">${ICONOS.imagen}<span>Generar imagen</span></button>
-  </div>
+<div class="herramientas-mas" hidden>
+  <button type="button" data-action="image">
+    <svg class="accion-flecha" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="1.7"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 4c8 0 12 4 12 12v3"/>
+      <path d="m11 15 4 4 4-4"/>
+    </svg>
+    ${ICONOS.imagen}
+    <span>Crear una imagen</span>
+  </button>
+
+  <button type="button" data-action="vision">
+    <svg class="accion-flecha" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="1.7"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 4c8 0 12 4 12 12v3"/>
+      <path d="m11 15 4 4 4-4"/>
+    </svg>
+    ${ICONOS.imagen}
+    <span>Analizar una imagen</span>
+  </button>
+
+  <button type="button" data-action="research">
+    <svg class="accion-flecha" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="1.7"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 4c8 0 12 4 12 12v3"/>
+      <path d="m11 15 4 4 4-4"/>
+    </svg>
+    ${ICONOS.investigacion}
+    <span>Investigación profunda</span>
+  </button>
+</div>
 `;
 
 const PLUGINS_INTERNOS = [
@@ -260,7 +287,45 @@ menu.addEventListener("transitionend", event => {
   menu.style.bottom = "";
   menu.style.boxSizing = "";
 });
- function crearFuncionActiva(id) {
+
+  const etiquetaHerramienta = document.createElement("div");
+etiquetaHerramienta.className = "herramienta-activa-chip";
+etiquetaHerramienta.hidden = true;
+
+funciones.insertBefore(
+  etiquetaHerramienta,
+  selectorModo || null
+);
+
+function mostrarEtiquetaHerramienta(id) {
+  const datos = {
+    image: ["Crear imagen", ICONOS.imagen],
+    vision: ["Analizar imagen", ICONOS.imagen],
+    research: ["Investigación profunda", ICONOS.investigacion]
+  };
+
+  const dato = datos[id];
+  if (!dato) return;
+
+  etiquetaHerramienta.innerHTML = `
+    ${dato[1]}
+    <span>${dato[0]}</span>
+    <button type="button" aria-label="Quitar herramienta">
+      <svg viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2"
+           stroke-linecap="round">
+        <path d="m6 6 12 12M18 6 6 18"/>
+      </svg>
+    </button>
+  `;
+
+  etiquetaHerramienta.hidden = false;
+
+  etiquetaHerramienta.querySelector("button").onclick = () => {
+    desactivarFuncion(id);
+  };
+}
+function crearFuncionActiva(id) {
   const boton = menu.querySelector(`[data-action="${id}"]`);
   if (!boton) return;
 
@@ -268,6 +333,7 @@ menu.addEventListener("transitionend", event => {
   boton.setAttribute("aria-pressed", "true");
 
   accionesActivas.set(id, boton);
+  mostrarEtiquetaHerramienta(id);
 }
 
 function desactivarFuncion(id) {
@@ -284,20 +350,18 @@ function desactivarFuncion(id) {
     window.aivanaInvestigacionActiva = false;
   }
 
-  if (id === "image") window.aivanaImagenActiva = false;
-if (id === "web") {
-  window.aivanaBuscarActivo = false;
-  botonWebActivo.classList.remove("activo", "buscando");
-}
-
-  if (
-    id === "github" ||
-    id === "research" ||
-    id === "web" ||
-    id === "image"
-  ) {
-    mensaje.placeholder = "Escribe tu pregunta...";
+  if (id === "image") {
+    window.aivanaImagenActiva = false;
   }
+
+  if (id === "vision") {
+    window.aivanaAnalizarImagenActiva = false;
+  }
+
+  etiquetaHerramienta.hidden = true;
+  etiquetaHerramienta.replaceChildren();
+
+  mensaje.placeholder = "Escribe tu pregunta...";
 }
 window.aivanaDesactivarFuncion = desactivarFuncion;
 function activarFuncion(id) {
