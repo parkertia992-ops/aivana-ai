@@ -2045,19 +2045,12 @@ async function manejarRealtimeSession(req, env) {
           session: {
             type: "realtime",
             model: "gpt-realtime-2.1-mini",
-            instructions: "Eres Aivana, un asistente de inteligencia artificial que conversa en español de forma natural, clara y precisa. Lee fielmente las respuestas escritas y permite conversar por voz.",
-            audio: {
-              input: {
-                turn_detection: {
-                  type: "server_vad",
-                  create_response: true,
-                  interrupt_response: true
-                }
-              },
-              output: {
-                voice: "marin"
-              }
-            }
+        instructions: "Tu única función es reproducir en voz alta el texto que recibas. Lee exclusivamente el contenido proporcionado, de forma natural y fiel. No respondas preguntas, no mantengas conversaciones, no añadas saludos, introducciones, comentarios, explicaciones ni despedidas. No hagas preguntas al usuario. Cuando termines de leer el texto, termina la respuesta inmediatamente.",
+audio: {
+  output: {
+    voice: "marin"
+  }
+}
           }
         })
       }
