@@ -247,3 +247,44 @@
     animation: none !important;
   }
 }
+
+.barra {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+#lista-conversaciones {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+#cuenta-usuario {
+  display: block;
+  position: relative;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  margin-top: auto !important;
+  padding-top: 10px !important;
+  padding-bottom: max(5px, env(safe-area-inset-bottom)) !important;
+  background: #111c29;
+  border-top: 1px solid rgba(255,255,255,.08);
+  z-index: 5;
+}
+
+#cuenta-usuario[hidden] {
+  display: none !important;
+}
+
+#cuenta-usuario-boton {
+  min-height: 54px;
+}
+
+#cuenta-usuario-menu {
+  z-index: 10020 !important;
+}
