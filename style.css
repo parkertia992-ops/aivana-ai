@@ -3586,6 +3586,7 @@ body.biblioteca-abierta .acciones-rapidas {
   background: #202124 !important;
 }
 
-.entrada:has(.herramienta-activa-chip:not([hidden])) #adjuntos {
+body:has(.herramienta-activa-chip:not([hidden])) #adjuntos,
+body:has(.herramienta-activa-chip:not([hidden])) #av-adjuntos-preview {
   display: none !important;
 }
