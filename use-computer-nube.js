@@ -3,7 +3,24 @@
   'use strict';
 
   let sesionActualId = null;
+async function obtenerHeadersNube(incluirJson = true) {
+  const sesion = await window.aivanaSupabase?.auth?.getSession();
+  const token = sesion?.data?.session?.access_token;
 
+  if (!token) {
+    throw new Error('Tu sesión ha caducado. Inicia sesión nuevamente.');
+  }
+
+  const headers = {
+    Authorization: 'Bearer ' + token
+  };
+
+  if (incluirJson) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  return headers;
+}
   function alternarModalOriginal(mostrar) {
     const tituloUse = Array.from(document.querySelectorAll('h1, h2, h3, div')).find(
       el => el.children.length === 0 && el.textContent.trim() === 'Use computer'
@@ -71,9 +88,7 @@
       '/.netlify/functions/cerrar-navegador-nube',
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+      headers: await obtenerHeadersNube(),
         body: JSON.stringify({ sessionId })
       }
     );
@@ -103,11 +118,16 @@
         const y = Math.round((ev.clientY - rect.top) * scaleY);
 
         document.getElementById('av-estado-nube').textContent = 'Haciendo clic...';
-        const r = await fetch('/.netlify/functions/interactuar-nube', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sessionId: sesionActualId, tipo: 'clic', x, y }),
-        });
+     const r = await fetch('/.netlify/functions/interactuar-nube', {
+  method: 'POST',
+  headers: await obtenerHeadersNube(),
+  body: JSON.stringify({
+    sessionId: sesionActualId,
+    tipo: 'clic',
+    x,
+    y
+  })
+});
         const d = await r.json();
         if (d.ok && d.captura) imgEl.src = 'data:image/jpeg;base64,' + d.captura;
         document.getElementById('av-estado-nube').textContent = 'Listo';
@@ -121,10 +141,14 @@
         clearTimeout(scrollTimer);
         scrollTimer = setTimeout(async () => {
           const r = await fetch('/.netlify/functions/interactuar-nube', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ sessionId: sesionActualId, tipo: 'scroll', deltaY: ev.deltaY }),
-          });
+  method: 'POST',
+  headers: await obtenerHeadersNube(),
+  body: JSON.stringify({
+    sessionId: sesionActualId,
+    tipo: 'scroll',
+    deltaY: ev.deltaY
+  })
+});
           const d = await r.json();
           if (d.ok && d.captura) imgEl.src = 'data:image/jpeg;base64,' + d.captura;
         }, 250);
@@ -180,7 +204,10 @@
 
       try {
         if (!sesionActualId) {
-          const r = await fetch('/.netlify/functions/navegador-nube', { method: 'POST' });
+        const r = await fetch('/.netlify/functions/navegador-nube', {
+  method: 'POST',
+  headers: await obtenerHeadersNube(false)
+});
           const datos = await r.json();
           if (!r.ok || !datos.ok) throw new Error(datos.error || 'Error iniciando nube');
           mostrarVisorNube(datos.sessionId, paso.orden);
@@ -188,11 +215,14 @@
           mostrarVisorNube(sesionActualId, paso.orden);
         }
 
-        const rOrden = await fetch('/.netlify/functions/orden-nube', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sessionId: sesionActualId, instruccion: paso.orden }),
-        });
+       const rOrden = await fetch('/.netlify/functions/orden-nube', {
+  method: 'POST',
+  headers: await obtenerHeadersNube(),
+  body: JSON.stringify({
+    sessionId: sesionActualId,
+    instruccion: paso.orden
+  })
+});
         const resOrden = await rOrden.json();
         if (!rOrden.ok || !resOrden.ok) throw new Error(resOrden.error || 'No se pudo ejecutar el paso');
 
