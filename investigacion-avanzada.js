@@ -8,21 +8,20 @@ window.pedirInvestigacionAvanzada = async function (pregunta, avisar = () => {})
 
   avisar("Preparando el plan de investigación...");
 
+
   const respuesta = await fetch(
     "/.netlify/functions/investigacion-avanzada",
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({ question: consulta })
     }
   );
 
   const datos = await respuesta.json().catch(() => ({}));
 
- headers: {
-  "Content-Type": "application/json",
-  "Authorization": `Bearer ${await obtenerTokenSesionAivana()}`
-},
   if (!respuesta.ok || !datos.ok) {
   throw crearErrorApi(
     respuesta,
