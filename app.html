@@ -1239,9 +1239,24 @@ return (datos.results || []).map((r, i) =>
   }
 ];
 
-    function esMatematicas(texto) {
-  if (!texto) return false;
-  const t = texto.toLowerCase();
+function esMatematicas(texto) {
+  const contenido = Array.isArray(texto)
+    ? texto
+        .filter(parte =>
+          parte &&
+          parte.type === "text" &&
+          typeof parte.text === "string"
+        )
+        .map(parte => parte.text)
+        .join("\n")
+    : typeof texto === "string"
+      ? texto
+      : "";
+
+  if (!contenido.trim()) return false;
+
+  const t = contenido.toLowerCase();
+
   const palabras = [
     "matemática", "matematicas", "matemáticas", "ecuación", "ecuacion",
     "calcula", "calcular", "integral", "derivada", "álgebra", "algebra",
@@ -1249,9 +1264,15 @@ return (datos.results || []).map((r, i) =>
     "tarea de matemáticas", "problema de matemáticas", "resuelve",
     "despeja", "factoriza", "polinomio", "matriz", "vector"
   ];
+
   if (palabras.some(p => t.includes(p))) return true;
-  // Símbolos o expresiones típicas
-  if (/[∫∑√π±≤≥≠∞]|(\d+\s*[\+\-\*\/\^]\s*\d+)|x\s*[\+\-\*\/\^=]/.test(texto)) return true;
+
+  if (
+    /[∫∑√π±≤≥≠∞]|(\d+\s*[\+\-\*\/\^]\s*\d+)|x\s*[\+\-\*\/\^=]/.test(contenido)
+  ) {
+    return true;
+  }
+
   return false;
 }
 // Pide la respuesta a la IA; si pide buscar, busca y vuelve a preguntar
