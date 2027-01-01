@@ -451,3 +451,32 @@ body.sidebar-oculta #av-reabrir-sidebar {
     height: 18px !important;
   }
 }
+@media (min-width: 769px) {
+  .barra .av-sidebar-top {
+    justify-content: space-between !important;
+    align-items: center !important;
+  }
+
+  #titulo-del-asidebar {
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 18px !important;
+    white-space: nowrap !important;
+  }
+
+  .av-logo-sidebar {
+    display: block;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    object-fit: contain;
+  }
+
+  body.sidebar-oculta #titulo-del-asidebar {
+    display: none !important;
+  }
+}
