@@ -405,3 +405,49 @@ body.sidebar-oculta #av-reabrir-sidebar {
     z-index: 40 !important;
   }
 }
+
+@media (min-width: 769px) {
+  .barra .av-sidebar-top {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 8px 12px 14px !important;
+    gap: 6px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .barra #titulo-del-asidebar {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .barra #btn-cerrar-sidebar {
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 32px !important;
+    width: 32px !important;
+    min-width: 32px !important;
+    height: 32px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #a1a1aa !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .barra #btn-cerrar-sidebar:hover {
+    color: #f4f4f5 !important;
+    background: #303135 !important;
+    border-color: #414246 !important;
+  }
+
+  .barra #btn-cerrar-sidebar svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+}
