@@ -284,3 +284,29 @@
   border-color: rgba(255,255,255,.08) !important;
   box-shadow: 0 12px 30px rgba(0,0,0,.24) !important;
 }
+
+#cuenta-usuario {
+  background: #202123 !important;
+  background-color: #202123 !important;
+  border-top-color: rgba(255,255,255,.07) !important;
+}
+
+#cuenta-usuario-boton,
+#cuenta-usuario-boton:focus,
+#cuenta-usuario-boton:active {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+#cuenta-usuario-boton:hover,
+#cuenta-usuario-boton[aria-expanded="true"] {
+  background: rgba(255,255,255,.055) !important;
+  background-color: rgba(255,255,255,.055) !important;
+}
+
+#cuenta-usuario-menu {
+  background: #202123 !important;
+  background-color: #202123 !important;
+}
