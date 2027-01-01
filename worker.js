@@ -2092,83 +2092,247 @@ audio: {
   }
 }
 
-// 6. ENRUTADOR PRINCIPAL
-export default {
-async fetch(request, env) {
-const url = new URL(request.url);
-
-const rutaPrivada =
-  url.pathname.startsWith('/.netlify/functions/');
-
-if (rutaPrivada) {
-  try {
-    const usuario = await esUsuarioPermitido(request, env);
-
-    if (!usuario) {
-      return json(401, {
-        ok: false,
-        autenticado: false,
-        error: 'Debes iniciar sesión para utilizar Aivana.'
-      });
+async function reservarCuota(usuario, env, featureCode) {
+  const respuesta = await fetch(
+    env.SUPABASE_URL.replace(/\/$/, '') +
+      '/rest/v1/rpc/aivana_reservar_uso',
+    {
+      method: 'POST',
+      headers: {
+        apikey: env.SUPABASE_ANON_KEY,
+        Authorization: 'Bearer ' + usuario.token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        p_feature_code: featureCode,
+        p_amount: 1
+      })
     }
+  );
 
-  } catch (error) {
-    console.error('[Autenticación Worker]', error);
+  const datos = await respuesta.json().catch(() => ({}));
 
-    return json(500, {
-      ok: false,
-      autenticado: false,
-      error: 'No se pudo verificar tu sesión.'
+  if (!respuesta.ok) {
+    console.error('[Aivana cuotas] Error reservando uso:', {
+      featureCode,
+      status: respuesta.status,
+      datos
+    });
+
+    throw new Error('No se pudo verificar tu cuota de uso.');
+  }
+
+  return datos;
+}
+
+async function finalizarCuota(usuario, env, reservationId, accion) {
+  if (!reservationId) return;
+
+  const nombreFuncion =
+    accion === 'confirmar'
+      ? 'aivana_confirmar_uso'
+      : 'aivana_liberar_uso';
+
+  const respuesta = await fetch(
+    env.SUPABASE_URL.replace(/\/$/, '') +
+      '/rest/v1/rpc/' + nombreFuncion,
+    {
+      method: 'POST',
+      headers: {
+        apikey: env.SUPABASE_ANON_KEY,
+        Authorization: 'Bearer ' + usuario.token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        p_reservation_id: reservationId
+      })
+    }
+  );
+
+  if (!respuesta.ok) {
+    const detalle = await respuesta.text();
+    console.error('[Aivana cuotas] No se pudo finalizar la reserva:', {
+      accion,
+      status: respuesta.status,
+      detalle
     });
   }
 }
-  if (url.pathname === '/api/realtime-session') {
-  return manejarRealtimeSession(request, env);
-}
-  if (url.pathname === '/oauth/google/start') {
-  return iniciarOAuthGoogle(request, env);
-}
 
-if (url.pathname === '/oauth/google/callback') {
-  return completarOAuthGoogle(request, env);
-}
-  if (url.pathname === '/.netlify/functions/buscar-web') {
-  return manejarBuscarWeb(request, env);
-}
+async function ejecutarConCuota(usuario, env, featureCode, ejecutar) {
+  let reserva;
 
-  if (url.pathname === '/.netlify/functions/imagenes-proyectos') {
-  return manejarImagenesProyectos(request, env);
-}
+  try {
+    reserva = await reservarCuota(usuario, env, featureCode);
+  } catch (error) {
+    return json(503, {
+      ok: false,
+      code: 'QUOTA_CHECK_FAILED',
+      error: error.message
+    });
+  }
 
-if (url.pathname === '/.netlify/functions/investigacion-avanzada') {
-  return manejarInvestigacionAvanzada(request, env);
-}
-    if (url.pathname === '/.netlify/functions/interactuar-nube') {
-      return manejarInteraccionNube(request, env);
+  if (reserva.ok !== true) {
+    return json(429, {
+      ok: false,
+      code: 'QUOTA_EXCEEDED',
+      error: 'Has agotado el límite disponible para esta función.',
+      quota: {
+        feature_code: featureCode,
+        limit: reserva.limit,
+        used: reserva.used,
+        remaining: reserva.remaining,
+        resets_at: reserva.resets_at
+      }
+    });
+  }
+
+  const reservationId = reserva.reservation_id;
+
+  try {
+    const respuesta = await ejecutar();
+
+    if (respuesta.ok) {
+      await finalizarCuota(
+        usuario,
+        env,
+        reservationId,
+        'confirmar'
+      );
+    } else {
+      await finalizarCuota(
+        usuario,
+        env,
+        reservationId,
+        'liberar'
+      );
     }
 
-if (url.pathname === '/.netlify/functions/chat') {
-return manejarChat(request, env);
-}
-  if (url.pathname === '/.netlify/functions/transcribir-audio') {
-  return manejarTranscribirAudio(request, env);
-}
-  if (url.pathname === '/.netlify/functions/conectores') {
-  return manejarConectores(request, env);
-}
-if (url.pathname === '/.netlify/functions/generar-imagen') {
-  return manejarGenerarImagen(request, env);
+    return respuesta;
+  } catch (error) {
+    await finalizarCuota(
+      usuario,
+      env,
+      reservationId,
+      'liberar'
+    );
+
+    throw error;
+  }
 }
 
-if (url.pathname === '/.netlify/functions/editar-imagen') {
-  return manejarEditarImagen(request, env);
-}
-if (url.pathname === '/.netlify/functions/navegador-nube') {
-return manejarNavegadorNube(request, env);
-}
-if (url.pathname === '/.netlify/functions/orden-nube') {
-return manejarOrdenNube(request, env);
-}
-return env.ASSETS.fetch(request);
-  },
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const ruta = url.pathname;
+
+    const rutasPrivadas = ruta.startsWith('/.netlify/functions/');
+
+    let usuario = null;
+
+    if (rutasPrivadas) {
+      try {
+        usuario = await esUsuarioPermitido(request, env);
+
+        if (!usuario) {
+          return json(401, {
+            ok: false,
+            autenticado: false,
+            error: 'Debes iniciar sesión para utilizar Aivana.'
+          });
+        }
+      } catch (error) {
+        console.error('[Autenticación Worker]', error);
+
+        return json(500, {
+          ok: false,
+          autenticado: false,
+          error: 'No se pudo verificar tu sesión.'
+        });
+      }
+    }
+
+    if (ruta === '/api/realtime-session') {
+      return manejarRealtimeSession(request, env);
+    }
+
+    if (ruta === '/oauth/google/start') {
+      return iniciarOAuthGoogle(request, env);
+    }
+
+    if (ruta === '/oauth/google/callback') {
+      return completarOAuthGoogle(request, env);
+    }
+
+    const rutasConCuota = {
+      '/.netlify/functions/chat': {
+        feature: 'chat',
+        handler: () => manejarChat(request, env)
+      },
+
+      '/.netlify/functions/buscar-web': {
+        feature: 'web_search',
+        handler: () => manejarBuscarWeb(request, env)
+      },
+
+      '/.netlify/functions/investigacion-avanzada': {
+        feature: 'advanced_research',
+        handler: () => manejarInvestigacionAvanzada(request, env)
+      },
+
+      '/.netlify/functions/generar-imagen': {
+        feature: 'image_generation',
+        handler: () => manejarGenerarImagen(request, env)
+      },
+
+      '/.netlify/functions/editar-imagen': {
+        feature: 'image_edit',
+        handler: () => manejarEditarImagen(request, env)
+      },
+
+      '/.netlify/functions/transcribir-audio': {
+        feature: 'audio_transcription',
+        handler: () => manejarTranscribirAudio(request, env)
+      },
+
+      '/.netlify/functions/conectores': {
+        feature: 'connectors',
+        handler: () => manejarConectores(request, env)
+      },
+
+      '/.netlify/functions/navegador-nube': {
+        feature: 'cloud_browser',
+        handler: () => manejarNavegadorNube(request, env)
+      },
+
+      '/.netlify/functions/orden-nube': {
+        feature: 'cloud_browser',
+        handler: () => manejarOrdenNube(request, env)
+      },
+
+      '/.netlify/functions/interactuar-nube': {
+        feature: 'cloud_browser',
+        handler: () => manejarInteraccionNube(request, env)
+      },
+
+      '/.netlify/functions/imagenes-proyectos': {
+        feature: 'image_generation',
+        handler: () => manejarImagenesProyectos(request, env)
+      }
+    };
+
+    const rutaConfigurada = rutasConCuota[ruta];
+
+    if (rutaConfigurada) {
+      return ejecutarConCuota(
+        usuario,
+        env,
+        rutaConfigurada.feature,
+        rutaConfigurada.handler
+      );
+    }
+
+    return env.ASSETS.fetch(request);
+  }
 };
