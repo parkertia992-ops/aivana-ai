@@ -8,24 +8,27 @@ body:not(:has(#chat > *))::after {
 }
 
 @media (max-width: 768px) {
-  body:not(:has(#chat > *))::after {
-    top: var(--av-bienvenida-top, 50%) !important;
-    left: 50% !important;
-    width: calc(100vw - 24px) !important;
-    transform: translate(-50%, -50%) !important;
-    text-align: center !important;
-    font-size: 23px !important;
-  }
+body:not(:has(#chat > *)) .acciones-rapidas {
+  position: fixed !important;
+  left: 12px !important;
+  right: 12px !important;
+  top: auto !important;
+  bottom: calc(
+    100dvh - var(--av-entrada-top, 0px) + 12px
+  ) !important;
+  width: auto !important;
+  transform: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 5px !important;
+}
 
-  body:not(:has(#chat > *)) .acciones-rapidas {
-    top: var(--av-acciones-top, 35%) !important;
-    left: 12px !important;
-    right: 12px !important;
-    width: auto !important;
-    transform: none !important;
-    align-items: flex-start !important;
-    gap: 5px !important;
-  }
+body:not(:has(#chat > *))::after {
+  top: var(--av-bienvenida-top, 50%) !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+}
 
   body:not(:has(#chat > *)) .acciones-rapidas button {
     min-height: 36px !important;
