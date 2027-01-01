@@ -1,0 +1,162 @@
+
+.aivana-voice-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+
+.aivana-voice-trigger svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.aivana-voice-trigger:hover {
+  background: #e9e9eb;
+  color: #18181b;
+}
+
+.aivana-voice-trigger.is-active {
+  background: #27272a;
+  color: #fff;
+}
+
+.aivana-voice-panel {
+  position: fixed;
+  z-index: 9999;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  min-height: 54px;
+  padding: 9px 12px 9px 16px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 16px;
+  background: rgba(25,25,28,.96);
+  color: #f4f4f5;
+  box-shadow: 0 12px 40px rgba(0,0,0,.28);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  font-family: inherit;
+  animation: aivanaVoiceAppear .2s ease-out;
+}
+
+.aivana-voice-status {
+  overflow: hidden;
+  max-width: 220px;
+  color: #e4e4e7;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aivana-voice-indicator {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  background: #a1a1aa;
+}
+
+.aivana-voice-panel.is-speaking .aivana-voice-indicator {
+  background: #34d399;
+  box-shadow: 0 0 0 4px rgba(52,211,153,.12);
+  animation: aivanaVoicePulse 1.3s ease-in-out infinite;
+}
+
+.aivana-voice-panel.is-paused .aivana-voice-indicator {
+  background: #fbbf24;
+  box-shadow: none;
+  animation: none;
+}
+
+.aivana-voice-control,
+.aivana-voice-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255,255,255,.08);
+  color: #f4f4f5;
+  cursor: pointer;
+  transition: background .18s ease, transform .18s ease;
+}
+
+.aivana-voice-control:hover,
+.aivana-voice-close:hover {
+  background: rgba(255,255,255,.16);
+}
+
+.aivana-voice-control:active,
+.aivana-voice-close:active {
+  transform: scale(.94);
+}
+
+.aivana-voice-control svg,
+.aivana-voice-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.aivana-voice-close {
+  color: #a1a1aa;
+}
+
+.aivana-voice-close:hover {
+  color: #fff;
+}
+
+@keyframes aivanaVoiceAppear {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes aivanaVoicePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(52,211,153,.10);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(52,211,153,.04);
+  }
+}
+
+@media (max-width: 600px) {
+  .aivana-voice-panel {
+    bottom: 16px;
+    gap: 10px;
+    min-height: 50px;
+    padding: 8px 10px 8px 13px;
+  }
+
+  .aivana-voice-status {
+    max-width: 175px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aivana-voice-panel,
+  .aivana-voice-panel * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
