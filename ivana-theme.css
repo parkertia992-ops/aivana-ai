@@ -529,17 +529,22 @@ body:not(:has(#chat > *))::after {
 }
 
 #vista-proyectos .pro-campo {
-  background: #15283B !important;
-  border-color: #30465D !important;
-  color: #E5ECF4 !important;
+  background: #252525 !important;
+  border-color: #454545 !important;
+  color: #F0F0F0 !important;
+  box-shadow: none !important;
 }
 
 #vista-proyectos .pro-campo::placeholder {
-  color: #8297AD !important;
+  color: #929292 !important;
+  opacity: 1;
 }
 
 #vista-proyectos .pro-campo:focus {
-  border-color: #527493 !important;
+  background: #292929 !important;
+  border-color: #777777 !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 #vista-proyectos .pro-nota {
