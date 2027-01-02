@@ -4980,3 +4980,25 @@ body.biblioteca-abierta #acciones-rapidas {
     transition: none !important;
   }
 }
+.login-privacy {
+  display: block;
+  width: fit-content;
+  margin: -9px auto 2px;
+  color: #92929a;
+  font-size: 11px;
+  font-weight: 400;
+  text-decoration: none;
+  text-align: center;
+  transition: color .18s ease;
+}
+
+.login-privacy:hover {
+  color: #f5f5f5;
+  text-decoration: underline;
+}
+
+.login-privacy:focus-visible {
+  outline: 2px solid #f5f5f5;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
