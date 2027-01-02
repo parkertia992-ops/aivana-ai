@@ -902,7 +902,15 @@ function mostrarDetalle(p, det) {
  
 function tarjeta(p) {
   const contenedor = document.createElement('div');
-  contenedor.className = 'pl-card-wrap';
+
+const estaSeleccionado =
+  p.grupo === 'google' && servicioSeleccionado(p.id);
+
+contenedor.className = 'pl-card-wrap';
+
+if (estaSeleccionado) {
+  contenedor.classList.add('pl-card-seleccionada');
+}
 
   const b = document.createElement('button');
   b.type = 'button';
@@ -976,9 +984,7 @@ function tarjeta(p) {
         : 'Seleccionar ' + p.nombre
     );
 
-    mas.title = seleccionado
-      ? 'Quitar selección'
-      : 'Seleccionar solamente ' + p.nombre;
+    
 
     mas.addEventListener('click', function(e) {
       e.preventDefault();
