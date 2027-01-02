@@ -92,7 +92,7 @@ async function iniciarConexionGoogle() {
       respuesta.error || 'No se pudo iniciar la conexión de Google.'
     );
   }
-
+window.aivanaIniciarConexionGoogle = iniciarConexionGoogle;
   window.location.assign(respuesta.authorization_url);
 }
   async function refrescarEstado() {
