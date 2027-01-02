@@ -889,12 +889,27 @@ b.addEventListener('click', function(e) {
 
 return b;
 }
-  function mostrarPanelConexion() {
+function mostrarPanelConexion() {
   const anterior = document.getElementById('pl-panel-conexion');
   if (anterior) anterior.remove();
 
   const panel = document.createElement('div');
   panel.id = 'pl-panel-conexion';
+
+  const encabezado = document.createElement('div');
+  encabezado.className = 'pl-panel-encabezado';
+
+  const logo = document.createElement('img');
+  logo.src = 'assets/logo/aivana-logo-128.png';
+  logo.alt = 'Aivana';
+  logo.className = 'pl-panel-logo';
+
+  const titulo = document.createElement('h2');
+  titulo.className = 'pl-panel-titulo';
+  titulo.textContent = '¿Quieres que Aivana se conecte a tu Google Workspace?';
+
+  encabezado.append(logo, titulo);
+  panel.appendChild(encabezado);
 
   document.body.appendChild(panel);
 }
