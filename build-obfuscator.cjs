@@ -87,7 +87,11 @@ for (const match of scripts) {
 
   processed.add(cleanSource);
 
-  const code = fs.readFileSync(original, "utf8");
+   const code = fs.readFileSync(original, "utf8");
+
+  process.stdout.write(
+    "\nIniciando obfuscación de: " + cleanSource + "\n"
+  );
 
   const result = JavaScriptObfuscator.obfuscate(code, {
     compact: true,
