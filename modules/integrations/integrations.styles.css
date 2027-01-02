@@ -221,3 +221,169 @@
     min-height: 64px;
   }
 }
+
+/* =========================================
+   REDISEÑO DEL PANEL DE INTEGRACIONES
+   ========================================= */
+
+/* División vertical del panel */
+
+#pl-pantalla .pl-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 0;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  border: 1px solid #303134;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #202123;
+}
+
+#pl-pantalla .pl-columna {
+  min-width: 0;
+  padding: 6px 0 12px;
+}
+
+#pl-pantalla .pl-columna-google {
+  border-right: 1px solid #393a40;
+}
+
+#pl-pantalla .pl-columna-otras {
+  border-left: 0;
+}
+
+/* Encabezados */
+
+#pl-pantalla .pl-seccion {
+  min-height: 48px;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+#pl-pantalla .pl-seccion-titulo {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+
+/* Ocultar el botón global de conexión */
+
+#pl-pantalla .pl-boton,
+#pl-detalle-modal #pl-detalle-conectar,
+#pl-panel-conexion .pl-panel-boton-google {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* Contenedor de cada herramienta */
+
+#pl-pantalla .pl-card-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 14px;
+  border-bottom: 1px solid #303134;
+  box-sizing: border-box;
+  transition: background .18s ease;
+}
+
+#pl-pantalla .pl-card-wrap:hover {
+  background: #303134;
+}
+
+/* Tarjeta */
+
+#pl-pantalla .pl-card {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  width: auto;
+  min-width: 0;
+  min-height: 76px;
+  padding: 12px 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+#pl-pantalla .pl-card:hover {
+  background: transparent;
+}
+
+/* Botón + */
+
+#pl-pantalla .pl-card-mas {
+  display: flex;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #51535a;
+  border-radius: 50%;
+  background: #303134;
+  color: #e5e5e5;
+  font-family: inherit;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background .18s ease,
+    border-color .18s ease,
+    transform .18s ease;
+}
+
+#pl-pantalla .pl-card-mas:hover {
+  background: #42444a;
+  border-color: #858891;
+  transform: scale(1.06);
+}
+
+
+#pl-pantalla .pl-card-mas-activo {
+  background: #334b3a;
+  border-color: #548a63;
+  color: #9ce0ad;
+  font-size: 18px;
+}
+
+#pl-pantalla .pl-card-mas-activo:hover {
+  background: #405b48;
+}
+
+#pl-pantalla .pl-estado {
+  transition: background .18s ease, color .18s ease;
+}
+
+#pl-pantalla .pl-activo {
+  background: #334b3a;
+  color: #9ce0ad;
+}
+
+
+
+@media (max-width: 700px) {
+  #pl-pantalla .pl-contenido {
+    padding: 12px;
+  }
+
+  #pl-pantalla .pl-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #pl-pantalla .pl-columna-google {
+    border-right: 0;
+    border-bottom: 1px solid #393a40;
+  }
+
+  #pl-pantalla .pl-card {
+    min-height: 70px;
+  }
+}
