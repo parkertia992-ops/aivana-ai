@@ -4726,3 +4726,7 @@ body.biblioteca-abierta #acciones-rapidas {
   border: none;
   box-shadow: none;
 }
+
+.entrada.grabando .av-call-trigger {
+    display: none !important;
+}
