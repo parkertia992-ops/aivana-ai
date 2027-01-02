@@ -256,7 +256,7 @@
 <script src="supabase-workspace.js"></script>
 <script src="traductor-errores.js"></script>
 <script>
-  // ===== CONFIGURACIÓN =====
+
   const URL_API = "/.netlify/functions/chat";
   const API_KEY = "";
   const MODELO  = "openai/gpt-oss-120b";
@@ -287,9 +287,9 @@ async function obtenerTokenSesionAivana() {
 
   return token;
 }
-  // ===== GITHUB =====
-const MAX_CHARS_REPO    = 80000; // total de código que se envía a la IA
-const MAX_CHARS_ARCHIVO = 12000; // tope por archivo
+
+const MAX_CHARS_REPO    = 80000; 
+const MAX_CHARS_ARCHIVO = 12000; 
 
 const EXTENSIONES = new Set([
   "js","jsx","ts","tsx","mjs","cjs","py","java","kt","go","rs","c","h","cpp","hpp",
@@ -378,8 +378,8 @@ async function ghJson(url) {
 }
 
 function prioridad(path) {
-  if (!path.includes("/") && PRIORITARIOS.test(path)) return 0; // README, package.json...
-  return path.split("/").length; // los archivos de la raíz antes que los profundos
+  if (!path.includes("/") && PRIORITARIOS.test(path)) return 0; 
+  return path.split("/").length; 
 }
 
 async function leerRepo({ owner, repo, rama, ruta }, avisar) {
@@ -404,7 +404,6 @@ async function leerRepo({ owner, repo, rama, ruta }, avisar) {
     })
     .sort((a, b) => prioridad(a.path) - prioridad(b.path) || a.path.localeCompare(b.path));
 
-  // Elegir archivos hasta llenar el presupuesto de caracteres
   let total = 0;
   const elegidos = [];
   for (const f of legibles) {
@@ -414,7 +413,6 @@ async function leerRepo({ owner, repo, rama, ruta }, avisar) {
     elegidos.push(f);
   }
 
-  // Descargar de 10 en 10 (raw.githubusercontent.com no gasta el límite de la API)
   const contenidos = [];
   for (let i = 0; i < elegidos.length; i += 10) {
     avisar(`Leyendo ${owner}/${repo}… (${Math.min(i + 10, elegidos.length)}/${elegidos.length} archivos)`);
@@ -452,8 +450,6 @@ async function leerRepo({ owner, repo, rama, ruta }, avisar) {
 };
 }
 
-// Mensajes que se envían a la IA: instrucciones + repo (si hay) + conversación
-// Mensajes que se envían a la IA: instrucciones + repo (si hay) + conversación
 function mensajesParaAPI(conv) {
   let sistema = SISTEMA;
   sistema += `\n\nFecha de hoy: ${new Date().toLocaleDateString("es", { dateStyle: "full" })}.`;
@@ -493,7 +489,6 @@ if (conv.repo && solicitaZipDrive) {
 
   const ultimo = conv.mensajes.length - 1;
 
-  // Solo la imagen más reciente lleva su descripción
   let ultimaImagen = -1;
   conv.mensajes.forEach((m, i) => { if (m.imagen) ultimaImagen = i; });
 
@@ -831,13 +826,11 @@ function agregarBurbuja(texto, tipo, markdown = false, archivos = []) {
   m.visuales || []
 );
         }
-        burbuja.dataset.idx = i; // para bajar hasta este mensaje desde Biblioteca
+        burbuja.dataset.idx = i; 
       });
     }
     renderLista();
   }
-
-  // Abre una conversación; si se indica un mensaje, baja hasta él
   function abrirEnChat(convId, indice) {
     actualId = convId;
     guardar();
@@ -847,8 +840,6 @@ function agregarBurbuja(texto, tipo, markdown = false, archivos = []) {
       if (destino) destino.scrollIntoView({ block: "center" });
     }
   }
-  
-  // Ids de los chats que pertenecen a un proyecto (se guardan en aivana_proyectos)
   function idsDeProyectos() {
     const ids = new Set();
     try {
@@ -1099,7 +1090,6 @@ fondo.addEventListener("click", e => {
 
     if (!objetivo) return cerrar();
 
-    // Solo modifica el título. Los mensajes permanecen intactos.
     objetivo.titulo = titulo;
 
     guardar();
@@ -1116,7 +1106,7 @@ fondo.addEventListener("click", e => {
 
   document.addEventListener("keydown", escapar);
 }
-  // ---------- Acciones ----------
+ 
   function nuevoChat() {
     actualId = null;
     guardar();
@@ -1130,8 +1120,6 @@ fondo.addEventListener("click", e => {
     guardar();
     mostrarConversacion();
   }
-
-   // Pedidos de imagen en cualquier modo: "genera una imagen de...", "dibuja un...", etc.
 const PATRON_IMAGEN = /\b(genera|genérame|generame|crea|crear|haz|hazme|dibuja|dibujame|dibújame)\b.{0,25}\b(imagen|foto|fotografía|dibujo|ilustraci[oó]n)\b/i;
 function esSolicitudPersonaNombrada(texto) {
   const coincidencia = texto.match(
@@ -1292,7 +1280,6 @@ burbujaIA.classList.add("cargando");
         const reducida = await reducirDataUrl(src, 768);
 
 
-        // DeepSeek no ve imágenes: guardamos la descripción una sola vez
         let descripcion = "";
         try {
           descripcion = (await describirImagen(reducida)).trim();
@@ -1431,7 +1418,6 @@ if (error?.status === 429 && error?.quota) {
     }
   }
    
-// El cuadro crece según el contenido (hasta max-height)
 function ajustarAltura() {
   input.style.height = "auto";
   const borde = input.offsetHeight - input.clientHeight;
@@ -1502,7 +1488,6 @@ function renderizarMarkdown(elemento, texto) {
     bloque.append(cabecera, pre);
   });
 
-  // Los enlaces se abren en otra pestaña
   elemento.querySelectorAll("a").forEach(a => {
     a.target = "_blank";
     a.rel = "noopener noreferrer";
@@ -1529,7 +1514,7 @@ function renderizarUsuario(elemento, texto) {
   let m;
 
   while ((m = regex.exec(texto)) !== null) {
-    // Separa la puntuación final que no es parte del enlace
+ 
     const url = m[0].replace(/[.,;:!?)\]]+$/, "");
 
     if (m.index > ultimo) {
@@ -1541,8 +1526,8 @@ function renderizarUsuario(elemento, texto) {
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     a.className = "enlace-github";
-    a.innerHTML = ICONO_GITHUB; // es una constante nuestra, no viene del usuario
-    a.append(document.createTextNode(url)); // la URL va como texto, no como HTML
+    a.innerHTML = ICONO_GITHUB;
+    a.append(document.createTextNode(url)); 
     elemento.append(a);
 
     ultimo = m.index + url.length;
@@ -1724,7 +1709,7 @@ body: JSON.stringify({
       return msg.content;
     }
 
-    mensajes.push(msg); // la petición de búsqueda del modelo
+    mensajes.push(msg); 
 
     for (const llamada of msg.tool_calls) {
       let resultado;
@@ -1751,7 +1736,6 @@ body: JSON.stringify({
   throw new Error("La IA hizo demasiadas búsquedas seguidas.");
 }
 
-// ===== ARCHIVOS ADJUNTOS =====
 const MAX_CHARS_POR_ARCHIVO = 50000;
 const MAX_CHARS_TOTAL       = 100000;
 const EXT_TEXTO = new Set([...EXTENSIONES, "log", "jsonl", "env", "gitignore", "lock", "svg"]);
@@ -1761,7 +1745,7 @@ if (window.pdfjsLib) {
     "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
 }
 
-let adjuntos = []; // archivos pendientes de enviar: { nombre, texto, recortado }
+let adjuntos = [];
 
 const selectorArchivos = document.getElementById("selector-archivos");
 const contAdjuntos     = document.getElementById("adjuntos");
@@ -1792,12 +1776,9 @@ async function leerPDF(file) {
 }
 
 
-// ===== IMÁGENES (análisis con OpenAI) =====
 const VISION_URL    = "https://api.openai.com/v1/chat/completions";
 const VISION_KEY    = "";
 const VISION_MODELO = "gpt-6-luna";
-
-// Instrucción para el análisis. Si quieres cambiar qué extrae, edita aquí.
 const PROMPT_VISION = `Analiza la imagen y devuelve una descripción completa en español, para un asistente que no puede verla.
 - Transcribe TODO el texto visible: títulos, etiquetas, números y palabras, en el orden en que aparecen.
 - Si hay tablas, reprodúcelas en formato Markdown.
@@ -1830,9 +1811,9 @@ function reducirImagen(fuente, max) {
 async function leerImagen(file) {
   const bitmap = await createImageBitmap(file);
   return {
-    dataUrl: reducirImagen(bitmap, 1280), // para analizar
-    mini: reducirImagen(bitmap, 360),     // miniatura visible en el chat y sobre el compositor
-    guardada: reducirImagen(bitmap, 768)  // versión que se guarda para Biblioteca
+    dataUrl: reducirImagen(bitmap, 1280),
+    mini: reducirImagen(bitmap, 360),  
+    guardada: reducirImagen(bitmap, 768) 
   };
 }
 async function describirImagen(dataUrl) {
@@ -2020,7 +2001,7 @@ async function agregarArchivos(nuevos) {
       continue;
     }
 
-    // Las imágenes tardan en analizarse: se muestra un chip de "Analizando…"
+   
     let miniInmediata = null;
 if (esImagen) {
   try {
@@ -2197,9 +2178,9 @@ document.getElementById("biblioteca-volver").addEventListener("click", () => {
 });
 document.getElementById("abrir-biblioteca").addEventListener("click", () => {
   abrirBiblioteca();
-  cerrarMenu(); // en el celular cierra el menú lateral
+  cerrarMenu();
 });
-// ---------- Inicio ----------
+
 if (!conversacionActual()) actualId = null;
 mostrarConversacion();
 ajustarAltura(); 
@@ -2276,7 +2257,7 @@ document.getElementById("menu").addEventListener("click", () => {
 });
 document.getElementById("fondo-menu").addEventListener("click", cerrarMenu);
    
-// ===== DICTADO (audio a texto con Groq) =====
+
 const GROQ_MODELO = "whisper-large-v3-turbo";
 const UMBRAL_VOZ = 0.008;
 const UMBRAL_NO_VOZ = 0.6;
@@ -2393,9 +2374,9 @@ async function iniciarDictado() {
   grabador.start();
   inicioGrab = Date.now();
 
-  // Analizador de audio para las ondas
+ 
   contextoAudio = new (window.AudioContext || window.webkitAudioContext)();
-  await contextoAudio.resume(); // necesario en iPhone
+  await contextoAudio.resume();
   const fuente = contextoAudio.createMediaStreamSource(flujo);
   analizador = contextoAudio.createAnalyser();
   analizador.fftSize = 256;
@@ -2430,13 +2411,11 @@ async function finalizarDictado() {
   const accion = accionGrabacion;
   accionGrabacion = "enviar";
 
-  // Cancelar no transcribe ni envía.
   if (accion === "cancelar") {
     fragmentos = [];
     return;
   }
 
-  // Grabaciones cortas o vacías: silencio absoluto.
   if (Date.now() - inicioGrab < 700 || fragmentos.length === 0) {
     fragmentos = [];
     return;
@@ -2455,7 +2434,6 @@ async function finalizarDictado() {
   try {
     const texto = await transcribir(archivo);
 
-    // Si Whisper no detecta voz, no se muestra ningún aviso.
     if (!texto) return;
 
     if (accion === "transcribir") {
@@ -2498,7 +2476,6 @@ const FRASES_FANTASMA = [
   "subtitulos por la comunidad de amara.org"
 ].map(normalizarTexto);
 
-// Mide el volumen medio (RMS) del audio grabado. Devuelve null si no se puede medir.
 async function medirVoz(archivo) {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
