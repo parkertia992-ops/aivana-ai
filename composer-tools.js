@@ -403,9 +403,13 @@ function desactivarFuncion(id) {
     window.aivanaAnalizarImagenActiva = false;
   }
 
+  etiquetaHerramienta.classList.remove("visible");
+setTimeout(() => {
+  if (etiquetaHerramienta.hidden) return; 
   etiquetaHerramienta.hidden = true;
   etiquetaHerramienta.replaceChildren();
-
+}, 280);
+etiquetaHerramienta.hidden = false; 
   mensaje.placeholder = "Escribe tu pregunta...";
 }
 window.aivanaDesactivarFuncion = desactivarFuncion;
