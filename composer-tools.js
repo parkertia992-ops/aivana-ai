@@ -482,12 +482,16 @@ if (accion === "mas") {
       return;
     }
 
-    if (accion === "library") {
-      if (typeof abrirBiblioteca === "function") {
-        abrirBiblioteca();
-      }
-      return;
-    }
+ if (accion === "library") {
+  event.preventDefault();
+  event.stopPropagation();
+
+  if (typeof abrirBiblioteca === "function") {
+    abrirBiblioteca();
+  }
+
+  return;
+}
 
  if (accion === "reasoning") {
   if (botonPensar) botonPensar.click();
