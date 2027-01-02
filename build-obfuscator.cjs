@@ -17,29 +17,41 @@ if (fs.existsSync(output)) {
 
 fs.mkdirSync(output, { recursive: true });
 
-fs.cpSync(root, output, {
-  recursive: true,
-  filter: source => {
-    const relative = path.relative(root, source);
-    const first = relative.split(path.sep)[0];
+for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+  const name = entry.name;
 
-    if (
-      first === ".git" ||
-      first === ".github" ||
-      first === "node_modules" ||
-      first === "dist" ||
-      first === ".wrangler"
-    ) return false;
+  if (
+    name === ".git" ||
+    name === ".github" ||
+    name === "node_modules" ||
+    name === "dist" ||
+    name === ".wrangler"
+  ) continue;
 
-    if (
-      relative === ".env" ||
-      relative === ".dev.vars" ||
-      relative.endsWith(".pem")
-    ) return false;
+  if (
+    name === ".env" ||
+    name === ".dev.vars" ||
+    name.endsWith(".pem")
+  ) continue;
 
-    return true;
-  }
-});
+  const source = path.join(root, name);
+  const destination = path.join(output, name);
+
+  fs.cpSync(source, destination, {
+    recursive: true,
+    filter: currentPath => {
+      const relative = path.relative(root, currentPath);
+
+      if (
+        relative === ".env" ||
+        relative === ".dev.vars" ||
+        relative.endsWith(".pem")
+      ) return false;
+
+      return true;
+    }
+  });
+}
 
 const html = fs.readFileSync(htmlFile, "utf8");
 
