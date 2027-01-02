@@ -231,7 +231,10 @@
 #pl-pantalla .pl-grid {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
+  grid-template-rows: auto !important;
+  grid-auto-rows: auto !important;
+  grid-auto-flow: row;
+  align-items: stretch;
   gap: 0;
   width: 100%;
   max-width: 1200px;
@@ -299,11 +302,11 @@
 
 #pl-pantalla .pl-card {
   display: flex;
-  flex: 1;
+  flex: 1 1 0;
   align-items: center;
-  width: auto;
+  width: auto !important;
   min-width: 0;
-  min-height: 76px;
+  min-height: 76px !important;
   padding: 12px 0;
   border: none;
   border-radius: 0;
