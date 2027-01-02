@@ -4000,3 +4000,70 @@ body.proyectos-vista-abierta .entrada #adjuntar {
     right: 5%;
   }
 }
+
+
+#pl-panel-conexion {
+  height: 460px;
+}
+
+#pl-panel-conexion .pl-panel-recuadro {
+  bottom: 76px;
+}
+
+.pl-panel-boton-google {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  width: min(280px, calc(100% - 48px));
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 13px;
+  background: #ffffff;
+  color: #242424;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 180ms ease, transform 180ms ease;
+  z-index: 5;
+}
+
+.pl-panel-boton-google:hover {
+  background: #eaeaea;
+  transform: translateX(-50%) translateY(-2px);
+}
+
+.pl-panel-boton-google:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.pl-panel-error {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 66px;
+  margin: 0;
+  color: #ffb4b4;
+  font-size: 12px;
+  text-align: center;
+  z-index: 6;
+}
+
+@media (max-width: 520px) {
+  #pl-panel-conexion {
+    height: 440px;
+  }
+
+  #pl-panel-conexion .pl-panel-recuadro {
+    bottom: 72px;
+  }
+
+  .pl-panel-boton-google {
+    bottom: 17px;
+    height: 44px;
+  }
+}
