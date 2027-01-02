@@ -4076,3 +4076,7 @@ body.proyectos-vista-abierta .entrada #adjuntar {
 #menu-herramientas .luna-acceso {
   display: none !important;
 }
+
+body.biblioteca-abierta #acciones-rapidas {
+  display: none !important;
+}
