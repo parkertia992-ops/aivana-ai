@@ -119,7 +119,43 @@ const DETALLES = {
     return t && t.token && Date.now() < t.expira ? t.token : null;
   }
   const googleConectado = () => !!tokenVigente();
+// ===== SELECCIÓN INDIVIDUAL DE SERVICIOS =====
 
+const CLAVE_SERVICIOS_ACTIVOS = 'aivana_google_servicios_seleccionados';
+
+function leerServiciosSeleccionados() {
+  try {
+    const datos = JSON.parse(
+      localStorage.getItem(CLAVE_SERVICIOS_ACTIVOS) || '[]'
+    );
+
+    return Array.isArray(datos) ? datos : [];
+  } catch {
+    return [];
+  }
+}
+
+function servicioSeleccionado(id) {
+  return leerServiciosSeleccionados().includes(id);
+}
+
+function alternarServicioSeleccionado(id) {
+  const seleccionados = leerServiciosSeleccionados();
+  const posicion = seleccionados.indexOf(id);
+
+  if (posicion >= 0) {
+    seleccionados.splice(posicion, 1);
+  } else {
+    seleccionados.push(id);
+  }
+
+  localStorage.setItem(
+    CLAVE_SERVICIOS_ACTIVOS,
+    JSON.stringify(seleccionados)
+  );
+
+  return posicion < 0;
+}
   let avisoEl = null;
   function avisar(texto) {
     const el = document.getElementById('pl-aviso');
@@ -777,26 +813,53 @@ if (!resp.ok) return resp;
     return caja;
   }
 
-  function estado(p, conectado) {
-    if (p.grupo === 'google') return conectado ? ['Conectado', true] : ['Sin conectar', false];
-    if (p.github && localStorage.getItem('aivana_github_token')) return ['Conectado', true];
-    return ['Próximamente', false];
+  function estado(p) {
+  if (p.grupo === 'google') {
+    const activo = servicioSeleccionado(p.id);
+
+    return activo
+      ? ['Seleccionado', true]
+      : ['Disponible', false];
   }
-function mostrarDetalle(p, det, conectado) {
+
+  if (p.github && localStorage.getItem('aivana_github_token')) {
+    return ['Conectado', true];
+  }
+
+  return ['Próximamente', false];
+}
+function mostrarDetalle(p, det) {
   const anterior = document.getElementById('pl-detalle-modal');
+
   if (anterior) anterior.remove();
 
   const modal = document.createElement('div');
   modal.id = 'pl-detalle-modal';
-  modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;';
+
+  modal.style.cssText = `
+    position:fixed;
+    inset:0;
+    z-index:9999;
+    background:rgba(0,0,0,.55);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+  `;
 
   const caja = document.createElement('div');
-  caja.style.cssText = 'background:#111;color:#fff;border-radius:16px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.4);';
 
-  let botonConectar = '';
-  if (p.grupo === 'google' && !conectado) {
-    botonConectar = '<button type="button" id="pl-detalle-conectar" style="margin-top:16px;width:100%;padding:10px 14px;background:' + p.color + ';color:#fff;border:0;border-radius:10px;font-weight:600;cursor:pointer;">Conectar con Google</button>';
-  }
+  caja.style.cssText = `
+    background:#111;
+    color:#fff;
+    border-radius:16px;
+    max-width:520px;
+    width:100%;
+    max-height:85vh;
+    overflow:auto;
+    padding:20px 22px;
+    box-shadow:0 12px 40px rgba(0,0,0,.4);
+  `;
 
   caja.innerHTML =
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">' +
@@ -806,13 +869,35 @@ function mostrarDetalle(p, det, conectado) {
     '<p style="line-height:1.5;margin:0 0 14px">' + det.para + '</p>' +
     '<strong style="display:block;margin-bottom:6px">Qué puedes hacer</strong>' +
     '<ul style="margin:0 0 14px;padding-left:20px;line-height:1.45">' +
-      det.funciones.map(function(f) { return '<li>' + f + '</li>'; }).join('')
+      det.funciones.map(function(f) {
+        return '<li>' + f + '</li>';
+      }).join('') +
     '</ul>' +
-    '<p style="line-height:1.5;margin:0;color:#ccc">' + det.mas + '</p>' +
-    botonConectar;
+    '<p style="line-height:1.5;margin:0;color:#ccc">' + det.mas + '</p>';
 
   modal.appendChild(caja);
   document.body.appendChild(modal);
+
+  function cerrar() {
+    modal.remove();
+  }
+
+  modal.addEventListener('click', function(e) {
+    if (e.target === modal) cerrar();
+  });
+
+  caja.querySelector('#pl-detalle-cerrar')
+    .addEventListener('click', cerrar);
+
+  function onEsc(e) {
+    if (e.key === 'Escape') {
+      cerrar();
+      document.removeEventListener('keydown', onEsc);
+    }
+  }
+
+  document.addEventListener('keydown', onEsc);
+}
 
   function cerrar() {
     modal.remove();
@@ -841,53 +926,105 @@ function mostrarDetalle(p, det, conectado) {
   }
   document.addEventListener('keydown', onEsc);
 }
-  function tarjeta(p, conectado) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'pl-card' + (p.grande ? ' pl-grande' : '');
-    b.style.setProperty('--c', p.color);
+function tarjeta(p) {
+  const contenedor = document.createElement('div');
+  contenedor.className = 'pl-card-wrap';
 
-    const info = document.createElement('div');
-    info.className = 'pl-info';
-    const nombre = document.createElement('div');
-    nombre.className = 'pl-nombre';
-    nombre.textContent = p.nombre;
-    const desc = document.createElement('div');
-    desc.className = 'pl-desc';
-    desc.textContent = p.desc;
-    const [texto, activo] = estado(p, conectado);
-    const pill = document.createElement('span');
-    pill.className = 'pl-estado' + (activo ? ' pl-activo' : '');
-    pill.textContent = texto;
-    info.append(nombre, desc, pill);
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'pl-card' + (p.grande ? ' pl-grande' : '');
+  b.style.setProperty('--c', p.color);
 
-    b.append(logo(p), info);
+  const info = document.createElement('div');
+  info.className = 'pl-info';
 
-b.addEventListener('click', function(e) {
-  e.preventDefault();
-  e.stopPropagation();
+  const nombre = document.createElement('div');
+  nombre.className = 'pl-nombre';
+  nombre.textContent = p.nombre;
 
-  const det = DETALLES[p.nombre];
+  const desc = document.createElement('div');
+  desc.className = 'pl-desc';
+  desc.textContent = p.desc;
 
-  if (det) {
-    mostrarDetalle(p, det, conectado);
-    return;
-  }
+  const [texto, activo] = estado(p);
 
-  if (p.grupo === 'google') {
-    if (googleConectado()) {
-      avisar('Listo. Pídeme algo de ' + p.nombre + ' y lo hago.');
-    } else {
-      avisar('Conecta Google primero desde el botón de arriba.');
+  const pill = document.createElement('span');
+  pill.className = 'pl-estado' + (activo ? ' pl-activo' : '');
+  pill.textContent = texto;
+
+  info.append(nombre, desc, pill);
+  b.append(logo(p), info);
+
+  b.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const det = DETALLES[p.nombre];
+
+    if (det) {
+      mostrarDetalle(p, det);
+      return;
     }
-  } else if (p.github) {
-    avisar('GitHub ya funciona desde Proyectos.');
-  } else {
-    avisar(p.nombre + ' llega en una siguiente etapa.');
-  }
-});
 
-return b;
+    if (p.grupo === 'google') {
+      avisar(
+        servicioSeleccionado(p.id)
+          ? p.nombre + ' está seleccionado. La autorización real se configurará después.'
+          : 'Pulsa el botón + para seleccionar ' + p.nombre + '.'
+      );
+
+    } else if (p.github) {
+      avisar('GitHub ya funciona desde Proyectos.');
+
+    } else {
+      avisar(p.nombre + ' llega en una siguiente etapa.');
+    }
+  });
+
+  contenedor.appendChild(b);
+
+  // Botón individual de selección para Google Workspace.
+  if (p.grupo === 'google') {
+    const seleccionado = servicioSeleccionado(p.id);
+
+    const mas = document.createElement('button');
+    mas.type = 'button';
+    mas.className = 'pl-card-mas';
+
+    mas.classList.toggle('pl-card-mas-activo', seleccionado);
+
+    mas.textContent = seleccionado ? '✓' : '+';
+
+    mas.setAttribute(
+      'aria-label',
+      seleccionado
+        ? 'Quitar selección de ' + p.nombre
+        : 'Seleccionar ' + p.nombre
+    );
+
+    mas.title = seleccionado
+      ? 'Quitar selección'
+      : 'Seleccionar solamente ' + p.nombre;
+
+    mas.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const activo = alternarServicioSeleccionado(p.id);
+
+      avisar(
+        activo
+          ? p.nombre + ' seleccionado.'
+          : p.nombre + ' eliminado de la selección.'
+      );
+
+      pintar();
+    });
+
+    contenedor.appendChild(mas);
+  }
+
+  return contenedor;
 }
 function mostrarPanelConexion() {
   const anterior = document.getElementById('pl-panel-conexion');
@@ -1023,30 +1160,22 @@ botonGoogle.addEventListener('click', async () => {
 panel.appendChild(botonGoogle);
 document.body.appendChild(panel);
 }
-  function encabezado(grupo) {
-    const div = document.createElement('div');
-    div.className = 'pl-seccion';
-    const t = document.createElement('div');
-    t.className = 'pl-seccion-titulo';
-    t.textContent = grupo === 'google' ? 'Google' : 'Más herramientas';
-    div.appendChild(t);
-    if (grupo === 'google') {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'pl-boton';
-      b.textContent = googleConectado() ? 'Desconectar Google' : 'Conectar con Google';
-      b.addEventListener('click', () => {
-   if (googleConectado()) {
-    desconectarGoogle();
-   } else {
-    mostrarPanelConexion();
-  }
-});
-      div.appendChild(b);
-    }
-    return div;
-  }
+function encabezado(grupo) {
+  const div = document.createElement('div');
+  div.className = 'pl-seccion';
 
+  const titulo = document.createElement('div');
+  titulo.className = 'pl-seccion-titulo';
+
+  titulo.textContent =
+    grupo === 'google'
+      ? 'Google Workspace'
+      : 'Más herramientas';
+
+  div.appendChild(titulo);
+
+  return div;
+}
 
   function pintar() {
     const conectado = googleConectado();
