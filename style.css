@@ -3877,3 +3877,126 @@ body.proyectos-vista-abierta .entrada #adjuntar {
     font-size: 10px;
   }
 }
+
+
+.pl-panel-recuadro {
+  position: absolute;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.pl-panel-icono-usuario {
+  position: relative;
+  z-index: 3;
+}
+
+.pl-panel-servicio {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.pl-panel-servicio-icono {
+  display: block;
+  width: 27px;
+  height: 27px;
+  background-color: var(--servicio-color);
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+}
+
+.pl-panel-servicio-letra {
+  width: 27px;
+  height: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--servicio-color);
+  color: white;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.pl-panel-servicio-gmail {
+  top: 18px;
+  left: 22%;
+}
+
+.pl-panel-servicio-drive {
+  top: 18px;
+  right: 22%;
+}
+
+.pl-panel-servicio-calendar {
+  top: 50%;
+  left: 9%;
+  transform: translateY(-50%);
+}
+
+.pl-panel-servicio-sheets {
+  top: 50%;
+  right: 9%;
+  transform: translateY(-50%);
+}
+
+.pl-panel-servicio-tasks {
+  bottom: 18px;
+  left: 22%;
+}
+
+.pl-panel-servicio-contacts {
+  bottom: 18px;
+  right: 22%;
+}
+
+@media (max-width: 520px) {
+  .pl-panel-servicio {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+  }
+
+  .pl-panel-servicio-icono {
+    width: 24px;
+    height: 24px;
+  }
+
+  .pl-panel-servicio-letra {
+    width: 24px;
+    height: 24px;
+  }
+
+  .pl-panel-servicio-gmail,
+  .pl-panel-servicio-tasks {
+    left: 13%;
+  }
+
+  .pl-panel-servicio-drive,
+  .pl-panel-servicio-contacts {
+    right: 13%;
+  }
+
+  .pl-panel-servicio-calendar {
+    left: 5%;
+  }
+
+  .pl-panel-servicio-sheets {
+    right: 5%;
+  }
+}
