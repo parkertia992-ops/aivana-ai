@@ -925,6 +925,42 @@ function mostrarPanelConexion() {
   `;
 
   recuadro.appendChild(usuario);
+
+const serviciosGoogle = [
+  { nombre: 'Gmail', icono: 'gmail', color: '#EA4335', posicion: 'gmail' },
+  { nombre: 'Google Drive', icono: 'googledrive', color: '#1FA463', posicion: 'drive' },
+  { nombre: 'Google Calendar', icono: 'googlecalendar', color: '#4285F4', posicion: 'calendar' },
+  { nombre: 'Google Sheets', icono: 'googlesheets', color: '#0F9D58', posicion: 'sheets' },
+  { nombre: 'Google Tareas', icono: null, color: '#1A73E8', posicion: 'tasks', letra: 'T' },
+  { nombre: 'Google Contactos', icono: null, color: '#F9AB00', posicion: 'contacts', letra: 'C' }
+];
+
+serviciosGoogle.forEach(servicio => {
+  const elemento = document.createElement('div');
+  elemento.className = 'pl-panel-servicio pl-panel-servicio-' + servicio.posicion;
+  elemento.setAttribute('aria-label', servicio.nombre);
+  elemento.title = servicio.nombre;
+  elemento.style.setProperty('--servicio-color', servicio.color);
+
+  if (servicio.icono) {
+    const icono = document.createElement('span');
+    icono.className = 'pl-panel-servicio-icono';
+
+    const url = CDN_ICONOS + servicio.icono + '.svg';
+
+    icono.style.maskImage = `url("${url}")`;
+    icono.style.webkitMaskImage = `url("${url}")`;
+
+    elemento.appendChild(icono);
+  } else {
+    const letra = document.createElement('span');
+    letra.className = 'pl-panel-servicio-letra';
+    letra.textContent = servicio.letra;
+    elemento.appendChild(letra);
+  }
+
+  recuadro.appendChild(elemento);
+});
   window.aivanaSupabase.auth.getSession().then(({ data, error }) => {
   if (error) return;
 
