@@ -273,17 +273,27 @@
     document.body.classList.remove(CLASE_BENTO);
   }
 
-  // "+ Nuevo" del bento: abre el formulario de crear proyecto (proyectos.js)
   function nuevoProyecto() {
-    cerrarBento();
-    const original = document.getElementById('boton-proyectos');
-    permitirOriginal = true;
-    try {
-      if (original) original.click();
-    } finally {
-      permitirOriginal = false;
-    }
+  cerrarBento();
+
+  const vista = document.getElementById('vista-proyectos');
+
+  if (vista) {
+    void vista.offsetWidth;
   }
+
+  const original = document.getElementById('boton-proyectos');
+
+  permitirOriginal = true;
+
+  try {
+    if (original) {
+      original.click();
+    }
+  } finally {
+    permitirOriginal = false;
+  }
+}
 
   // ---------- Pantalla del proyecto (sus chats) ----------
   const pantalla = document.createElement('section');
