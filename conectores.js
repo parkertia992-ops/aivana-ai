@@ -87,14 +87,16 @@ async function iniciarConexionGoogle() {
     throw new Error('El servidor devolvió una respuesta inválida.');
   }
 
-  if (!boton.ok || !respuesta.ok || !respuesta.authorization_url) {
+   if (!boton.ok || !respuesta.ok || !respuesta.authorization_url) {
     throw new Error(
       respuesta.error || 'No se pudo iniciar la conexión de Google.'
     );
   }
-window.aivanaIniciarConexionGoogle = iniciarConexionGoogle;
+
   window.location.assign(respuesta.authorization_url);
 }
+
+window.aivanaIniciarConexionGoogle = iniciarConexionGoogle;
   async function refrescarEstado() {
     try {
     estado = Object.assign({
