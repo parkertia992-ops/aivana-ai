@@ -362,16 +362,6 @@
 }
 
 
-#pl-pantalla .pl-card-mas-activo {
-  background: #334b3a;
-  border-color: #548a63;
-  color: #9ce0ad;
-  font-size: 18px;
-}
-
-#pl-pantalla .pl-card-mas-activo:hover {
-  background: #405b48;
-}
 
 #pl-pantalla .pl-estado {
   transition: background .18s ease, color .18s ease;
