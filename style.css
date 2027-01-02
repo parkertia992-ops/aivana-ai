@@ -3503,7 +3503,16 @@ body.biblioteca-abierta .acciones-rapidas {
   gap: 9px !important;
   white-space: normal !important;
 }
-
+ #adjuntos .chip-archivo.archivo-preview[data-tipo="imagen"] {
+    flex-basis: 104px !important;
+    width: 104px !important;
+    min-width: 104px !important;
+    max-width: 104px !important;
+    height: 78px !important;
+    min-height: 78px !important;
+    max-height: 78px !important;
+  }
+}
 .burbuja.usuario .archivos-msg .chip-archivo.archivo-preview[data-tipo="imagen"] {
   display: block !important;
   position: relative !important;
