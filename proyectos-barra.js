@@ -16,23 +16,24 @@
   // Clic en "Proyectos" y en la barra.
   // Se registra en window, en captura, al cargar este script (antes que proyectos.js),
   // así este listener corre primero y el de la vista vieja no se ejecuta.
-  window.addEventListener('click', (e) => {
-    if (permitirOriginal) return;
-    const t = e.target;
-    if (!(t instanceof Element)) return;
+window.addEventListener('click', (e) => {
+  if (permitirOriginal) return;
+  const t = e.target;
+  if (!(t instanceof Element)) return;
 
-    if (t.closest('#boton-proyectos')) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      abrirBento();
-      return;
-    }
+  if (t.closest('#boton-proyectos')) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    abrirPanelProyectos();
+    return;
+  }
 
-    if (t.closest('aside.barra')) {
-      cerrarBento();
-      cerrarPantalla();
-    }
-  }, true);
+  if (t.closest('aside.barra')) {
+    cerrarPanelProyectos();
+    cerrarBento();
+    cerrarPantalla();
+  }
+}, true);
 
   const RUTA_CARPETA = 'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z';
 
@@ -44,6 +45,104 @@
   }
   const ICONO_MAS = svg(18, '<path d="M5 12h14"/><path d="M12 5v14"/>');
   const ICONO_FLECHA = svg(20, '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>');
+  // ===== PANEL DE BIENVENIDA DE PROYECTOS =====
+
+function cerrarPanelProyectos(alAbrirProyectos = false) {
+  const panel = document.getElementById('pb-panel-bienvenida');
+  if (!panel) {
+    if (alAbrirProyectos) abrirBento();
+    return;
+  }
+
+  if (panel.dataset.cerrando === '1') return;
+  panel.dataset.cerrando = '1';
+  panel.classList.add('pb-panel-saliendo');
+
+  setTimeout(() => {
+    panel.remove();
+
+    if (alAbrirProyectos) {
+      abrirBento();
+    }
+  }, 220);
+}
+
+function abrirPanelProyectos() {
+  document.getElementById('pb-panel-bienvenida')?.remove();
+
+  const panel = document.createElement('section');
+  panel.id = 'pb-panel-bienvenida';
+
+  panel.innerHTML = `
+    <button
+      type="button"
+      class="pb-panel-cerrar"
+      aria-label="Cerrar panel"
+      title="Cerrar"
+    >
+      <svg viewBox="0 0 24 24" width="21" height="21"
+        fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round">
+        <path d="m18 6-12 12M6 6l12 12"/>
+      </svg>
+    </button>
+
+    <div class="pb-panel-encabezado">
+      <h2>Crear proyecto</h2>
+      <p>Organiza tus ideas y trabaja con Aivana en un espacio propio.</p>
+    </div>
+
+    <div class="pb-panel-recuadro">
+      <div class="pb-panel-flujo">
+
+        <div class="pb-panel-elemento pb-panel-aivana">
+          <img
+            src="assets/logo/aivana-logo-128.png"
+            alt="Aivana"
+          >
+        </div>
+
+        <div class="pb-panel-flecha">
+          <svg viewBox="0 0 48 24" fill="none"
+            stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12h39"/>
+            <path d="m34 5 8 7-8 7"/>
+          </svg>
+        </div>
+
+        <div class="pb-panel-elemento pb-panel-carpeta">
+          <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+          </svg>
+        </div>
+
+      </div>
+    </div>
+
+    <button type="button" class="pb-panel-crear">
+      Crear proyecto
+    </button>
+  `;
+
+  document.body.appendChild(panel);
+
+  panel.querySelector('.pb-panel-cerrar')
+    .addEventListener('click', () => {
+      cerrarPanelProyectos(true);
+    });
+
+  panel.querySelector('.pb-panel-crear')
+    .addEventListener('click', () => {
+      cerrarPanelProyectos(false);
+
+      setTimeout(() => {
+        nuevoProyecto();
+      }, 230);
+    });
+}
 
   function leer(clave, porDefecto) {
     try {
