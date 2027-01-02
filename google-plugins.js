@@ -1177,31 +1177,46 @@ function encabezado(grupo) {
   return div;
 }
 
-  function pintar() {
-    const conectado = googleConectado();
-    const grid = document.getElementById('pl-grid');
+function pintar() {
+  const grid = document.getElementById('pl-grid');
 
-    if (!grid) return;
+  if (!grid) return;
 
-    grid.replaceChildren();
+  grid.replaceChildren();
 
-    let grupo = '';
+  // Columna izquierda: Google Workspace.
+  const columnaGoogle = document.createElement('section');
+  columnaGoogle.className = 'pl-columna pl-columna-google';
 
-    CATALOGO.forEach(p => {
-      if (p.grupo !== grupo) {
-        grupo = p.grupo;
-        grid.appendChild(encabezado(grupo));
-      }
+  // Columna derecha: integraciones futuras.
+  const columnaOtras = document.createElement('section');
+  columnaOtras.className = 'pl-columna pl-columna-otras';
 
-      grid.appendChild(tarjeta(p, conectado));
-    });
-  }
+  columnaGoogle.appendChild(encabezado('google'));
+  columnaOtras.appendChild(encabezado('otros'));
 
-  window.AivanaGooglePlugins = {
-    render: pintar,
-    connect: conectarGoogle,
-    disconnect: desconectarGoogle,
-    isConnected: googleConectado
-  };
+  CATALOGO.forEach(p => {
+    const elemento = tarjeta(p);
+
+    if (p.grupo === 'google') {
+      columnaGoogle.appendChild(elemento);
+    } else {
+      columnaOtras.appendChild(elemento);
+    }
+  });
+
+  grid.append(columnaGoogle, columnaOtras);
+}
+
+window.AivanaGooglePlugins = {
+  render: pintar,
+  connect: conectarGoogle,
+  disconnect: desconectarGoogle,
+  isConnected: googleConectado,
+
+  getSelectedServices: () => leerServiciosSeleccionados(),
+
+  isServiceSelected: (id) => servicioSeleccionado(id)
+};
 })();
 
