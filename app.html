@@ -3312,6 +3312,22 @@ if (!respuesta.ok) {
   } catch {}
 });
 </script>
+        <script>
+(() => {
+  const overlay = document.getElementById("av-beta-overlay");
+  const cerrar = document.getElementById("av-beta-cerrar");
+
+  if (!overlay || !cerrar) return;
+
+  cerrar.addEventListener("click", () => {
+    overlay.classList.add("av-beta-saliendo");
+
+    setTimeout(() => {
+      overlay.remove();
+    }, 210);
+  });
+})();
+</script>
 </body>
 </html>
 </body>
