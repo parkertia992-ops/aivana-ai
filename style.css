@@ -4730,3 +4730,253 @@ body.biblioteca-abierta #acciones-rapidas {
 .entrada.grabando .av-call-trigger {
     display: none !important;
 }
+
+/* =========================================
+   AVISO DE LANZAMIENTO - AIVANA BETA
+========================================= */
+
+#av-beta-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 16px;
+  box-sizing: border-box;
+
+  background: rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+#av-beta-panel {
+  position: relative;
+
+  width: min(600px, calc(100vw - 32px));
+  height: 460px;
+  max-height: calc(100dvh - 32px);
+
+  box-sizing: border-box;
+  overflow: hidden;
+
+  background: #343438;
+  border: 1px solid #48484d;
+  border-radius: 22px;
+
+  box-shadow: 0 20px 70px rgba(0, 0, 0, .35);
+
+  animation: av-beta-entrada 260ms
+    cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes av-beta-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ENCABEZADO */
+
+.av-beta-header {
+  height: 88px;
+  padding: 20px 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  box-sizing: border-box;
+}
+
+.av-beta-identidad {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.av-beta-identidad img {
+  width: 43px;
+  height: 43px;
+  object-fit: contain;
+}
+
+.av-beta-identidad h2 {
+  margin: 0;
+  color: #f5f5f5;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.av-beta-identidad p {
+  margin: 4px 0 0;
+  color: #a5a5b0;
+  font-size: 12px;
+}
+
+#av-beta-cerrar {
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 10px;
+
+  color: #d8d8df;
+  background: rgba(255,255,255,.05);
+
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+
+#av-beta-cerrar:hover {
+  background: rgba(255,255,255,.13);
+  transform: scale(1.06);
+}
+
+/* CONTENIDO */
+
+.av-beta-contenido {
+  position: absolute;
+  top: 94px;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+
+  box-sizing: border-box;
+  padding: 35px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  border: 1px solid #48484d;
+  border-radius: 16px;
+
+  background: linear-gradient(
+    125deg,
+    #202d50,
+    #49346e,
+    #292943,
+    #7653a5,
+    #202d50
+  );
+
+  background-size: 300% 300%;
+  animation: pl-panel-gradient 12s ease-in-out infinite;
+}
+
+.av-beta-logo {
+  width: 92px;
+  height: 92px;
+  margin-bottom: 23px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.av-beta-logo img {
+  width: 86px;
+  height: 86px;
+  object-fit: contain;
+}
+
+.av-beta-contenido h1 {
+  margin: 0 0 17px;
+
+  color: #fff;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -.6px;
+}
+
+.av-beta-contenido p {
+  max-width: 420px;
+  margin: 0;
+
+  color: rgba(255,255,255,.88);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.av-beta-contenido .av-beta-final {
+  margin-top: 17px;
+  color: #fff;
+  font-weight: 600;
+}
+
+
+#av-beta-overlay.av-beta-saliendo {
+  animation: av-beta-fondo-salida 200ms ease forwards;
+}
+
+#av-beta-overlay.av-beta-saliendo #av-beta-panel {
+  animation: av-beta-panel-salida 200ms ease forwards;
+}
+
+@keyframes av-beta-fondo-salida {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes av-beta-panel-salida {
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(.97);
+  }
+}
+
+
+
+@media (max-width: 600px) {
+  #av-beta-panel {
+    height: 460px;
+    max-height: calc(100dvh - 32px);
+  }
+
+  .av-beta-header {
+    padding: 17px;
+  }
+
+  .av-beta-contenido {
+    padding: 22px;
+  }
+
+  .av-beta-contenido h1 {
+    font-size: 23px;
+  }
+
+  .av-beta-contenido p {
+    font-size: 13px;
+  }
+
+  .av-beta-logo img {
+    width: 74px;
+    height: 74px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #av-beta-panel,
+  .av-beta-contenido,
+  #av-beta-overlay,
+  #av-beta-panel * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
