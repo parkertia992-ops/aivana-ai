@@ -3655,8 +3655,8 @@ body:has(.herramienta-activa-chip:not([hidden])) #av-adjuntos-preview {
 }
 
 .pl-panel-icono-usuario {
-  width: 48px;
-  height: 48px;
+  width: 68px;
+  height: 68px;
   color: #d8d8dc;
   display: flex;
   align-items: center;
