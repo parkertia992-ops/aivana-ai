@@ -3618,7 +3618,8 @@ body:has(.herramienta-activa-chip:not([hidden])) #av-adjuntos-preview {
 
 @media (min-width: 769px) {
   #chat .burbuja.ia {
-    transform: translateX(-24px);
+    transform: translateX(-42px);
+    max-width: 78%;
   }
 }
 
