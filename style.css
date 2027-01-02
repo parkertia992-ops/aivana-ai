@@ -4067,3 +4067,8 @@ body.proyectos-vista-abierta .entrada #adjuntar {
     height: 44px;
   }
 }
+
+#menu-herramientas .menu-lista > button[data-action="tools"],
+#menu-herramientas .menu-lista > button[data-action="herramientas"] {
+  display: none !important;
+}
