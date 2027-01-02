@@ -1,7 +1,7 @@
-// ===== AGENTES DE CÓDIGO (gpt-6-luna): planificador, programador y revisor =====
+
 (function () {
   const MAX_ARCHIVOS_PLAN = 10;
-  const pedirCodigoDirecto = window.pedirCodigo; // el modo Code actual, por si el plan falla
+  const pedirCodigoDirecto = window.pedirCodigo;
 
 
   const PROMPT_PLANIFICADOR = `Eres el agente planificador de un equipo de programación. No escribes código.
@@ -27,7 +27,6 @@ Si hay errores, devuelve solo los archivos corregidos COMPLETOS con este formato
 seguido de un bloque de código. No escribas explicaciones fuera de los archivos.`;
 
 
-  // Llama a gpt-6-luna con los mensajes de la conversación y una instrucción extra
   async function llamarAgente(base, avisar, aviso, extra = null, tokens = 16000) {
     avisar(aviso);
     const mensajes = extra ? [...base, { role: "user", content: extra }] : base;
@@ -55,8 +54,6 @@ seguido de un bloque de código. No escribas explicaciones fuera de los archivos
     return data.choices[0].message.content || "";
   }
 
-
-  // Historial de la conversación con un mensaje de sistema propio para cada agente
   function contextoAgente(conv, sistema) {
     const mensajes = mensajesParaAPI(conv);
     mensajes[0] = {
@@ -66,8 +63,6 @@ seguido de un bloque de código. No escribas explicaciones fuera de los archivos
     return mensajes;
   }
 
-
-  // Envuelve el contenido en un bloque que no se rompa aunque el código tenga ```
   function cercarCodigo(contenido) {
     const largo = Math.max(3, ...((contenido.match(/`+/g) || []).map(x => x.length + 1)));
     const cerca = "`".repeat(largo);
@@ -79,7 +74,7 @@ seguido de un bloque de código. No escribas explicaciones fuera de los archivos
 
 
   async function pedirCodigoConAgentes(conv, avisar) {
-    // 1) Planificador: decide los archivos
+
     const textoPlan = await llamarAgente(
       contextoAgente(conv, PROMPT_PLANIFICADOR),
       avisar,
@@ -98,7 +93,6 @@ seguido de un bloque de código. No escribas explicaciones fuera de los archivos
     const resumenPlan = plan.map(p => `- ${p.ruta}: ${p.proposito}`).join("\n");
 
 
-    // 2) Programador: escribe cada archivo, viendo los anteriores
     const escritos = [];
     for (let i = 0; i < plan.length; i++) {
       const f = plan[i];
@@ -120,8 +114,6 @@ seguido de un bloque de código. No escribas explicaciones fuera de los archivos
       escritos.push({ ruta: f.ruta, contenido: extraidos[0].contenido });
     }
 
-
-    // 3) Revisor: corrige errores entre archivos
     const todos = escritos.map(a => `===== ${a.ruta} =====\n${a.contenido}\n===== FIN DE ${a.ruta} =====`).join("\n\n");
     const revision = await llamarAgente(
       contextoAgente(conv, PROMPT_REVISOR),
@@ -138,8 +130,6 @@ seguido de un bloque de código. No escribas explicaciones fuera de los archivos
       });
     }
 
-
-    // Salida en el mismo formato que el modo Code: tarjetas de archivo
     return escritos
       .map(a => `### ARCHIVO: ${a.ruta}\n${cercarCodigo(a.contenido)}`)
       .join("\n\n");
