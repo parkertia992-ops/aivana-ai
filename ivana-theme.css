@@ -552,9 +552,9 @@ body:not(:has(#chat > *))::after {
 }
 
 #vista-proyectos .pro-fuente {
-  background: #142437 !important;
-  border-color: #30465D !important;
-  color: #C4D3E2 !important;
+  background: #292929 !important;
+  border-color: #454545 !important;
+  color: #E0E0E0 !important;
 }
 
 #vista-proyectos .pro-fuente button {
