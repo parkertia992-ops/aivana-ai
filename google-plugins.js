@@ -899,33 +899,7 @@ function mostrarDetalle(p, det) {
   document.addEventListener('keydown', onEsc);
 }
 
-  function cerrar() {
-    modal.remove();
-  }
-
-  modal.addEventListener('click', function(e) {
-    if (e.target === modal) cerrar();
-  });
-
-  const btnCerrar = caja.querySelector('#pl-detalle-cerrar');
-  if (btnCerrar) btnCerrar.addEventListener('click', cerrar);
-
-  const btnCon = caja.querySelector('#pl-detalle-conectar');
-  if (btnCon) {
-    btnCon.addEventListener('click', function() {
-      cerrar();
-      conectarGoogle();
-    });
-  }
-
-  function onEsc(e) {
-    if (e.key === 'Escape') {
-      cerrar();
-      document.removeEventListener('keydown', onEsc);
-    }
-  }
-  document.addEventListener('keydown', onEsc);
-}
+ 
 function tarjeta(p) {
   const contenedor = document.createElement('div');
   contenedor.className = 'pl-card-wrap';
