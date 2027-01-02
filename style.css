@@ -4080,3 +4080,25 @@ body.proyectos-vista-abierta .entrada #adjuntar {
 body.biblioteca-abierta #acciones-rapidas {
   display: none !important;
 }
+
+@keyframes pl-panel-entrada {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+#pl-panel-conexion {
+  animation: pl-panel-entrada 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #pl-panel-conexion {
+    animation: none;
+  }
+}
