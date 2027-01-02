@@ -889,6 +889,15 @@ b.addEventListener('click', function(e) {
 
 return b;
 }
+  function mostrarPanelConexion() {
+  const anterior = document.getElementById('pl-panel-conexion');
+  if (anterior) anterior.remove();
+
+  const panel = document.createElement('div');
+  panel.id = 'pl-panel-conexion';
+
+  document.body.appendChild(panel);
+}
   function encabezado(grupo) {
     const div = document.createElement('div');
     div.className = 'pl-seccion';
@@ -901,7 +910,13 @@ return b;
       b.type = 'button';
       b.className = 'pl-boton';
       b.textContent = googleConectado() ? 'Desconectar Google' : 'Conectar con Google';
-      b.addEventListener('click', () => (googleConectado() ? desconectarGoogle() : conectarGoogle()));
+      b.addEventListener('click', () => {
+   if (googleConectado()) {
+    desconectarGoogle();
+   } else {
+    mostrarPanelConexion();
+  }
+});
       div.appendChild(b);
     }
     return div;
