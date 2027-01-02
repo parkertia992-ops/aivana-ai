@@ -5076,3 +5076,31 @@ body.biblioteca-abierta #acciones-rapidas {
   border-color: transparent;
   pointer-events: none;
 }
+
+body:has(#adjuntos:not(:empty)) .acciones-rapidas {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  transform: none !important;
+  margin-top: 12px;
+}
+
+#adjuntos .chip-archivo.archivo-preview[data-tipo="imagen"],
+#av-adjuntos-preview .chip-archivo.archivo-preview[data-tipo="imagen"] {
+  width: 140px !important;
+  height: 105px !important;
+  min-width: 140px !important;
+  max-width: 140px !important;
+  min-height: 105px !important;
+  max-height: 105px !important;
+  aspect-ratio: auto !important;
+  overflow: hidden !important;
+}
+
+#adjuntos .chip-archivo.archivo-preview[data-tipo="imagen"] .archivo-miniatura,
+#av-adjuntos-preview .chip-archivo.archivo-preview[data-tipo="imagen"] .archivo-miniatura {
+  object-fit: contain !important;
+  object-position: center !important;
+  width: 100% !important;
+  height: 100% !important;
+}
