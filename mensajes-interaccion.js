@@ -35,7 +35,7 @@ css.textContent = `
 
 #chat .burbuja.ia + .aivana-acciones {
   justify-content: flex-start;
-  padding-left: 20px;
+  padding-left: 15px;
 }
   #chat .aivana-accion {
     width: 27px;
