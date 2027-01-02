@@ -4072,3 +4072,7 @@ body.proyectos-vista-abierta .entrada #adjuntar {
 #menu-herramientas .menu-lista > button[data-action="herramientas"] {
   display: none !important;
 }
+
+#menu-herramientas .luna-acceso {
+  display: none !important;
+}
