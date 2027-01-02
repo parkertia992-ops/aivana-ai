@@ -5056,3 +5056,47 @@ body.biblioteca-abierta #acciones-rapidas {
 .acciones-rapidas button:hover {
   transform: translateY(-1px);
 }
+
+.herramienta-activa-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  max-width: 0;
+  padding: 6px 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: rgba(35, 145, 235, 0.12);
+  color: #2999ed;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0;
+  transform: scale(0.94) translateY(-2px);
+  overflow: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    max-width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.28s ease,
+    border-color 0.28s ease;
+}
+
+.herramienta-activa-chip:not([hidden]) {
+  max-width: 180px;
+  padding: 6px 9px;
+  border-color: rgba(35, 145, 235, 0.25);
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  pointer-events: auto;
+}
+
+.herramienta-activa-chip[hidden] {
+  display: inline-flex !important; 
+  opacity: 0;
+  max-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  border-color: transparent;
+  pointer-events: none;
+}
