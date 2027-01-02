@@ -964,45 +964,28 @@ if (estaSeleccionado) {
   });
 
   contenedor.appendChild(b);
+ // Botón individual de selección para Google Workspace.
+if (p.grupo === 'google' && !servicioSeleccionado(p.id)) {
+  const mas = document.createElement('button');
 
-  // Botón individual de selección para Google Workspace.
-  if (p.grupo === 'google') {
-    const seleccionado = servicioSeleccionado(p.id);
+  mas.type = 'button';
+  mas.className = 'pl-card-mas';
+  mas.textContent = '+';
+  mas.setAttribute('aria-label', 'Seleccionar ' + p.nombre);
 
-    const mas = document.createElement('button');
-    mas.type = 'button';
-    mas.className = 'pl-card-mas';
+  mas.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
 
-    mas.classList.toggle('pl-card-mas-activo', seleccionado);
+    alternarServicioSeleccionado(p.id);
 
-    mas.textContent = seleccionado ? '✓' : '+';
+    avisar(p.nombre + ' seleccionado.');
 
-    mas.setAttribute(
-      'aria-label',
-      seleccionado
-        ? 'Quitar selección de ' + p.nombre
-        : 'Seleccionar ' + p.nombre
-    );
+    pintar();
+  });
 
-    
-
-    mas.addEventListener('click', function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-
-      const activo = alternarServicioSeleccionado(p.id);
-
-      avisar(
-        activo
-          ? p.nombre + ' seleccionado.'
-          : p.nombre + ' eliminado de la selección.'
-      );
-
-      pintar();
-    });
-
-    contenedor.appendChild(mas);
-  }
+  contenedor.appendChild(mas);
+}
 
   return contenedor;
 }
