@@ -493,3 +493,92 @@ body.sidebar-oculta #av-reabrir-sidebar {
     font-weight: 700 !important;
   }
 }
+
+@media (min-width: 769px) {
+
+  body.sidebar-oculta .barra {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 0 !important;
+  }
+
+  body.sidebar-oculta .av-btn-nuevo-destacado,
+  body.sidebar-oculta #abrir-biblioteca,
+  body.sidebar-oculta #boton-proyectos,
+  body.sidebar-oculta #abrir-plugins,
+  body.sidebar-oculta .av-nuevo-proyecto,
+  body.sidebar-oculta .av-btn-recientes {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    box-sizing: border-box !important;
+
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+
+    flex: 0 0 42px !important;
+
+    margin: 4px auto !important;
+    padding: 0 !important;
+
+    gap: 0 !important;
+  }
+
+
+  body.sidebar-oculta .barra button svg,
+  body.sidebar-oculta .barra #abrir-biblioteca svg,
+  body.sidebar-oculta .barra #boton-proyectos svg,
+  body.sidebar-oculta .barra #abrir-plugins svg,
+  body.sidebar-oculta .barra .av-nuevo-proyecto svg,
+  body.sidebar-oculta .barra .av-btn-recientes svg {
+    display: block !important;
+
+    width: 19px !important;
+    height: 19px !important;
+
+    min-width: 19px !important;
+    min-height: 19px !important;
+
+    max-width: 19px !important;
+    max-height: 19px !important;
+
+    flex: 0 0 19px !important;
+
+    margin: 0 !important;
+  }
+
+  body.sidebar-oculta .av-btn-nuevo-destacado span,
+  body.sidebar-oculta #abrir-biblioteca h4,
+  body.sidebar-oculta #boton-proyectos span,
+  body.sidebar-oculta #abrir-plugins span,
+  body.sidebar-oculta .av-titulo-proyectos,
+  body.sidebar-oculta .av-btn-recientes span,
+  body.sidebar-oculta .av-btn-recientes .av-flecha {
+    display: none !important;
+  }
+
+  body.sidebar-oculta .av-sidebar-top {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 4px 0 12px !important;
+    margin: 0 !important;
+  }
+
+  body.sidebar-oculta .av-bloque-proyectos {
+    width: 100% !important;
+    margin: 4px 0 !important;
+    padding: 0 !important;
+  }
+
+  body.sidebar-oculta #lista-conversaciones {
+    display: none !important;
+  }
+
+}
