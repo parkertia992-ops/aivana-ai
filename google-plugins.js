@@ -925,6 +925,30 @@ function mostrarPanelConexion() {
   `;
 
   recuadro.appendChild(usuario);
+  window.aivanaSupabase.auth.getSession().then(({ data, error }) => {
+  if (error) return;
+
+  const metadata = data.session?.user?.user_metadata || {};
+
+  const imagen =
+    metadata.avatar_url ||
+    metadata.picture ||
+    metadata.photo_url ||
+    '';
+
+  if (!imagen) return;
+
+  const foto = document.createElement('img');
+  foto.src = imagen;
+  foto.alt = '';
+  foto.referrerPolicy = 'no-referrer';
+
+  foto.addEventListener('error', () => {
+    foto.remove();
+  }, { once: true });
+
+  usuario.replaceChildren(foto);
+});
   panel.appendChild(recuadro);
 
   document.body.appendChild(panel);
@@ -981,3 +1005,4 @@ function mostrarPanelConexion() {
     isConnected: googleConectado
   };
 })();
+
