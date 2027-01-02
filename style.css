@@ -3839,3 +3839,7 @@ animation: pl-panel-gradient 12s ease-in-out infinite;
         transition: none;
     }
 }
+
+body.proyectos-vista-abierta .entrada #adjuntar {
+  display: none !important;
+}
