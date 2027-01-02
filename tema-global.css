@@ -188,40 +188,52 @@ body,
   box-shadow: none !important;
 }
 
-/* Scroll de conversaciones, chat y menú + */
+/* Scroll minimalista de conversaciones y chat */
 #lista-conversaciones,
-#chat,
-.menu-herramientas {
-  scrollbar-color: var(--gris-scroll) var(--gris-superficie) !important;
-  scrollbar-width: thin;
+#chat {
+  scrollbar-width: thin !important;
+  scrollbar-color: #77787d transparent !important;
 }
 
 #lista-conversaciones::-webkit-scrollbar,
-#chat::-webkit-scrollbar,
-.menu-herramientas::-webkit-scrollbar {
-  width: 6px;
+#chat::-webkit-scrollbar {
+  width: 5px !important;
+  height: 5px !important;
 }
 
 #lista-conversaciones::-webkit-scrollbar-track,
-#chat::-webkit-scrollbar-track,
-.menu-herramientas::-webkit-scrollbar-track {
-  background: var(--gris-superficie) !important;
+#chat::-webkit-scrollbar-track {
+  background: transparent !important;
+  border: none !important;
+  margin: 0 !important;
 }
 
 #lista-conversaciones::-webkit-scrollbar-thumb,
-#chat::-webkit-scrollbar-thumb,
-.menu-herramientas::-webkit-scrollbar-thumb {
-  background: var(--gris-scroll) !important;
-  border-radius: 10px;
+#chat::-webkit-scrollbar-thumb {
+  background: #77787d !important;
+  border: none !important;
+  border-radius: 999px !important;
+  background-clip: padding-box !important;
 }
 
 #lista-conversaciones::-webkit-scrollbar-thumb:hover,
-#chat::-webkit-scrollbar-thumb:hover,
-.menu-herramientas::-webkit-scrollbar-thumb:hover {
-  background: #77787d !important;
+#chat::-webkit-scrollbar-thumb:hover {
+  background: #929292 !important;
 }
 
-/* Separadores y bordes del menú + */
+#lista-conversaciones::-webkit-scrollbar-button,
+#chat::-webkit-scrollbar-button,
+#lista-conversaciones::-webkit-scrollbar-button:single-button,
+#chat::-webkit-scrollbar-button:single-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+#lista-conversaciones::-webkit-scrollbar-corner,
+#chat::-webkit-scrollbar-corner {
+  background: transparent !important;
+}
 .menu-herramientas .herramientas-separador {
   background: var(--gris-borde) !important;
 }
