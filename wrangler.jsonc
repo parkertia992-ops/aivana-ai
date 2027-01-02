@@ -6,9 +6,9 @@
     "SUPABASE_URL": "https://vhplflzkstyemnfozssn.supabase.co"
   },
   "assets": {
-    "directory": ".",
-    "binding": "ASSETS"
-  },
+  "directory": "./dist",
+  "binding": "ASSETS"
+},
   "d1_databases": [
     {
       "binding": "AIVANA_DB",
