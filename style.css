@@ -3617,3 +3617,25 @@ body:has(.herramienta-activa-chip:not([hidden])) #av-adjuntos-preview {
   box-shadow: 0 20px 70px rgba(0, 0, 0, .35);
   z-index: 10000;
 }
+
+.pl-panel-encabezado {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 26px;
+}
+
+.pl-panel-logo {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  flex: 0 0 42px;
+}
+
+.pl-panel-titulo {
+  margin: 0;
+  color: #f5f5f5;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+}
