@@ -1158,28 +1158,25 @@ function pintar() {
 
   grid.replaceChildren();
 
-  // Columna izquierda: Google Workspace.
+  // Mitad izquierda: herramientas disponibles de Google.
   const columnaGoogle = document.createElement('section');
   columnaGoogle.className = 'pl-columna pl-columna-google';
 
-  // Columna derecha: integraciones futuras.
-  const columnaOtras = document.createElement('section');
-  columnaOtras.className = 'pl-columna pl-columna-otras';
+  // Mitad derecha: reservada para futuras integraciones.
+  const columnaVacia = document.createElement('section');
+  columnaVacia.className = 'pl-columna pl-columna-otras';
+  columnaVacia.setAttribute('aria-hidden', 'true');
 
   columnaGoogle.appendChild(encabezado('google'));
-  columnaOtras.appendChild(encabezado('otros'));
 
-  CATALOGO.forEach(p => {
-    const elemento = tarjeta(p);
+  // Mostrar exclusivamente los seis servicios de Google.
+  CATALOGO
+    .filter(p => p.grupo === 'google')
+    .forEach(p => {
+      columnaGoogle.appendChild(tarjeta(p));
+    });
 
-    if (p.grupo === 'google') {
-      columnaGoogle.appendChild(elemento);
-    } else {
-      columnaOtras.appendChild(elemento);
-    }
-  });
-
-  grid.append(columnaGoogle, columnaOtras);
+  grid.append(columnaGoogle, columnaVacia);
 }
 
 window.AivanaGooglePlugins = {
