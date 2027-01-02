@@ -985,9 +985,43 @@ serviciosGoogle.forEach(servicio => {
 
   usuario.replaceChildren(foto);
 });
-  panel.appendChild(recuadro);
+ panel.appendChild(recuadro);
 
-  document.body.appendChild(panel);
+const botonGoogle = document.createElement('button');
+botonGoogle.type = 'button';
+botonGoogle.className = 'pl-panel-boton-google';
+botonGoogle.textContent = 'Conectar con Google';
+
+botonGoogle.addEventListener('click', async () => {
+  if (typeof window.aivanaIniciarConexionGoogle !== 'function') {
+    botonGoogle.textContent = 'Conexión no disponible';
+    botonGoogle.disabled = true;
+    return;
+  }
+
+  botonGoogle.disabled = true;
+  botonGoogle.textContent = 'Conectando...';
+
+  try {
+    await window.aivanaIniciarConexionGoogle();
+  } catch (error) {
+    botonGoogle.disabled = false;
+    botonGoogle.textContent = 'Conectar con Google';
+
+    let aviso = panel.querySelector('.pl-panel-error');
+
+    if (!aviso) {
+      aviso = document.createElement('p');
+      aviso.className = 'pl-panel-error';
+      panel.appendChild(aviso);
+    }
+
+    aviso.textContent = error.message || 'No se pudo iniciar la conexión.';
+  }
+});
+
+panel.appendChild(botonGoogle);
+document.body.appendChild(panel);
 }
   function encabezado(grupo) {
     const div = document.createElement('div');
