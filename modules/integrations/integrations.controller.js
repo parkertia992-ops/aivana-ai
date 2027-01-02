@@ -127,17 +127,12 @@ function abrirPanelBienvenidaPlugins() {
 
       <div class="pl-plugins-composicion">
 
-        <div class="pl-plugins-nodo pl-plugins-nodo-uno">
-          <svg viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2v5"/>
-            <path d="M12 17v5"/>
-            <path d="M2 12h5"/>
-            <path d="M17 12h5"/>
-            <rect x="7" y="7" width="10" height="10" rx="3"/>
-          </svg>
-        </div>
+     <div class="pl-plugins-nodo pl-plugins-nodo-uno">
+  <img
+    src="assets/logo/aivana-logo-128.png"
+    alt="Aivana"
+  >
+</div>
 
         <div class="pl-plugins-linea pl-plugins-linea-uno"></div>
         <div class="pl-plugins-linea pl-plugins-linea-dos"></div>
