@@ -4553,7 +4553,12 @@ body.biblioteca-abierta #acciones-rapidas {
   height: 49px;
   color: #fff;
 }
-
+.pl-plugins-nodo img {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  display: block;
+}
 .pl-plugins-modulo {
   position: absolute;
   z-index: 3;
@@ -4598,7 +4603,7 @@ body.biblioteca-abierta #acciones-rapidas {
   transform: translateX(-50%);
 }
 
-/* Líneas de conexión */
+
 
 .pl-plugins-linea {
   position: absolute;
