@@ -911,6 +911,22 @@ function mostrarPanelConexion() {
   encabezado.append(logo, titulo);
   panel.appendChild(encabezado);
 
+  const recuadro = document.createElement('div');
+  recuadro.className = 'pl-panel-recuadro';
+
+  const usuario = document.createElement('div');
+  usuario.className = 'pl-panel-icono-usuario';
+  usuario.innerHTML = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8" r="4"></circle>
+      <path d="M4 21a8 8 0 0 1 16 0"></path>
+    </svg>
+  `;
+
+  recuadro.appendChild(usuario);
+  panel.appendChild(recuadro);
+
   document.body.appendChild(panel);
 }
   function encabezado(grupo) {
