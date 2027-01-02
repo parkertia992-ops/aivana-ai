@@ -3759,3 +3759,26 @@ animation: pl-panel-gradient 12s ease-in-out infinite;
   outline: none;
   box-shadow: none;
 }
+
+.pl-panel-icono-usuario {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.pl-panel-icono-usuario::before,
+.pl-panel-icono-usuario::after {
+  content: none !important;
+  display: none !important;
+}
+
+.pl-panel-icono-usuario img,
+.pl-panel-icono-usuario svg {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
