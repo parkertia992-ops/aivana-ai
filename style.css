@@ -3843,3 +3843,11 @@ animation: pl-panel-gradient 12s ease-in-out infinite;
 body.proyectos-vista-abierta .entrada #adjuntar {
   display: none !important;
 }
+
+#vista-proyectos {
+  z-index: 5000 !important;
+}
+
+.entrada {
+  z-index: 2;
+}
