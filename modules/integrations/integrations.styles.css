@@ -303,7 +303,7 @@
   padding: 0 5px 0 14px;
   border-bottom: 1px solid #303134;
   box-sizing: border-box;
-  transition: background .18s ease;
+  transition: none;
 }
 
 #pl-pantalla .pl-card-wrap:hover {
@@ -356,9 +356,9 @@
 }
 
 #pl-pantalla .pl-card-mas:hover {
-  background: #42444a;
-  border-color: #858891;
-  transform: scale(1.06);
+  background: #303134;
+  border-color: #51535a;
+  transform: none;
 }
 
 
@@ -382,7 +382,34 @@
   color: #9ce0ad;
 }
 
+/* Servicio seleccionado: tarjeta ligeramente oscurecida */
 
+#pl-pantalla .pl-card-wrap.pl-card-seleccionada {
+  background: #292a2e;
+}
+
+#pl-pantalla .pl-card-wrap.pl-card-seleccionada .pl-nombre {
+  color: #b8b8bd;
+}
+
+#pl-pantalla .pl-card-wrap.pl-card-seleccionada .pl-desc {
+  color: #85858d;
+}
+
+#pl-pantalla .pl-card-wrap.pl-card-seleccionada .pl-estado {
+  background: #38393d;
+  color: #b0b0b5;
+}
+
+#pl-pantalla .pl-card-wrap.pl-card-seleccionada .pl-card {
+  background: transparent;
+}
+
+#pl-pantalla .pl-card-wrap,
+#pl-pantalla .pl-card-mas,
+#pl-pantalla .pl-estado {
+  transition: none !important;
+}
 
 @media (max-width: 700px) {
   #pl-pantalla .pl-contenido {
