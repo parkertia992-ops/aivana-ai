@@ -907,95 +907,31 @@ return b;
     return div;
   }
 
+
   function pintar() {
     const conectado = googleConectado();
     const grid = document.getElementById('pl-grid');
+
     if (!grid) return;
+
     grid.replaceChildren();
+
     let grupo = '';
+
     CATALOGO.forEach(p => {
       if (p.grupo !== grupo) {
         grupo = p.grupo;
         grid.appendChild(encabezado(grupo));
       }
+
       grid.appendChild(tarjeta(p, conectado));
     });
   }
 
-  function crearPanel() {
-    const panel = document.createElement('div');
-    panel.id = 'pl-pantalla';
-    panel.innerHTML = `
-      <div class="pl-cabecera">
-        <button type="button" class="pl-volver" id="pl-cerrar" aria-label="Cerrar">✕</button>
-      </div>
-      <div class="pl-contenido">
-        <p class="pl-sub">Conecta tus cuentas. Después puedes pedirme cosas con tus propias palabras.</p>
-        <div id="pl-aviso" class="pl-aviso"></div>
-        <div id="pl-grid" class="pl-grid"></div>
-      </div>`;
-    document.body.appendChild(panel);
-    document.getElementById('pl-cerrar').addEventListener('click', cerrar);
-  }
-
-  const panelAbierto = () => !!document.getElementById('pl-pantalla')?.classList.contains('pl-abierta');
-
-  function abrir() {
-    pintar();
-    document.getElementById('pl-pantalla').classList.add('pl-abierta');
-  }
-
-  function cerrar() {
-    document.getElementById('pl-pantalla')?.classList.remove('pl-abierta');
-    avisar('');
-  }
-
-  window.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && panelAbierto()) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      cerrar();
-    }
-  }, true);
-
-  // ===== BOTÓN EN LA BARRA LATERAL =====
-  function ponerBotonEnSidebar() {
-    if (document.getElementById('abrir-plugins')) return true;
-    const origen = document.getElementById('abrir-use-computer') || document.getElementById('boton-proyectos');
-    if (!origen) return false;
-
-    const b = origen.cloneNode(true);
-    b.removeAttribute('id');
-    b.id = 'abrir-plugins';
-
-    const plantilla = document.createElement('template');
-    plantilla.innerHTML = ICONO_PLUG;
-    const svgNuevo = plantilla.content.firstElementChild;
-    const svgViejo = b.querySelector('svg');
-    if (svgViejo) {
-      const color = svgViejo.getAttribute('stroke');
-      if (color) svgNuevo.setAttribute('stroke', color);
-      svgViejo.replaceWith(svgNuevo);
-    } else {
-      b.prepend(svgNuevo);
-    }
-
-    const recorrer = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
-    let nodo;
-    while ((nodo = recorrer.nextNode())) {
-      if (nodo.nodeValue.trim()) { nodo.nodeValue = 'Plugins'; break; }
-    }
-
-    b.addEventListener('click', abrir);
-    origen.parentNode.insertBefore(b, origen.nextSibling);
-    return true;
-  }
-
-  function iniciar() {
-    crearPanel();
-    if (!ponerBotonEnSidebar()) setTimeout(ponerBotonEnSidebar, 800);
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
-  else iniciar();
+  window.AivanaGooglePlugins = {
+    render: pintar,
+    connect: conectarGoogle,
+    disconnect: desconectarGoogle,
+    isConnected: googleConectado
+  };
 })();
