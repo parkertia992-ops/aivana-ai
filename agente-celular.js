@@ -30,7 +30,7 @@
     'reddit.com', 'pinterest.com', 'tiktok.com'
   ];
 
-  // ===== UTILIDADES =====
+
   function respuesta(estado, datos) {
     return new Response(JSON.stringify(datos), {
       status: estado,
@@ -51,8 +51,6 @@
     localStorage.setItem(CLAVE_LOG, JSON.stringify(lista.slice(-200)));
   }
 
-  // ===== DETECTAR SI EL AGENTE DE LA PC ESTÁ ENCENDIDO =====
-  // Si el servidor de la PC responde, se usa. Si no hay nadie escuchando (celular), se usa esta versión JS.
   const cache = {};
   async function pcDisponible(base) {
     const ahora = Date.now();
@@ -72,7 +70,7 @@
     return ok;
   }
 
-  // ===== VALIDACIÓN DE PÁGINAS (igual que servidor.py) =====
+
   function validarUrl(url) {
     if (typeof url !== 'string' || !url.trim()) throw new Error('Falta la dirección de la página');
     url = url.trim();
@@ -105,9 +103,7 @@
     localStorage.setItem(CLAVE_APERTURAS, JSON.stringify(lista));
   }
 
-  // ===== ABRIR PÁGINA =====
-  // El navegador del celular puede bloquear la ventana nueva si no vino de un toque.
-  // Por eso siempre muestra un enlace para abrirla a mano.
+
   function mostrarEnlace(url) {
     let t = document.getElementById('ag-celular-toast');
     if (!t) {
@@ -159,7 +155,7 @@
     }
   }
 
-  // ===== INTERCEPTOR =====
+
   window.fetch = async function (input, init) {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
 
