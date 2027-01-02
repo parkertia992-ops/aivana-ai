@@ -3667,3 +3667,10 @@ body:has(.herramienta-activa-chip:not([hidden])) #av-adjuntos-preview {
   width: 100%;
   height: 100%;
 }
+.pl-panel-icono-usuario img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
