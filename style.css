@@ -3782,3 +3782,35 @@ animation: pl-panel-gradient 12s ease-in-out infinite;
   box-shadow: none !important;
   filter: none !important;
 }
+
+
+#lista-conversaciones > div,
+#lista-conversaciones > button,
+#historial-chats > div,
+#historial-chats > button,
+.conv-item {
+    transition:
+        background-color 180ms ease,
+        transform 180ms ease,
+        box-shadow 180ms ease;
+}
+
+#lista-conversaciones > div:hover,
+#lista-conversaciones > button:hover,
+#historial-chats > div:hover,
+#historial-chats > button:hover,
+.conv-item:hover {
+    background-color: rgba(128, 128, 128, 0.14) !important;
+    transform: translateX(3px);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    #lista-conversaciones > div,
+    #lista-conversaciones > button,
+    #historial-chats > div,
+    #historial-chats > button,
+    .conv-item {
+        transition: none;
+    }
+}
