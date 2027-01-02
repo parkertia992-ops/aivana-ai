@@ -3646,7 +3646,30 @@ body:has(.herramienta-activa-chip:not([hidden])) #av-adjuntos-preview {
   left: 6px;
   right: 6px;
   bottom: 6px;
-  background: #29292d;
+ background: linear-gradient(
+  125deg,
+  #202d50,
+  #49346e,
+  #292943,
+  #7653a5,
+  #202d50
+   
+);
+@keyframes pl-panel-gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+background-size: 300% 300%;
+animation: pl-panel-gradient 12s ease-in-out infinite;
   border: 1px solid #48484d;
   border-radius: 16px;
   display: flex;
