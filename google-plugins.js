@@ -24,12 +24,12 @@
 
   // ===== CATÁLOGO DEL PANEL =====
   const CATALOGO = [
-    { nombre: 'Gmail', grupo: 'google', color: '#EA4335', icono: 'gmail', desc: 'Lee, busca y envía correos', grande: true },
-    { nombre: 'Google Drive', grupo: 'google', color: '#1FA463', icono: 'googledrive', desc: 'Busca y crea documentos' },
-    { nombre: 'Google Calendar', grupo: 'google', color: '#4285F4', icono: 'googlecalendar', desc: 'Ve y crea eventos' },
-    { nombre: 'Google Sheets', grupo: 'google', color: '#0F9D58', icono: 'googlesheets', desc: 'Lee hojas de cálculo' },
-    { nombre: 'Google Tareas', grupo: 'google', color: '#1A73E8', letra: 'T', desc: 'Lista y agrega tareas' },
-    { nombre: 'Google Contactos', grupo: 'google', color: '#F9AB00', letra: 'C', desc: 'Busca tus contactos' },
+    { id: 'gmail', nombre: 'Gmail', grupo: 'google', color: '#EA4335', icono: 'gmail', desc: 'Lee, busca y envía correos', grande: true },
+    { id: 'drive', nombre: 'Google Drive', grupo: 'google', color: '#1FA463', icono: 'googledrive', desc: 'Busca y crea documentos' },
+    { id: 'calendar', nombre: 'Google Calendar', grupo: 'google', color: '#4285F4', icono: 'googlecalendar', desc: 'Ve y crea eventos' },
+    { id: 'sheets', nombre: 'Google Sheets', grupo: 'google', color: '#0F9D58', icono: 'googlesheets', desc: 'Lee hojas de cálculo' },
+    { id: 'tasks', nombre: 'Google Tareas', grupo: 'google', color: '#1A73E8', letra: 'T', desc: 'Lista y agrega tareas' },
+    { id: 'contacts', nombre: 'Google Contactos', grupo: 'google', color: '#F9AB00', letra: 'C', desc: 'Busca tus contactos' },
     { nombre: 'GitHub', grupo: 'otros', color: '#181717', icono: 'github', desc: 'Repos y edición', github: true },
     { nombre: 'Slack', grupo: 'otros', color: '#4A154B', icono: 'slack', desc: 'Mensajes de tu equipo' },
     { nombre: 'Dropbox', grupo: 'otros', color: '#0061FF', icono: 'dropbox', desc: 'Archivos en la nube' },
