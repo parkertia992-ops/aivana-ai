@@ -3666,6 +3666,8 @@ body:has(.herramienta-activa-chip:not([hidden])) #av-adjuntos-preview {
   flex: 0 0 78px;
   border-radius: 50%;
   overflow: hidden;
+  box-sizing: border-box;
+padding: 4px;
 
   background: linear-gradient(
     135deg,
@@ -3721,4 +3723,6 @@ body:has(.herramienta-activa-chip:not([hidden])) #av-adjuntos-preview {
   border-radius: 50%;
   object-fit: cover;
   display: block;
+  position: relative;
+  z-index: 2;
 }
